@@ -1,0 +1,13 @@
+# test-host: test-host:22, become: no
+
+▸ docker compose up /srv/demo
+  $ docker compose up --dry-run: cd /srv/demo && docker compose  --dry-run up -d --remove-orphans --pull never  [read]
+    → ok
+  = ok
+
+result: {
+  "status": "ok",
+  "changed": false,
+  "planned": []
+}
+total: ok

@@ -1,0 +1,18 @@
+# test-host: test-host:22, become: no
+
+▸ apt key docker
+  $ test -s: test -s /etc/apt/keyrings/docker.asc  [read]
+    → ok
+  = ok
+$ file state: [ -e /etc/apt/sources.list.d/docker.sources ] || exit 0
+  sha256="$(sha256sum < /etc/apt/sources.list.d/docker.sources | cut -d' ' -f1)"
+  stat --printf "sha256=$sha256\nmode=%a\nowner=%U\ngroup=%G\n" -- /etc/apt/sources.list.d/docker.sources  [read]
+  → ok
+▸ file /etc/apt/sources.list.d/docker.sources
+  = ok
+
+result: {
+  "status": "ok",
+  "changed": false
+}
+total: ok

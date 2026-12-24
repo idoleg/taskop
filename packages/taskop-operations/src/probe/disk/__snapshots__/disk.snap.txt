@@ -1,0 +1,13 @@
+# test-host: test-host:22, become: no
+
+$ df: df -B1 --output=size,used,avail -- /  [read]
+  → ok
+
+result: {
+  "path": "/",
+  "totalBytes": 50839412736,
+  "usedBytes": 11001888768,
+  "freeBytes": 39778963456,
+  "freePercent": 78.33457241034584
+}
+total: ok

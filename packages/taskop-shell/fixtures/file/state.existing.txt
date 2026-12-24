@@ -1,0 +1,13 @@
+---
+command: |
+  [ -e /etc/taskop/app.conf ] || exit 0
+  sha256="$(sha256sum < /etc/taskop/app.conf | cut -d' ' -f1)"
+  stat --printf "sha256=$sha256\nmode=%a\nowner=%U\ngroup=%G\n" -- /etc/taskop/app.conf
+date: 2026-11-05
+os: Debian 12 (bookworm), arm64
+description: A container with systemd as PID 1.
+---
+sha256=f264833730647d675e3643ce36d36ab035694556c66db6773e49ab18f4077ebb
+mode=640
+owner=root
+group=root

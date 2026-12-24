@@ -1,0 +1,42 @@
+# test-host: test-host:22, become: no
+
+▸ docker compose up /srv/demo
+  $ docker compose up --dry-run: cd /srv/demo && docker compose  --dry-run up -d --remove-orphans --pull never  [read]
+    → ok
+  $ docker compose config --hash: cd /srv/demo && docker compose  config --hash '*'  [read]
+    → ok
+  $ docker compose containers: ids=$(cd /srv/demo && docker compose  ps -a -q)
+    [ -n "$ids" ] || exit 0
+    docker inspect --format '{"Name":{{json .Name}},"Image":{{json .Image}},"Reference":{{json .Config.Image}},"Service":{{json (index .Config.Labels "com.docker.compose.service")}},"ConfigHash":{{json (index .Config.Labels "com.docker.compose.config-hash")}}}' $ids  [read]
+    → ok
+  $ docker image ids: for reference in redis:7-alpine alpine:3.22; do
+    	printf '%s\t%s\n' "$reference" "$(docker image inspect --format '{{.Id}}' "$reference" 2>/dev/null || true)"
+    done  [read]
+    → ok
+  $ docker compose up: cd /srv/demo && docker compose  up -d --remove-orphans --quiet-pull --pull never
+    → changed
+  = changed
+
+result: {
+  "status": "changed",
+  "changed": true,
+  "planned": [
+    {
+      "kind": "container",
+      "name": "demo-api-1",
+      "action": "recreate",
+      "reasons": [
+        "config"
+      ],
+      "service": "api"
+    },
+    {
+      "kind": "container",
+      "name": "demo-worker-1",
+      "action": "recreate",
+      "reasons": [],
+      "service": "worker"
+    }
+  ]
+}
+total: changed

@@ -1,0 +1,23 @@
+# test-host: test-host:2222, become: no
+
+$ ufw show added: ufw show added  [read]
+  → ok
+! operations.ufw.protected-rule {"port":2222,"rule":"ufw allow 2222/tcp"}
+▸ ufw delete allow 80/tcp
+  $ ufw delete: ufw delete allow 80/tcp
+    → changed
+  = changed
+▸ ufw delete allow 10060/tcp
+  $ ufw delete: ufw delete allow 10060/tcp
+    → changed
+  = changed
+▸ ufw delete allow 51000/udp
+  $ ufw delete: ufw delete allow 51000/udp
+    → changed
+  = changed
+
+result: {
+  "status": "changed",
+  "changed": true
+}
+total: changed

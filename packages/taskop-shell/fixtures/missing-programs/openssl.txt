@@ -1,0 +1,7 @@
+---
+command: for program in openssl; do command -v "$program" > /dev/null 2>&1 || printf '%s\n' "$program"; done
+date: 2026-11-04
+os: Debian 12 (bookworm), arm64
+description: A `debian:12-slim` container without openssl installed.
+---
+openssl

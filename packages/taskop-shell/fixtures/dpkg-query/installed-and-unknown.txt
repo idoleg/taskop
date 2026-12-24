@@ -1,0 +1,9 @@
+---
+command: dpkg-query -W -f='${Package} ${db:Status-Status}\n' openssh-server docker-ce no-such-package 2>/dev/null
+date: 2026-10-31
+os: Debian 12 (bookworm), arm64
+exit: 1
+description: A container with systemd as PID 1.
+---
+docker-ce installed
+openssh-server installed

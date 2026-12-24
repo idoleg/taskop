@@ -1,0 +1,12 @@
+---
+command: |
+  for file in compose.yaml config/app.env; do
+  	mkdir -p /srv/app/"$(dirname "$file")"
+  	mv -f /srv/.app.taskop-staging/"$file" /srv/app/"$file"
+  done
+  chown -- www-data /srv/app /srv/app/config
+  rm -rf -- /srv/.app.taskop-staging
+date: 2026-11-05
+os: Debian 12 (bookworm), arm64
+description: A container with systemd as PID 1.
+---

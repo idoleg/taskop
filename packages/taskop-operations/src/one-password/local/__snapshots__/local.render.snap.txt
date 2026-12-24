@@ -1,0 +1,13 @@
+# test-host: test-host:22, become: no
+
+$ op whoami  [read, local]
+  → ok
+$ op inject -i <tmp>/template  [read, local]
+  → ok
+$ op read --no-newline op://Server/Db/user  [read, local]
+  → ok
+$ op read --no-newline op://Server/Db/password  [read, local]
+  → ok
+
+result: "***"
+total: ok

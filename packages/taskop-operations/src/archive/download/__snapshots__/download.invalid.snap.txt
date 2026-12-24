@@ -1,0 +1,21 @@
+# test-host: test-host:22, become: no
+
+▸ archive /srv/app
+  $ du: du -sb -- /srv/app  [read]
+    → ok
+  ▸ download /srv/app → broken.tar.gz
+    $ download /srv/app → broken.tar.gz: tar --warning=no-file-changed -czf - -C /srv  -- app || {
+      	code=$?;
+      	if [ "$code" -eq 1 ]; then
+      		printf '%s\n' 'tar: files changed while being archived; archive may be inconsistent' >&2;
+      		exit 0;
+      	fi;
+      	exit "$code";
+      }
+      → ok
+    $ tar -tzf: tar -tzf <root>/broken.tar.gz.XXXX.part > /dev/null  [read, local]
+      → exit 1, failed
+    = failed
+  = failed
+
+total: failed: core.command.failed {"commandName":"tar -tzf","command":"tar -tzf <root>/broken.tar.gz.XXXX.part > /dev/null","exitCode":1,"stderrTail":"tar: Error opening archive: Unrecognized archive format","stderrCut":false}

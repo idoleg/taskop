@@ -1,0 +1,8 @@
+---
+command: systemctl is-system-running --wait
+date: 2026-11-04
+os: Debian 12 (bookworm), arm64
+exit: 1
+description: A container with systemd as PID 1 and a failed unit `broken.service`, exit code 1.
+---
+degraded

@@ -1,0 +1,6 @@
+# test-host: test-host:22, become: no
+
+$ missing programs: for program in bash sh; do command -v "$program" > /dev/null 2>&1 || printf '%s\n' "$program"; done  [read]
+  → ok
+
+total: ok

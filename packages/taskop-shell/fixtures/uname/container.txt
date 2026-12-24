@@ -1,0 +1,7 @@
+---
+command: uname -nrm
+date: 2026-11-05
+os: Debian 12 (bookworm), arm64
+description: A `debian:12-slim` container with systemd 252 as PID 1.
+---
+taskop-fixtures 7.0.14-linuxkit aarch64

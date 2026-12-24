@@ -1,0 +1,7 @@
+---
+command: docker info --format '{"ServerVersion":{{json .ServerVersion}},"LoggingDriver":{{json .LoggingDriver}},"Driver":{{json .Driver}},"DockerRootDir":{{json .DockerRootDir}}}'
+date: 2026-11-05
+os: macOS, arm64
+description: Docker Desktop 29.8.2: only the fields needed.
+---
+{"ServerVersion":"29.8.2","LoggingDriver":"local","Driver":"overlayfs","DockerRootDir":"/var/lib/docker"}

@@ -1,0 +1,14 @@
+# test-host: test-host:22, become: no
+
+▸ apt packages: docker-ce, ufw, fail2ban
+  $ dpkg-query: dpkg-query -W -f='${Package} ${db:Status-Status}\n' docker-ce ufw fail2ban 2>/dev/null  [read]
+    → exit 1, ok
+  $ apt-get install: export DEBIAN_FRONTEND=noninteractive; apt-get -o DPkg::Lock::Timeout=300 install -y fail2ban
+    → changed
+  = changed
+
+result: {
+  "status": "changed",
+  "changed": true
+}
+total: changed

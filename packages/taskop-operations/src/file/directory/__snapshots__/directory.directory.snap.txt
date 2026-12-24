@@ -1,0 +1,15 @@
+# test-host: test-host:22, become: no
+
+▸ directory /srv/app
+  $ directory state: [ -e /srv/app ] || exit 0
+    type=other
+    if [ -d /srv/app ]; then type=directory; fi
+    stat --printf "type=$type\nmode=%a\nowner=%U\ngroup=%G\n" -- /srv/app  [read]
+    → ok
+  = ok
+
+result: {
+  "status": "ok",
+  "changed": false
+}
+total: ok

@@ -1,0 +1,8 @@
+# test-host: test-host:22, become: no
+
+$ find: find -H /srv/tree -mindepth 1 -maxdepth 1 -printf '%y %s %T@\0%l\0%f\0'  [read]
+  → ok
+? select: What to download: /srv/tree → "file:with space.txt"
+
+result: "/srv/tree/with space.txt"
+total: ok

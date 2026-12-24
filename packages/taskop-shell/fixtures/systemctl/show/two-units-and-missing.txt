@@ -1,0 +1,20 @@
+---
+command: systemctl show -p Id,UnitFileState,ActiveState,SubState -- docker ssh no-such-unit
+date: 2026-10-31
+os: Ubuntu 26.04 (resolute), amd64
+description: A nonexistent unit gives a block too. systemd returns the properties in its own order, not in the requested one.
+---
+Id=docker.service
+ActiveState=active
+SubState=running
+UnitFileState=enabled
+
+Id=ssh.service
+ActiveState=active
+SubState=running
+UnitFileState=enabled
+
+Id=no-such-unit.service
+ActiveState=inactive
+SubState=dead
+UnitFileState=

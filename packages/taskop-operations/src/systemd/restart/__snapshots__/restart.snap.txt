@@ -1,0 +1,16 @@
+# test-host: test-host:22, become: no
+
+$ systemctl: systemctl restart ssh
+  → changed
+
+result: {
+  "status": "changed",
+  "changed": true,
+  "executed": true,
+  "result": {
+    "stdout": "",
+    "stderr": "",
+    "exitCode": 0
+  }
+}
+total: changed

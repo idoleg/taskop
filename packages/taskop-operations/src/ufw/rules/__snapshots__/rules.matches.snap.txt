@@ -1,0 +1,16 @@
+# test-host: test-host:22, become: no
+
+$ ufw show added: ufw show added  [read]
+  → ok
+$ ufw defaults: grep -E '^DEFAULT_(INPUT|OUTPUT)_POLICY=' /etc/default/ufw  [read]
+  → ok
+▸ ufw default deny incoming
+  = ok
+▸ ufw default allow outgoing
+  = ok
+
+result: {
+  "status": "ok",
+  "changed": false
+}
+total: ok

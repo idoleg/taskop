@@ -1,0 +1,10 @@
+---
+command: |
+  entry="$(getent passwd no-such-user)" || exit 0
+  printf 'passwd=%s\n' "$entry"
+  printf 'group=%s\n' "$(id -gn no-such-user)"
+  printf 'groups=%s\n' "$(id -Gn no-such-user)"
+date: 2026-11-05
+os: Debian 12 (bookworm), arm64
+description: A container with systemd as PID 1.
+---

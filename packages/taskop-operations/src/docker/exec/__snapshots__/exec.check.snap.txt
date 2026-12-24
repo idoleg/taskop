@@ -1,0 +1,14 @@
+# test-host: test-host:22, become: no --check
+
+▸ docker compose exec: cd /srv/demo && docker compose  exec -T postgres psql -h 127.0.0.1
+  = would-change
+
+result: {
+  "status": "would-change",
+  "changed": false,
+  "executed": false,
+  "exitCode": null,
+  "stdout": "",
+  "stderr": ""
+}
+total: would-change

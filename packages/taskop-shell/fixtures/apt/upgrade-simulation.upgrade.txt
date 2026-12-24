@@ -1,0 +1,15 @@
+---
+command: apt-get -o DPkg::Lock::Timeout=300 -s upgrade
+date: 2026-10-31
+os: Debian 12 (bookworm), arm64
+description: A container with systemd as PID 1.
+---
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Calculating upgrade...
+The following packages will be upgraded:
+  tzdata
+1 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+Inst tzdata [2026c-0+deb12u1] (2026f-0+deb12u1 Debian-Security:12/oldstable-security [all])
+Conf tzdata (2026f-0+deb12u1 Debian-Security:12/oldstable-security [all])

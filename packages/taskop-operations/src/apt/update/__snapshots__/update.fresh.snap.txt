@@ -1,0 +1,12 @@
+# test-host: test-host:22, become: no
+
+▸ apt update
+  $ apt update age: echo $(( $(date +%s) - $(stat -c %Y /var/lib/apt/periodic/update-success-stamp 2>/dev/null || echo 0) ))  [read]
+    → ok
+  = ok
+
+result: {
+  "status": "ok",
+  "changed": false
+}
+total: ok

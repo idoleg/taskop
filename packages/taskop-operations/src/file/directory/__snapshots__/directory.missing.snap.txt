@@ -1,0 +1,17 @@
+# test-host: test-host:22, become: no
+
+▸ directory /srv/app
+  $ directory state: [ -e /srv/app ] || exit 0
+    type=other
+    if [ -d /srv/app ]; then type=directory; fi
+    stat --printf "type=$type\nmode=%a\nowner=%U\ngroup=%G\n" -- /srv/app  [read]
+    → ok
+  $ mkdir -p: mkdir -p -- /srv/app && chmod -- 0755 /srv/app && chown -- root:root /srv/app
+    → changed
+  = changed
+
+result: {
+  "status": "changed",
+  "changed": true
+}
+total: changed

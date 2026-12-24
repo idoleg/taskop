@@ -1,0 +1,12 @@
+---
+command: |
+  OP_SERVICE_ACCOUNT_TOKEN="$(cat /etc/op/token)"
+  export OP_SERVICE_ACCOUNT_TOKEN
+  op whoami > /dev/null
+date: 2026-11-06
+os: Ubuntu 26.04 (resolute), amd64
+exit: 1
+stream: stderr
+description: Exit code 1, stdout is empty — this is stderr. The error text is real output of `op` 2 on a laptop without a sign-in (the `op whoami` documentation only says the command returns an error when not signed in).
+---
+[ERROR] 2026/11/06 13:43:28 account is not signed in

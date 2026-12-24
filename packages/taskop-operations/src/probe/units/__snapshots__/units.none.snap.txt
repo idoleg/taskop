@@ -1,0 +1,5 @@
+# test-host: test-host:22, become: no
+
+
+result: []
+total: ok

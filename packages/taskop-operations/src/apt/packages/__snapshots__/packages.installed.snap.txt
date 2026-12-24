@@ -1,0 +1,12 @@
+# test-host: test-host:22, become: no
+
+▸ apt packages: docker-ce, ufw
+  $ dpkg-query: dpkg-query -W -f='${Package} ${db:Status-Status}\n' docker-ce ufw 2>/dev/null  [read]
+    → exit 1, ok
+  = ok
+
+result: {
+  "status": "ok",
+  "changed": false
+}
+total: ok

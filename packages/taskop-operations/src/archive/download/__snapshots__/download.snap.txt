@@ -1,0 +1,38 @@
+# test-host: test-host:22, become: no
+
+▸ archive /srv/app
+  $ du: du -sb -- /srv/app  [read]
+    → ok
+  $ content hash: manifest=$(mktemp);
+    trap 'rm -f "$manifest"' EXIT;
+    cd -- /srv;
+    find app \( -name '*.cache' \) -prune -o -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum -- > "$manifest";
+    sha256sum < "$manifest" | cut -d ' ' -f 1;
+    wc -l < "$manifest"  [read]
+    → ok
+  ▸ download /srv/app → backup.tar.gz
+    $ download /srv/app → backup.tar.gz: tar --warning=no-file-changed -czf - -C /srv --exclude '*.cache' -- app || {
+      	code=$?;
+      	if [ "$code" -eq 1 ]; then
+      		printf '%s\n' 'tar: files changed while being archived; archive may be inconsistent' >&2;
+      		exit 0;
+      	fi;
+      	exit "$code";
+      }
+      → ok
+    $ tar -tzf: tar -tzf <root>/backup.tar.gz.XXXX.part > /dev/null  [read, local]
+      → ok
+    = changed
+  = changed
+
+result: {
+  "status": "changed",
+  "changed": true,
+  "bytes": 108,
+  "sha256": "c129b83913f7b244a5b3947eb15033306044c299682543b1cd53a63c3d258503",
+  "content": {
+    "sha256": "47475e0254cc0a3bfbe9d129b9220e220e1c5b1d647c5b812f69711943c473ba",
+    "files": 2
+  }
+}
+total: changed

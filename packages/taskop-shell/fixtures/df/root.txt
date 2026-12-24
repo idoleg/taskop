@@ -1,0 +1,8 @@
+---
+command: df -B1 --output=size,used,avail -- /
+date: 2026-10-31
+os: Debian 12 (bookworm), arm64
+description: A container with systemd as PID 1.
+---
+   1B-blocks        Used        Avail
+485473984512 47781584896 412956442624

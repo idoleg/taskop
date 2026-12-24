@@ -1,0 +1,22 @@
+# test-host: test-host:22, become: no
+
+$ missing programs: for program in ss; do command -v "$program" > /dev/null 2>&1 || printf '%s\n' "$program"; done  [read]
+  → ok
+$ ss: ss -H -ltn  [read]
+  → ok
+
+result: [
+  {
+    "address": "127.0.0.1",
+    "port": 8080
+  },
+  {
+    "address": "0.0.0.0",
+    "port": 22
+  },
+  {
+    "address": "::",
+    "port": 22
+  }
+]
+total: ok

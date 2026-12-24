@@ -1,0 +1,35 @@
+---
+command: cd /root/app && docker compose  --dry-run up -d --remove-orphans
+date: 2026-10-31
+os: Ubuntu 26.04 (resolute), amd64
+stream: stderr
+description: All the output is in stderr: running containers are `Running`, one-shot migrations are started again. Compose 5.6.1.
+---
+ Container app-vpn-1 Running 
+ Container app-monitor-1 Running 
+ Container app-design-docs-1 Running 
+ Container app-billing-api-1 Running 
+ Container app-logs-1 Running 
+ Container app-shop-api-1 Running 
+ Container app-notes-1 Running 
+ Container app-shop-crawler-1 Running 
+ Container app-metrics-1 Running 
+ Container app-proxy-1 Running 
+ Container app-billing-frontend-1 Running 
+ Container app-shop-frontend-1 Running 
+ Container app-notes-migration-1 Starting 
+ Container app-notes-migration-1 Started 
+ Container app-notes-migration-1 Waiting 
+ Container app-shop-api-migration-1 Starting 
+ Container app-shop-api-migration-1 Started 
+ Container app-shop-api-migration-1 Waiting 
+ Container app-shop-crawler-migration-1 Starting 
+ Container app-billing-api-migration-1 Starting 
+ Container app-billing-api-migration-1 Started 
+ Container app-billing-api-migration-1 Waiting 
+ Container app-shop-crawler-migration-1 Started 
+ Container app-shop-crawler-migration-1 Waiting 
+ Container app-shop-crawler-migration-1 Exited 
+ Container app-billing-api-migration-1 Exited 
+ Container app-notes-migration-1 Exited 
+ Container app-shop-api-migration-1 Exited 

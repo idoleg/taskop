@@ -1,0 +1,14 @@
+# test-host: test-host:22, become: no
+
+▸ hostname web1
+  $ hostname: hostname; cat /etc/hostname 2>/dev/null || true  [read]
+    → ok
+  $ hostnamectl set-hostname: hostnamectl set-hostname web1
+    → changed
+  = changed
+
+result: {
+  "status": "changed",
+  "changed": true
+}
+total: changed

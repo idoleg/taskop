@@ -1,0 +1,7 @@
+---
+command: ip route show default
+date: 2026-10-31
+os: Debian 13 (trixie), arm64
+description: The `route=` lines of the facts fixture `raspberry-pi`: the facts script printed them byte for byte.
+---
+default via 192.168.1.1 dev eth0 proto dhcp src 192.168.1.10 metric 100 

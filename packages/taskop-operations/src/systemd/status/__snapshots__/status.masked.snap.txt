@@ -1,0 +1,12 @@
+# test-host: test-host:22, become: no
+
+$ systemctl show: systemctl show -p Id,UnitFileState,ActiveState,SubState -- docker  [read]
+  → ok
+
+result: {
+  "enabled": false,
+  "active": false,
+  "unitFileState": "masked",
+  "activeState": "inactive"
+}
+total: ok

@@ -1,0 +1,9 @@
+---
+command: timedatectl set-ntp true
+date: 2026-11-05
+os: Debian 12 (bookworm), arm64
+exit: 1
+stream: both
+description: A container with systemd as PID 1: systemd-timesyncd does not start in a container, exit code 1. stdout and stderr together. Should be re-captured on a real host.
+---
+Failed to set ntp: NTP not supported

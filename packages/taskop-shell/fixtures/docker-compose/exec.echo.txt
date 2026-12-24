@@ -1,0 +1,7 @@
+---
+command: cd /srv/demo && docker compose  exec -T worker echo hello
+date: 2026-11-05
+os: Docker Desktop 29.8.2, Compose 5.7.0, arm64
+description: The compose demo project (redis and alpine) through `docker:29-cli` with the Docker Desktop socket.
+---
+hello

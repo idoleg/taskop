@@ -1,0 +1,9 @@
+---
+command: cd /srv/empty && docker compose  --dry-run up -d --remove-orphans --pull never
+date: 2026-11-04
+os: Docker Desktop, arm64
+exit: 1
+stream: stderr
+description: A directory without a compose file, exit code 1. Docker 29.8.2, Compose 5.7.0.
+---
+no configuration file provided: not found

@@ -1,0 +1,6 @@
+---
+command: hostnamectl set-hostname node-1
+date: 2026-11-06
+os: Debian 13 (trixie), arm64
+description: Generated from the hostnamectl(1) documentation: on success the command prints nothing, exit code 0. The name is the one the host already has.
+---

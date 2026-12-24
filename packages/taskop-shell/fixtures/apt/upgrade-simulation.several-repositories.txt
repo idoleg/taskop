@@ -1,0 +1,37 @@
+---
+command: apt-get -o DPkg::Lock::Timeout=300 -s upgrade
+date: 2026-10-31
+os: Debian 13 (trixie), arm64
+description: Packages from different repositories, versions with `~` and `:`.
+---
+Reading package lists...
+Building dependency tree...
+Reading state information...
+Calculating upgrade...
+The following packages will be upgraded:
+  containerd.io docker-buildx-plugin docker-ce docker-ce-cli
+  docker-ce-rootless-extras docker-compose-plugin raspi-config
+  raspi-config-core rpi-connect-lite rpi-eeprom tzdata
+11 upgraded, 0 newly installed, 0 to remove and 0 not upgraded.
+Inst docker-ce-cli [5:29.9.1-1~debian.13~trixie] (5:29.9.2-1~debian.13~trixie Docker CE:trixie [arm64])
+Inst containerd.io [2.4.2-2~debian.13~trixie] (2.4.2-3~debian.13~trixie Docker CE:trixie [arm64])
+Inst docker-ce [5:29.9.1-1~debian.13~trixie] (5:29.9.2-1~debian.13~trixie Docker CE:trixie [arm64])
+Inst tzdata [2026c-0+deb13u1] (2026f-0+deb13u1 Debian:13-updates/stable-updates [all])
+Inst docker-buildx-plugin [0.38.0-1~debian.13~trixie] (0.38.1-1~debian.13~trixie Docker CE:trixie [arm64])
+Inst docker-ce-rootless-extras [5:29.9.1-1~debian.13~trixie] (5:29.9.2-1~debian.13~trixie Docker CE:trixie [arm64])
+Inst docker-compose-plugin [5.6.0-1~debian.13~trixie] (5.6.1-1~debian.13~trixie Docker CE:trixie [arm64])
+Inst raspi-config-core [20261026] (20261026+2 Raspberry Pi Foundation:stable [all])
+Inst raspi-config [20261026] (20261026+2 Raspberry Pi Foundation:stable [all])
+Inst rpi-connect-lite [2.13.0] (2.14.0 Raspberry Pi Foundation:stable [arm64])
+Inst rpi-eeprom [28.33-1] (28.34-1 Raspberry Pi Foundation:stable [all])
+Conf docker-ce-cli (5:29.9.2-1~debian.13~trixie Docker CE:trixie [arm64])
+Conf containerd.io (2.4.2-3~debian.13~trixie Docker CE:trixie [arm64])
+Conf docker-ce (5:29.9.2-1~debian.13~trixie Docker CE:trixie [arm64])
+Conf tzdata (2026f-0+deb13u1 Debian:13-updates/stable-updates [all])
+Conf docker-buildx-plugin (0.38.1-1~debian.13~trixie Docker CE:trixie [arm64])
+Conf docker-ce-rootless-extras (5:29.9.2-1~debian.13~trixie Docker CE:trixie [arm64])
+Conf docker-compose-plugin (5.6.1-1~debian.13~trixie Docker CE:trixie [arm64])
+Conf raspi-config-core (20261026+2 Raspberry Pi Foundation:stable [all])
+Conf raspi-config (20261026+2 Raspberry Pi Foundation:stable [all])
+Conf rpi-connect-lite (2.14.0 Raspberry Pi Foundation:stable [arm64])
+Conf rpi-eeprom (28.34-1 Raspberry Pi Foundation:stable [all])

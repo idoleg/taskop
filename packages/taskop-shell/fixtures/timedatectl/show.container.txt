@@ -1,0 +1,12 @@
+---
+command: timedatectl show
+date: 2026-11-05
+os: Debian 12 (bookworm), arm64
+description: A `debian:12-slim` container with systemd 252 as PID 1. NTP is off.
+---
+Timezone=Etc/UTC
+LocalRTC=no
+CanNTP=yes
+NTP=no
+NTPSynchronized=no
+TimeUSec=Thu 2026-11-05 16:01:46 UTC

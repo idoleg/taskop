@@ -1,0 +1,9 @@
+---
+command: |
+  ids=$(cd /srv/demo && docker compose  ps -a -q)
+  [ -n "$ids" ] || exit 0
+  docker inspect --format '{"Name":{{json .Name}},"Image":{{json .Image}},"Reference":{{json .Config.Image}},"Service":{{json (index .Config.Labels "com.docker.compose.service")}},"ConfigHash":{{json (index .Config.Labels "com.docker.compose.config-hash")}}}' $ids
+date: 2026-11-05
+os: Docker Desktop 29.8.2, Compose 5.7.0, arm64
+description: The compose demo project (redis and alpine) through `docker:29-cli` with the Docker Desktop socket. After `down`: the project has no containers.
+---

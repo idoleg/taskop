@@ -1,0 +1,9 @@
+---
+command: |
+  if [ -e /run/reboot-required ]; then echo required; else echo not-required; fi
+  if [ -r /run/reboot-required.pkgs ]; then cat /run/reboot-required.pkgs; fi
+date: 2026-11-05
+os: Debian 12 (bookworm), arm64
+description: A `debian:12-slim` container. The flag without `.pkgs`: that is how the core's `reboot(ctx).require` sets it.
+---
+required

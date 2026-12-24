@@ -1,0 +1,7 @@
+---
+command: tr -d '\0' < /proc/device-tree/model
+date: 2026-10-31
+os: Debian 13 (trixie), arm64
+description: The `model=` lines of the facts fixture `raspberry-pi`: the facts script printed them byte for byte.
+---
+Raspberry Pi 4 Model B Rev 1.1

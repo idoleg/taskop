@@ -1,0 +1,21 @@
+---
+command: ufw status
+date: 2026-10-31
+os: Ubuntu 26.04 (resolute), amd64
+description: The rules are repeated for IPv6, lines with trailing spaces.
+---
+Status: active
+
+To                         Action      From
+--                         ------      ----
+2222/tcp                   ALLOW       Anywhere                  
+80/tcp                     ALLOW       Anywhere                  
+443/tcp                    ALLOW       Anywhere                  
+10060/tcp                  ALLOW       Anywhere                  
+51000/udp                  ALLOW       Anywhere                  
+2222/tcp (v6)              ALLOW       Anywhere (v6)             
+80/tcp (v6)                ALLOW       Anywhere (v6)             
+443/tcp (v6)               ALLOW       Anywhere (v6)             
+10060/tcp (v6)             ALLOW       Anywhere (v6)             
+51000/udp (v6)             ALLOW       Anywhere (v6)             
+

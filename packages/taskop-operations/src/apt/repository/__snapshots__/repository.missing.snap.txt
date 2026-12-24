@@ -1,0 +1,38 @@
+# test-host: test-host:22, become: no
+
+▸ apt key docker
+  $ test -s: test -s /etc/apt/keyrings/docker.asc  [read]
+    → exit 1, ok
+  $ missing programs: for program in curl; do command -v "$program" > /dev/null 2>&1 || printf '%s\n' "$program"; done  [read]
+    → ok
+  $ curl download: install -d -m 0755 /etc/apt/keyrings && curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc.download && chmod 0644 /etc/apt/keyrings/docker.asc.download && mv -f /etc/apt/keyrings/docker.asc.download /etc/apt/keyrings/docker.asc
+    → changed
+  = changed
+$ file state: [ -e /etc/apt/sources.list.d/docker.sources ] || exit 0
+  sha256="$(sha256sum < /etc/apt/sources.list.d/docker.sources | cut -d' ' -f1)"
+  stat --printf "sha256=$sha256\nmode=%a\nowner=%U\ngroup=%G\n" -- /etc/apt/sources.list.d/docker.sources  [read]
+  → ok
+▸ new file /etc/apt/sources.list.d/docker.sources
+  $ write file: cat > /etc/apt/sources.list.d/.docker.sources.taskop-XXXX && chmod -- 0644 /etc/apt/sources.list.d/.docker.sources.taskop-XXXX
+    | Types: deb
+    | URIs: https://download.docker.com/linux/debian
+    | Suites: bookworm
+    | Components: stable
+    | Architectures: arm64
+    | Signed-By: /etc/apt/keyrings/docker.asc
+    → changed
+  $ replace file: mv -f -- /etc/apt/sources.list.d/.docker.sources.taskop-XXXX /etc/apt/sources.list.d/docker.sources
+    → changed
+  = changed
+▸ apt update
+  $ apt update age: echo $(( $(date +%s) - $(stat -c %Y /var/lib/apt/periodic/update-success-stamp 2>/dev/null || echo 0) ))  [read]
+    → ok
+  $ apt-get update: apt-get -o DPkg::Lock::Timeout=300 update && mkdir -p /var/lib/apt/periodic && touch /var/lib/apt/periodic/update-success-stamp
+    → changed
+  = changed
+
+result: {
+  "status": "changed",
+  "changed": true
+}
+total: changed

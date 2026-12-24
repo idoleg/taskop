@@ -1,0 +1,8 @@
+---
+command: cd /srv/demo && docker compose  config --hash '*'
+date: 2026-11-05
+os: Docker Desktop 29.8.2, Compose 5.7.0, arm64
+description: The compose demo project (redis and alpine) through `docker:29-cli` with the Docker Desktop socket.
+---
+api 55f82a155f08a71931bab3364bc5602f434aa27bb948b13d57520a6e5fb5a120
+worker 4203e959bf5f10b0ebddca8dfed95cfdb8d9e00e7674c6e71164e227846ed70f

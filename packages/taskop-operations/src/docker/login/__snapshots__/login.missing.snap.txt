@@ -1,0 +1,39 @@
+# test-host: test-host:22, become: no
+
+▸ docker login registry.example.com
+  $ docker login check: expected="$(cat)"
+    config="${DOCKER_CONFIG:-$HOME/.docker}/config.json"
+    test -s "$config"
+    actual="$(awk -v key='"registry.example.com"' '{
+    	line = $0
+    	if (!inside) {
+    		at = index(line, key ":")
+    		if (at == 0) next
+    		inside = 1
+    		line = substr(line, at + length(key) + 1)
+    	}
+    	if (match(line, /"auth"[[:space:]]*:[[:space:]]*"[^"]*"/)) {
+    		value = substr(line, RSTART, RLENGTH)
+    		sub(/^"auth"[[:space:]]*:[[:space:]]*"/, "", value)
+    		sub(/"$/, "", value)
+    		print value
+    		exit
+    	}
+    	if (index(line, "}")) exit
+    }' "$config")"
+    test -n "$actual" && test "$actual" = "$expected"  [read]
+    | ***
+    \ No newline at end of file
+    → exit 1, ok
+  $ docker login: read -r username && docker login registry.example.com --username "$username" --password-stdin
+    | deployer
+    | ***
+    \ No newline at end of file
+    → changed
+  = changed
+
+result: {
+  "status": "changed",
+  "changed": true
+}
+total: changed

@@ -1,0 +1,18 @@
+# test-host: test-host:22, become: no
+
+$ docker inspect: docker inspect --format '{"Name":{{json .Name}},"State":{{json .State}}}' demo-api-1 demo-worker-1  [read]
+  → ok
+
+result: [
+  {
+    "name": "demo-api-1",
+    "status": "running",
+    "health": "healthy"
+  },
+  {
+    "name": "demo-worker-1",
+    "status": "running",
+    "health": "none"
+  }
+]
+total: ok

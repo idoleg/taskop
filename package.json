@@ -1,0 +1,28 @@
+{
+	"name": "taskop-repository",
+	"private": true,
+	"type": "module",
+	"license": "MIT",
+	"scripts": {
+		"build": "pnpm --recursive run build",
+		"typecheck": "pnpm build && pnpm --recursive --parallel run typecheck",
+		"lint": "pnpm build && pnpm --recursive --parallel run lint",
+		"test:run": "pnpm build && pnpm --recursive --parallel run test:run",
+		"check": "pnpm build && pnpm --recursive --parallel run typecheck && pnpm --recursive --parallel run lint && pnpm --recursive --parallel run test:run"
+	},
+	"devDependencies": {
+		"@eslint/js": "catalog:",
+		"@stylistic/eslint-plugin": "catalog:",
+		"eslint": "catalog:",
+		"eslint-import-resolver-typescript": "catalog:",
+		"eslint-plugin-import-x": "catalog:",
+		"eslint-plugin-perfectionist": "catalog:",
+		"globals": "catalog:",
+		"typescript": "catalog:",
+		"typescript-eslint": "catalog:"
+	},
+	"engines": {
+		"node": ">=22.18.0"
+	},
+	"packageManager": "pnpm@10.34.10"
+}

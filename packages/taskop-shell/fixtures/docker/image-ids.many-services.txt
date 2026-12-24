@@ -1,0 +1,21 @@
+---
+command: |
+  for reference in ghcr.io/example/notes:stable ghcr.io/example/metrics:v0.60.6 registry.example.com/acme/billing-api:latest registry.example.com/acme/billing-frontend:latest registry.example.com/acme/shop-api:latest registry.example.com/acme/shop-crawler:latest registry.example.com/acme/shop-frontend:latest example/proxy:v3.7 registry.example.com/acme/design-docs:latest example/logs:0.60.0-debian registry.example.com/acme/monitor:latest example/vpn:latest; do
+  	printf '%s\t%s\n' "$reference" "$(docker image inspect --format '{{.Id}}' "$reference" 2>/dev/null || true)"
+  done
+date: 2026-10-31
+os: Ubuntu 26.04 (resolute), amd64
+description: A project of 16 services, all up to date. Compose 5.6.1. Assembled from the output of the earlier state script: it printed the same pairs of a reference and the id of the image it points to now.
+---
+ghcr.io/example/notes:stable	sha256:57e1a0b97c1aa8aa7238f55e82d02fb13fd42130f3f62ac4b8b0b3e3f4ea73a1
+ghcr.io/example/metrics:v0.60.6	sha256:5d4e0615e2fa9e175d28e1c3095fb9d80598ced98ca044c81d72b7ce2568d120
+registry.example.com/acme/billing-api:latest	sha256:d8df493378379bc471e8303530e1582e413a213c2770219cae7d863a21ad61e9
+registry.example.com/acme/billing-frontend:latest	sha256:d3ccc737938a3e25784f83252c1194bf2cc5f8a8e7dd553512b691cbc2b71ccd
+registry.example.com/acme/shop-api:latest	sha256:341413c8abf459fb60d62ba8788a13765efa244c72e51644e1253754e437b85b
+registry.example.com/acme/shop-crawler:latest	sha256:b3942be6b25eaaf4c65b42618091e9fa93c827eecc1ff426304dc6dacbca6940
+registry.example.com/acme/shop-frontend:latest	sha256:7167559349a6e8d037e98bbb1461bfe56d206dc15b1d877b89690b97405bcfbf
+example/proxy:v3.7	sha256:cc6610022b4a9811cbef5f08906794b5c8c358d46c76d54fdc86de10d403ef11
+registry.example.com/acme/design-docs:latest	sha256:351d6b100a5edc52ef446729d82bbb0913ee60be034fecd694b91fc4467f7fc6
+example/logs:0.60.0-debian	sha256:4fcb18d8e99946cd7b4002e0775fa4fb4115c527f173c80b103c955e6a149b92
+registry.example.com/acme/monitor:latest	sha256:2e49265b86789ef9153ae6e1b132fe50f6c0fd6e849681d3720c2362c3341bf8
+example/vpn:latest	sha256:14bfdd5df1b08171031e204219113b6a1459be7cb9e23ebf6aeae0950a02c9ca

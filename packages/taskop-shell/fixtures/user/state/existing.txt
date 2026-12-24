@@ -1,0 +1,13 @@
+---
+command: |
+  entry="$(getent passwd deploy)" || exit 0
+  printf 'passwd=%s\n' "$entry"
+  printf 'group=%s\n' "$(id -gn deploy)"
+  printf 'groups=%s\n' "$(id -Gn deploy)"
+date: 2026-11-05
+os: Debian 12 (bookworm), arm64
+description: A container with systemd as PID 1.
+---
+passwd=deploy:x:1000:1001::/home/deploy:/bin/bash
+group=deploy
+groups=deploy sudo docker

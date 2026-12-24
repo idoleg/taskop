@@ -1,0 +1,7 @@
+---
+command: grep -E '^DEFAULT_(INPUT|OUTPUT)_POLICY=' /etc/default/ufw
+date: 2026-10-31
+os: Ubuntu 26.04 (resolute), amd64
+---
+DEFAULT_INPUT_POLICY="DROP"
+DEFAULT_OUTPUT_POLICY="ACCEPT"

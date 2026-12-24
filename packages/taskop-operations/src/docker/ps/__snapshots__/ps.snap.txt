@@ -1,0 +1,16 @@
+# test-host: test-host:22, become: no
+
+$ docker ps: docker ps --format '{{json .}}'  [read]
+  → ok
+
+result: [
+  {
+    "name": "demo-worker-1",
+    "status": "Up 3 seconds"
+  },
+  {
+    "name": "demo-api-1",
+    "status": "Up 3 seconds (healthy)"
+  }
+]
+total: ok

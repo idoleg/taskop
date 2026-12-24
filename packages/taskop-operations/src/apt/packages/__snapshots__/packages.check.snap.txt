@@ -1,0 +1,12 @@
+# test-host: test-host:22, become: no --check
+
+▸ apt packages: docker-ce, ufw, fail2ban
+  $ dpkg-query: dpkg-query -W -f='${Package} ${db:Status-Status}\n' docker-ce ufw fail2ban 2>/dev/null  [read]
+    → exit 1, ok
+  = would-change
+
+result: {
+  "status": "would-change",
+  "changed": false
+}
+total: would-change

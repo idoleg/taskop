@@ -1,0 +1,22 @@
+---
+command: cd /root/app && docker compose  config --hash '*'
+date: 2026-10-31
+os: Ubuntu 26.04 (resolute), amd64
+description: A project of 16 services, all up to date. Compose 5.6.1. Assembled from the output of the earlier state script: the `config --hash` lines came before the marker byte for byte.
+---
+notes a553019182449cbf9285017c4a0f36d15f5ac77025a8090af29da02a7f20b419
+notes-migration 021640e6bf1937457c8f0aeb8ff35cd50551328475408b8f83249abd7cd5a180
+metrics 3c2b3f15b3df7695c8839797e66ab899a65fd2256747a4fc35b50d483ee09e5f
+billing-api 2e66d8f1f7b4690966e6e344fe0ba2b3152da8b5b35d5beb061f0308e9c7cda7
+billing-api-migration 525358bd276a910eb4d2a0d47bff6173a48dc3baa44f3292e9a6d9437a8e3bad
+billing-frontend b098c21f05ec42554505964fd52e199972bc51ce372f000fc61744f0ec446d1a
+shop-api c1565ab93b59861541912291fe58c626e929afad77e0c168ae37d491ad4a484e
+shop-api-migration 3ba25ac28efa12a6b9f91920812e6705087e64c8b457af6d31de1d357bc0afa4
+shop-crawler e5264a6fea6f1bfa7c2c09fe28a9026d85eca5d98dc36a105f5f89cdc6d9e1ed
+shop-crawler-migration d0dd3d35aefb3c60b7dc46e48cbc2c6b1d11ee0db54abe6e9cf6fd6faff9c36a
+shop-frontend 51fc0f07976e28130535948f8901722531cd3fbf49b428082b3213aabc334149
+proxy 60155159c209b757c3041d4ebaa45124ae101f9a547cdb02748aca3a40eb42d1
+design-docs 749eb29c4cb2e13df399675553c6e160e3327d1d2aa192f5fae656ab8a2f9f3a
+logs 7012a34d0de034a3d5143e3d979afacbb046022e3df1c4625f4bae9e509ed726
+monitor 556265203a6ee5e285e03354ac8f857e1bb79ecac300cfc6d06a1453ecdfb691
+vpn 83fd88140d10f5b55cad07910c5c8047d568498771cdf3b2e83932cf700e688b

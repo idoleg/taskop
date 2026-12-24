@@ -1,0 +1,7 @@
+---
+command: cat /proc/sys/kernel/random/boot_id
+date: 2026-11-04
+os: Debian 12 (bookworm), arm64
+description: A container with systemd as PID 1.
+---
+9b41a8cb-3d22-49c1-89b4-aa5abaef9a0e

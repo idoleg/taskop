@@ -1,0 +1,20 @@
+---
+command: systemctl show -p Id,UnitFileState,ActiveState,SubState -- ssh cron no-such-unit
+date: 2026-11-04
+os: Debian 12 (bookworm), arm64
+description: A container with systemd 252 as PID 1. Two running units and a nonexistent one; the blocks come in the order of the arguments.
+---
+Id=ssh.service
+ActiveState=active
+SubState=running
+UnitFileState=enabled
+
+Id=cron.service
+ActiveState=active
+SubState=running
+UnitFileState=enabled
+
+Id=no-such-unit.service
+ActiveState=inactive
+SubState=dead
+UnitFileState=

@@ -1,0 +1,75 @@
+# test-host: test-host:22, become: no
+
+$ sha256sum: [ -d /root/app/stacks/monitoring-agent ] || exit 0
+  cd -- /root/app/stacks/monitoring-agent
+  sha256sum -- compose.yml vector/vector.yaml 2>/dev/null  [read]
+  → ok
+$ read file: [ -f /root/app/.taskop/manifest.monitoring-agent.json ] || exit 2; cat -- /root/app/.taskop/manifest.monitoring-agent.json  [read]
+  → ok
+$ copy files: rm -rf -- /root/app/stacks/monitoring-agent.taskop-staging && mkdir -p -- /root/app/stacks/monitoring-agent.taskop-staging
+  → changed
+▸ new file /root/app/stacks/monitoring-agent/compose.yml
+  $ write file: mkdir -p -- "$(dirname -- /root/app/stacks/monitoring-agent.taskop-staging/compose.yml)"
+    cat > /root/app/stacks/monitoring-agent.taskop-staging/compose.yml && chmod -- 0644 /root/app/stacks/monitoring-agent.taskop-staging/compose.yml && chown -- deploy /root/app/stacks/monitoring-agent.taskop-staging/compose.yml
+    | services:
+    |   vector: {}
+    → changed
+  = changed
+▸ new file /root/app/stacks/monitoring-agent/vector/vector.yaml
+  $ write file: mkdir -p -- "$(dirname -- /root/app/stacks/monitoring-agent.taskop-staging/vector/vector.yaml)"
+    cat > /root/app/stacks/monitoring-agent.taskop-staging/vector/vector.yaml && chmod -- 0644 /root/app/stacks/monitoring-agent.taskop-staging/vector/vector.yaml && chown -- deploy /root/app/stacks/monitoring-agent.taskop-staging/vector/vector.yaml
+    | sources: new
+    → changed
+  = changed
+▸ apply /root/app/stacks/monitoring-agent
+  $ move files: for file in compose.yml vector/vector.yaml; do
+    	mkdir -p /root/app/stacks/monitoring-agent/"$(dirname "$file")"
+    	mv -f /root/app/stacks/monitoring-agent.taskop-staging/"$file" /root/app/stacks/monitoring-agent/"$file"
+    done
+    chown -- deploy /root/app/stacks/monitoring-agent /root/app/stacks/monitoring-agent/vector
+    rm -rf -- /root/app/stacks/monitoring-agent.taskop-staging
+    → changed
+  = changed
+▸ mkdir -p
+  $ test -e /root/app/.taskop  [read, condition]
+    → ok
+  = ok
+$ file state: [ -e /root/app/.taskop/manifest.monitoring-agent.json ] || exit 0
+  sha256="$(sha256sum < /root/app/.taskop/manifest.monitoring-agent.json | cut -d' ' -f1)"
+  stat --printf "sha256=$sha256\nmode=%a\nowner=%U\ngroup=%G\n" -- /root/app/.taskop/manifest.monitoring-agent.json  [read]
+  → ok
+▸ new file /root/app/.taskop/manifest.monitoring-agent.json
+  $ write file: cat > /root/app/.taskop/.manifest.monitoring-agent.json.taskop-XXXX && chown -- deploy /root/app/.taskop/.manifest.monitoring-agent.json.taskop-XXXX
+    | {
+    | 	"files": {
+    | 		"compose.yml": "8d533785950a8f976dfe20c8325ab6d064c243e1a01553b06fff1d43cd04fc18",
+    | 		"vector/vector.yaml": "9a8c86e2e34ab56325c6008ef9d7cd07e05010c60bb2f009d4af342bf8858b77"
+    | 	},
+    | 	"directories": [],
+    | 	"appliedAt": "<time>"
+    | }
+    → changed
+  $ replace file: mv -f -- /root/app/.taskop/.manifest.monitoring-agent.json.taskop-XXXX /root/app/.taskop/manifest.monitoring-agent.json
+    → changed
+  = changed
+
+result: {
+  "status": "changed",
+  "changed": true,
+  "files": [
+    {
+      "path": "compose.yml",
+      "status": "changed"
+    },
+    {
+      "path": "vector/vector.yaml",
+      "status": "changed"
+    }
+  ],
+  "changedPaths": [
+    "compose.yml",
+    "vector/vector.yaml"
+  ],
+  "removedPaths": []
+}
+total: changed

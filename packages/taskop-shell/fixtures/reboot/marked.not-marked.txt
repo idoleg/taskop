@@ -1,0 +1,7 @@
+---
+command: test -e /run/reboot-required && test -f /run/taskop-reboot-reasons && grep -qxF -- 'docker daemon.json' /run/taskop-reboot-reasons
+date: 2026-11-05
+os: Debian 12 (bookworm), arm64
+exit: 1
+description: A container with systemd as PID 1: no mark, exit code 1. Captured before the `test -f` of the reasons file was added (2026-11-06); the output, empty, is the same with it.
+---

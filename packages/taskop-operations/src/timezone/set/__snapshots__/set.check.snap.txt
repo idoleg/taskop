@@ -1,0 +1,12 @@
+# test-host: test-host:22, become: no --check
+
+▸ timezone Etc/GMT-3
+  $ timedatectl show: timedatectl show  [read]
+    → ok
+  = would-change
+
+result: {
+  "status": "would-change",
+  "changed": false
+}
+total: would-change

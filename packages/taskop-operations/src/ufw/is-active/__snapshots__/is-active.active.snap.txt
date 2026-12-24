@@ -1,0 +1,7 @@
+# test-host: test-host:22, become: no
+
+$ ufw status: ufw status  [read]
+  → ok
+
+result: true
+total: ok

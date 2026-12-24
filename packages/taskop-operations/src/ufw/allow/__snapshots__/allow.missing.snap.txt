@@ -1,0 +1,14 @@
+# test-host: test-host:22, become: no
+
+▸ ufw allow 443/tcp
+  $ ufw show added: ufw show added  [read]
+    → ok
+  $ ufw allow: ufw allow 443/tcp
+    → changed
+  = changed
+
+result: {
+  "status": "changed",
+  "changed": true
+}
+total: changed

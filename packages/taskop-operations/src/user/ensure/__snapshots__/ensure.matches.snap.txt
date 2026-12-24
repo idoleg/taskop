@@ -1,0 +1,32 @@
+# test-host: test-host:22, become: no
+
+▸ user deploy
+  $ user state: entry="$(getent passwd deploy)" || exit 0
+    printf 'passwd=%s\n' "$entry"
+    printf 'group=%s\n' "$(id -gn deploy)"
+    printf 'groups=%s\n' "$(id -Gn deploy)"  [read]
+    → ok
+  = ok
+▸ user deploy: groups sudo, docker
+  = ok
+▸ user deploy: shell /bin/bash
+  = ok
+▸ directory /home/deploy/.ssh
+  $ directory state: [ -e /home/deploy/.ssh ] || exit 0
+    type=other
+    if [ -d /home/deploy/.ssh ]; then type=directory; fi
+    stat --printf "type=$type\nmode=%a\nowner=%U\ngroup=%G\n" -- /home/deploy/.ssh  [read]
+    → ok
+  = ok
+$ file state: [ -e /home/deploy/.ssh/authorized_keys ] || exit 0
+  sha256="$(sha256sum < /home/deploy/.ssh/authorized_keys | cut -d' ' -f1)"
+  stat --printf "sha256=$sha256\nmode=%a\nowner=%U\ngroup=%G\n" -- /home/deploy/.ssh/authorized_keys  [read]
+  → ok
+▸ file /home/deploy/.ssh/authorized_keys
+  = ok
+
+result: {
+  "status": "ok",
+  "changed": false
+}
+total: ok

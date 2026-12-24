@@ -1,0 +1,10 @@
+---
+command: systemctl show -p Id,UnitFileState,ActiveState,SubState -- cron
+date: 2026-11-04
+os: Debian 12 (bookworm), arm64
+description: A container with systemd 252 as PID 1, `systemctl disable --now cron`.
+---
+Id=cron.service
+ActiveState=inactive
+SubState=dead
+UnitFileState=disabled

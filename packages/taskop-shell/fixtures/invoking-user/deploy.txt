@@ -1,0 +1,7 @@
+---
+command: getent passwd "${SUDO_USER:-$(id -un)}"
+date: 2026-10-31
+os: Debian 13 (trixie), arm64
+description: The `user=` lines of the facts fixture `raspberry-pi`: the facts script printed them byte for byte.
+---
+deploy:x:1000:1000:Raspberry Pi OS:/home/deploy:/bin/bash

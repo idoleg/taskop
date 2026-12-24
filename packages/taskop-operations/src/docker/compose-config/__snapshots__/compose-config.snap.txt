@@ -1,0 +1,14 @@
+# test-host: test-host:22, become: no
+
+$ docker compose config -q: cd /srv/demo.taskop-staging && docker compose --env-file .env config -q  [read]
+  → ok
+
+result: {
+  "status": "ok",
+  "changed": false,
+  "executed": true,
+  "exitCode": 0,
+  "stdout": "",
+  "stderr": ""
+}
+total: ok

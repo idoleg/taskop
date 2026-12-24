@@ -1,0 +1,9 @@
+---
+command: |
+  OP_SERVICE_ACCOUNT_TOKEN="$(cat /etc/op/token)"
+  export OP_SERVICE_ACCOUNT_TOKEN
+  op whoami > /dev/null
+date: 2026-11-06
+os: Ubuntu 26.04 (resolute), amd64
+description: Generated: signed in, exit code 0; the answer of `op whoami` goes to /dev/null, stdout and stderr are empty. Hosts without a service account use Connect instead.
+---

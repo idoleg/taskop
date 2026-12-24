@@ -1,0 +1,18 @@
+# test-host: test-host:22, become: no
+
+$ load: cat /proc/loadavg && grep -E '^(MemTotal|MemAvailable):' /proc/meminfo  [read]
+  → ok
+
+result: {
+  "average": {
+    "one": 1.65,
+    "five": 1.36,
+    "fifteen": 1.22
+  },
+  "memory": {
+    "totalBytes": 8319504384,
+    "availableBytes": 6282973184,
+    "availablePercent": 75.5210033434607
+  }
+}
+total: ok

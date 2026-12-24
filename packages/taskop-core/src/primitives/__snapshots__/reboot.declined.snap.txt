@@ -1,0 +1,19 @@
+# test-host: test-host:22, become: no
+
+▸ reboot if required
+  $ reboot-required: if [ -e /run/reboot-required ]; then echo required; else echo not-required; fi
+    if [ -r /run/reboot-required.pkgs ]; then cat /run/reboot-required.pkgs; fi  [read]
+    → ok
+  $ read file: [ -f /run/taskop-reboot-reasons ] || exit 2; cat -- /run/taskop-reboot-reasons  [read]
+    → ok
+  $ needrestart kernel: needrestart -b -k  [read]
+    → ok
+  ? confirm: core.ask.reboot {"hostName":"test-host","reasons":["sshd config","config.txt: disable-wifi"]} → false
+  ! core.log.reboot-declined {}
+  = skipped
+
+result: {
+  "status": "skipped",
+  "changed": false
+}
+total: skipped

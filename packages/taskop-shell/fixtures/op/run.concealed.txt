@@ -1,0 +1,12 @@
+---
+command: |
+  export OP_CONNECT_HOST=http://op-connect.example.com:8080
+  OP_CONNECT_TOKEN="$(cat /etc/taskop/op-connect-token)"
+  export OP_CONNECT_TOKEN
+  op run --env-file <(printf '%s' 'DATABASE_URL=op://Vault/app/DATABASE_URL
+  ') -- printenv DATABASE_URL
+date: 2026-11-06
+os: Ubuntu 26.04 (resolute), amd64
+description: Generated from the `op run` documentation (1Password CLI 2): by default, without `--no-masking`, secrets in the process's stdout and stderr are hidden behind `<concealed by 1Password>`.
+---
+<concealed by 1Password>

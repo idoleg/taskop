@@ -1,0 +1,17 @@
+---
+command: ufw status
+date: 2026-10-31
+os: Debian 12 (bookworm), arm64
+description: A container with systemd as PID 1.
+---
+Status: active
+
+To                         Action      From
+--                         ------      ----
+2222/tcp                   ALLOW       Anywhere                  
+80                         ALLOW       Anywhere                  
+5432/tcp                   ALLOW       10.0.0.0/8                
+51900/udp                  ALLOW       192.168.0.0/24            
+2222/tcp (v6)              ALLOW       Anywhere (v6)             
+80 (v6)                    ALLOW       Anywhere (v6)             
+

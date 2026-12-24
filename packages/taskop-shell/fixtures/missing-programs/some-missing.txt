@@ -1,0 +1,7 @@
+---
+command: for program in curl openssl ss no-such-program-taskop; do command -v "$program" > /dev/null 2>&1 || printf '%s\n' "$program"; done
+date: 2026-10-31
+os: Ubuntu 26.04 (resolute), amd64
+description: Only the nonexistent program is missing from the output.
+---
+no-such-program-taskop

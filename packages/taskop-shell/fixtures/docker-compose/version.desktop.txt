@@ -1,0 +1,7 @@
+---
+command: docker compose version --short
+date: 2026-11-05
+os: macOS, arm64
+description: Docker Desktop, Compose 5.6.0.
+---
+5.6.0

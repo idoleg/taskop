@@ -1,0 +1,7 @@
+---
+command: echo $(( $(date +%s) - $(stat -c %Y /var/lib/apt/periodic/update-success-stamp 2>/dev/null || echo 0) ))
+date: 2026-10-31
+os: Debian 12 (bookworm), arm64
+description: A container with systemd as PID 1.
+---
+1793464680

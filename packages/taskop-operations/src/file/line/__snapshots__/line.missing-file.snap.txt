@@ -1,0 +1,10 @@
+# test-host: test-host:22, become: no
+
+▸ line /boot/firmware/config.txt: x
+  $ file state: [ -e /boot/firmware/config.txt ] || exit 0
+    sha256="$(sha256sum < /boot/firmware/config.txt | cut -d' ' -f1)"
+    stat --printf "sha256=$sha256\nmode=%a\nowner=%U\ngroup=%G\n" -- /boot/firmware/config.txt  [read]
+    → ok
+  = failed
+
+total: failed: operations.file.not-found {"path":"/boot/firmware/config.txt","operation":"file.line"}

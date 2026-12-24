@@ -1,0 +1,7 @@
+---
+command: systemd-detect-virt
+date: 2026-10-31
+os: Ubuntu 26.04 (resolute), amd64
+description: The `virtualization=` lines of the facts fixture `kvm-public-ip`: the facts script printed them byte for byte.
+---
+kvm

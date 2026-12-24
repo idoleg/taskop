@@ -1,0 +1,16 @@
+# test-host: test-host:22, become: no --check
+
+▸ line /boot/firmware/config.txt: dtoverlay=disable-wifi
+  $ file state: [ -e /boot/firmware/config.txt ] || exit 0
+    sha256="$(sha256sum < /boot/firmware/config.txt | cut -d' ' -f1)"
+    stat --printf "sha256=$sha256\nmode=%a\nowner=%U\ngroup=%G\n" -- /boot/firmware/config.txt  [read]
+    → ok
+  $ read file: [ -f /boot/firmware/config.txt ] || exit 2; cat -- /boot/firmware/config.txt  [read]
+    → ok
+  = would-change
+
+result: {
+  "status": "would-change",
+  "changed": false
+}
+total: would-change

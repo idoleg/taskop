@@ -1,0 +1,14 @@
+# test-host: test-host:22, become: no
+
+▸ systemd docker
+  $ systemctl show: systemctl show -p Id,UnitFileState,ActiveState,SubState -- docker  [read]
+    → ok
+  $ systemctl: systemctl unmask docker && systemctl enable docker && systemctl start docker
+    → changed
+  = changed
+
+result: {
+  "status": "changed",
+  "changed": true
+}
+total: changed

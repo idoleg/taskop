@@ -1,0 +1,12 @@
+# test-host: test-host:22, become: no
+
+▸ wait port 127.0.0.1:8080
+  $ tcp connect: timeout 3 bash -c 'exec 3<>"/dev/tcp/$1/$2"' bash 127.0.0.1 8080  [read]
+    → ok
+  = ok
+
+result: {
+  "status": "ok",
+  "changed": false
+}
+total: ok

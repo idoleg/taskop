@@ -1,0 +1,12 @@
+---
+command: |
+  for reference in redis:7-alpine alpine:3.22 example/missing:latest; do
+  	printf '%s\t%s\n' "$reference" "$(docker image inspect --format '{{.Id}}' "$reference" 2>/dev/null || true)"
+  done
+date: 2026-11-05
+os: Docker Desktop 29.8.2, Compose 5.7.0, arm64
+description: The compose demo project (redis and alpine) through `docker:29-cli` with the Docker Desktop socket.
+---
+redis:7-alpine	sha256:858f009f9709ce576febc734aa78b8f6d624b82571f9ddb6bda4377c833b3499
+alpine:3.22	sha256:2e0b81d60597f449baa56dc25d355367869d2dca4cd57e866f1e2b52af3eb55f
+example/missing:latest	

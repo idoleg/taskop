@@ -1,0 +1,19 @@
+---
+command: ip -o addr show
+date: 2026-10-31
+os: Ubuntu 26.04 (resolute), amd64
+description: The `addr=` lines of the facts fixture `kvm-private-only`: the facts script printed them byte for byte.
+---
+1: lo    inet 127.0.0.1/8 scope host lo\       valid_lft forever preferred_lft forever
+1: lo    inet6 ::1/128 scope host noprefixroute \       valid_lft forever preferred_lft forever
+2: eth0    inet6 fe80::1/64 scope link proto kernel_ll \       valid_lft forever preferred_lft forever
+3: eth1    inet 192.168.1.12/24 brd 192.168.1.255 scope global eth1\       valid_lft forever preferred_lft forever
+3: eth1    inet6 fe80::2/64 scope link proto kernel_ll \       valid_lft forever preferred_lft forever
+4: docker0    inet 172.17.0.1/16 brd 172.17.255.255 scope global docker0\       valid_lft forever preferred_lft forever
+5: br-123456789abc    inet 172.18.0.1/16 brd 172.18.255.255 scope global br-123456789abc\       valid_lft forever preferred_lft forever
+5: br-123456789abc    inet6 fe80::3/64 scope link proto kernel_ll \       valid_lft forever preferred_lft forever
+24: veth4164678    inet6 fe80::4/64 scope link proto kernel_ll \       valid_lft forever preferred_lft forever
+26: vethcd9def7    inet6 fe80::5/64 scope link proto kernel_ll \       valid_lft forever preferred_lft forever
+28: veth86bb63c    inet6 fe80::6/64 scope link proto kernel_ll \       valid_lft forever preferred_lft forever
+30: veth19d20b0    inet6 fe80::7/64 scope link proto kernel_ll \       valid_lft forever preferred_lft forever
+46: vethb26dd73    inet6 fe80::8/64 scope link proto kernel_ll \       valid_lft forever preferred_lft forever

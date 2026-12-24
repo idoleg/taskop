@@ -1,0 +1,18 @@
+# test-host: test-host:22, become: no
+
+$ docker info: docker info --format '{"ServerVersion":{{json .ServerVersion}},"LoggingDriver":{{json .LoggingDriver}},"Driver":{{json .Driver}},"DockerRootDir":{{json .DockerRootDir}}}'  [read, local]
+  → ok
+$ docker run: docker run --rm -i -v <root>/local/backups:/backups postgres:16-alpine sh -c 'read -r PGPASSWORD; export PGPASSWORD; exec "$@"' sh psql  [local]
+  | ***
+  | select 1;
+  → changed
+
+result: {
+  "status": "changed",
+  "changed": true,
+  "executed": true,
+  "exitCode": 0,
+  "stdout": "",
+  "stderr": ""
+}
+total: changed

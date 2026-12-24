@@ -1,0 +1,7 @@
+---
+command: hostnamectl set-hostname node-1
+date: 2026-11-05
+os: Debian 12 (bookworm), arm64
+exit: 1
+description: A container with systemd as PID 1. Docker mounts /etc/hostname, so the command failed with exit code 1 (`Device or resource busy` in stderr); stdout is empty, as on success. Should be re-captured on a real host.
+---

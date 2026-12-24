@@ -1,0 +1,9 @@
+---
+command: |
+  [ -d /srv/no-such ] || exit 0
+  cd -- /srv/no-such
+  sha256sum -- compose.yaml 2>/dev/null
+date: 2026-11-05
+os: Debian 12 (bookworm), arm64
+description: A container with systemd as PID 1.
+---

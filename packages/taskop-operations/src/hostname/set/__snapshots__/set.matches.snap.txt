@@ -1,0 +1,12 @@
+# test-host: test-host:22, become: no
+
+▸ hostname taskop-fixtures
+  $ hostname: hostname; cat /etc/hostname 2>/dev/null || true  [read]
+    → ok
+  = ok
+
+result: {
+  "status": "ok",
+  "changed": false
+}
+total: ok

@@ -1,0 +1,26 @@
+# test-host: test-host:22, become: no
+
+$ ufw show added: ufw show added  [read]
+  → ok
+$ ufw defaults: grep -E '^DEFAULT_(INPUT|OUTPUT)_POLICY=' /etc/default/ufw  [read]
+  → ok
+
+result: {
+  "missing": [
+    "ufw allow 443/tcp"
+  ],
+  "extra": [
+    "ufw allow 80",
+    "ufw allow from 10.0.0.0/8 to any port 5432 proto tcp",
+    "ufw allow from 192.168.0.0/24 to any port 51900 proto udp"
+  ],
+  "defaults": [
+    {
+      "direction": "outgoing",
+      "actual": "allow",
+      "expected": "deny"
+    }
+  ],
+  "unmanaged": []
+}
+total: ok

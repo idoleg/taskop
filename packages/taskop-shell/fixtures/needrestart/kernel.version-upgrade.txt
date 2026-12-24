@@ -1,0 +1,10 @@
+---
+command: needrestart -b -k
+date: 2026-11-05
+os: Debian 12 (bookworm), arm64
+description: Generated from needrestart's README.batch (`KEXP` is the expected kernel, `KSTA: 3` means a new version is installed), not captured — in a container needrestart doesn't see the kernel image. The VER and KCUR lines are as in `needrestart/kernel.unknown`.
+---
+NEEDRESTART-VER: 3.6
+NEEDRESTART-KCUR: 7.0.14-linuxkit
+NEEDRESTART-KEXP: 7.1.2-linuxkit
+NEEDRESTART-KSTA: 3

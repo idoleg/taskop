@@ -1,0 +1,12 @@
+# test-host: test-host:22, become: no --check
+
+▸ hostname web1
+  $ hostname: hostname; cat /etc/hostname 2>/dev/null || true  [read]
+    → ok
+  = would-change
+
+result: {
+  "status": "would-change",
+  "changed": false
+}
+total: would-change

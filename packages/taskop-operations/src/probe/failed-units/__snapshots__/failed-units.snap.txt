@@ -1,0 +1,9 @@
+# test-host: test-host:22, become: no
+
+$ systemctl --failed: systemctl --failed --no-legend --plain  [read]
+  → ok
+
+result: [
+  "broken.service"
+]
+total: ok

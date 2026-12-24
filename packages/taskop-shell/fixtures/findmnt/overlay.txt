@@ -1,0 +1,15 @@
+---
+command: findmnt -J -o SOURCE,FSTYPE,OPTIONS --target /
+date: 2026-11-05
+os: Debian 12 (bookworm), arm64
+description: A `debian:12-slim` container with systemd 252 as PID 1. The root is a Docker overlay.
+---
+{
+   "filesystems": [
+      {
+         "source": "overlay",
+         "fstype": "overlay",
+         "options": "rw,relatime,lowerdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1814/fs:/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1050/fs,upperdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1815/fs,workdir=/var/lib/desktop-containerd/daemon/io.containerd.snapshotter.v1.overlayfs/snapshots/1815/work,nouserxattr"
+      }
+   ]
+}

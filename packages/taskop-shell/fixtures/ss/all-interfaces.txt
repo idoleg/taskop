@@ -1,0 +1,11 @@
+---
+command: ss -H -ltn
+date: 2026-10-31
+os: Debian 13 (trixie), arm64
+description: Ports on all interfaces, IPv4 and IPv6.
+---
+LISTEN 0      4096   0.0.0.0:10100 0.0.0.0:*
+LISTEN 0      128    0.0.0.0:22    0.0.0.0:*
+LISTEN 0      4096   0.0.0.0:80    0.0.0.0:*
+LISTEN 0      4096   0.0.0.0:7000  0.0.0.0:*
+LISTEN 0      128       [::]:22       [::]:*

@@ -1,0 +1,14 @@
+# test-host: test-host:22, become: no
+
+$ docker run: docker run --rm -v /srv:/srv:ro alpine true
+  → changed
+
+result: {
+  "status": "changed",
+  "changed": true,
+  "executed": true,
+  "exitCode": 0,
+  "stdout": "",
+  "stderr": ""
+}
+total: changed

@@ -1,0 +1,6 @@
+---
+command: rm -f /etc/taskop/.app.conf.taskop-1a2b3c4d
+date: 2026-11-05
+os: Debian 12 (bookworm), arm64
+description: A container with systemd as PID 1.
+---

@@ -1,0 +1,40 @@
+# web1: test-host:22, become: no
+
+▸ op inject /srv/app/secrets/database.env
+  $ missing programs: for program in op; do command -v "$program" > /dev/null 2>&1 || printf '%s\n' "$program"; done  [read]
+    → ok
+  $ test -r: test -r /etc/taskop/op-connect-token  [read]
+    → ok
+  $ missing programs: for program in curl; do command -v "$program" > /dev/null 2>&1 || printf '%s\n' "$program"; done  [read]
+    → ok
+  $ op connect heartbeat: curl -fsS --max-time 10 http://10.0.0.2:8080/heartbeat > /dev/null  [read]
+    → ok
+  $ op missing references: export OP_CONNECT_HOST=http://10.0.0.2:8080
+    OP_CONNECT_TOKEN="$(cat /etc/taskop/op-connect-token)"
+    export OP_CONNECT_TOKEN
+    for reference in op://Server/Db/user op://Server/Db/password; do
+    	op read "$reference" > /dev/null 2>&1 || printf '%s
+    ' "$reference"
+    done  [read]
+    → ok
+  $ op inject: export OP_CONNECT_HOST=http://10.0.0.2:8080
+    OP_CONNECT_TOKEN="$(cat /etc/taskop/op-connect-token)"
+    export OP_CONNECT_TOKEN
+    rendered="$(mktemp /srv/app/secrets/.taskop-inject.XXXXXX)"
+    trap 'rm -f "$rendered"' EXIT
+    op inject --force -o "$rendered" > /dev/null
+    chmod 0600 "$rendered"
+    chown deploy "$rendered"
+    if ! cmp -s "$rendered" /srv/app/secrets/database.env; then mv -f "$rendered" /srv/app/secrets/database.env; echo taskop:inject-changed; fi
+    chmod 0600 /srv/app/secrets/database.env
+    chown deploy /srv/app/secrets/database.env
+    | DB_USER={{ op://Server/Db/user }}
+    | DB_PASSWORD={{ op://Server/Db/password }}
+    → changed
+  = changed
+
+result: {
+  "status": "changed",
+  "changed": true
+}
+total: changed

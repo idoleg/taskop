@@ -1,0 +1,8 @@
+---
+command: cat /proc/uptime && date +%s
+date: 2026-10-31
+os: Debian 13 (trixie), arm64
+description: Up for several days.
+---
+354520.65 1406620.10
+1793490533

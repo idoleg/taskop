@@ -1,0 +1,8 @@
+---
+command: cd /srv/demo && docker compose  config --hash '*'
+date: 2026-11-05
+os: Docker Desktop 29.8.2, Compose 5.7.0, arm64
+description: The compose demo project (redis and alpine) through `docker:29-cli` with the Docker Desktop socket. `MODE` in .env was changed after `up`: the api hash doesn't match the container label in `containers.two-services`.
+---
+api 7460fae89cd50f0995444a719f74ec41a939ea69002a994bfe238de84fa06525
+worker 4203e959bf5f10b0ebddca8dfed95cfdb8d9e00e7674c6e71164e227846ed70f

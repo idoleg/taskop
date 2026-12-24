@@ -1,0 +1,7 @@
+---
+command: cat /proc/sys/kernel/random/boot_id
+date: 2026-11-04
+os: Debian 12 (bookworm), arm64
+description: Generated from the kernel documentation (random(4): a new UUID on every boot), not captured — a container can't be rebooted into a new kernel. The format is that of `proc/boot-id.before-reboot`.
+---
+3f6c2d1e-8a47-4b9e-9c25-7d0e41b6a8f3

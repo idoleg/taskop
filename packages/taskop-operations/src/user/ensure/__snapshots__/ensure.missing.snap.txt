@@ -1,0 +1,46 @@
+# test-host: test-host:22, become: no
+
+▸ user deploy
+  $ user state: entry="$(getent passwd deploy)" || exit 0
+    printf 'passwd=%s\n' "$entry"
+    printf 'group=%s\n' "$(id -gn deploy)"
+    printf 'groups=%s\n' "$(id -Gn deploy)"  [read]
+    → ok
+  $ useradd: useradd --create-home --shell /bin/bash --groups sudo,docker deploy
+    → changed
+  $ user state: entry="$(getent passwd deploy)" || exit 0
+    printf 'passwd=%s\n' "$entry"
+    printf 'group=%s\n' "$(id -gn deploy)"
+    printf 'groups=%s\n' "$(id -Gn deploy)"  [read]
+    → ok
+  = changed
+▸ user deploy: groups sudo, docker
+  = ok
+▸ user deploy: shell /bin/bash
+  = ok
+▸ directory /home/deploy/.ssh
+  $ directory state: [ -e /home/deploy/.ssh ] || exit 0
+    type=other
+    if [ -d /home/deploy/.ssh ]; then type=directory; fi
+    stat --printf "type=$type\nmode=%a\nowner=%U\ngroup=%G\n" -- /home/deploy/.ssh  [read]
+    → ok
+  $ mkdir -p: mkdir -p -- /home/deploy/.ssh && chmod -- 0700 /home/deploy/.ssh && chown -- deploy:deploy /home/deploy/.ssh
+    → changed
+  = changed
+$ file state: [ -e /home/deploy/.ssh/authorized_keys ] || exit 0
+  sha256="$(sha256sum < /home/deploy/.ssh/authorized_keys | cut -d' ' -f1)"
+  stat --printf "sha256=$sha256\nmode=%a\nowner=%U\ngroup=%G\n" -- /home/deploy/.ssh/authorized_keys  [read]
+  → ok
+▸ new file /home/deploy/.ssh/authorized_keys
+  $ write file: cat > /home/deploy/.ssh/.authorized_keys.taskop-XXXX && chmod -- 0600 /home/deploy/.ssh/.authorized_keys.taskop-XXXX && chown -- deploy:deploy /home/deploy/.ssh/.authorized_keys.taskop-XXXX
+    | restrict,command="/usr/local/bin/ci-deploy" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMjNjezDCTIS0ep1qJvVykdEvxN+hxByCEYsNbq0H2A5 ci
+    → changed
+  $ replace file: mv -f -- /home/deploy/.ssh/.authorized_keys.taskop-XXXX /home/deploy/.ssh/authorized_keys
+    → changed
+  = changed
+
+result: {
+  "status": "changed",
+  "changed": true
+}
+total: changed

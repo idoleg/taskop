@@ -1,0 +1,6 @@
+---
+command: rm -rf -- /srv/.app.taskop-staging && mkdir -p -- /srv/.app.taskop-staging && cd -- /srv/app && cp -a --parents -- compose.yaml config/app.env /srv/.app.taskop-staging/
+date: 2026-11-05
+os: Debian 12 (bookworm), arm64
+description: A container with systemd as PID 1.
+---

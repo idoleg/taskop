@@ -1,0 +1,14 @@
+# test-host: test-host:22, become: no
+
+▸ timezone Etc/GMT-3
+  $ timedatectl show: timedatectl show  [read]
+    → ok
+  $ timedatectl set-timezone: timedatectl set-timezone Etc/GMT-3
+    → changed
+  = changed
+
+result: {
+  "status": "changed",
+  "changed": true
+}
+total: changed

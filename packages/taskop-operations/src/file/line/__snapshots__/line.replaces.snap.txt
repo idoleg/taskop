@@ -1,0 +1,28 @@
+# test-host: test-host:22, become: no
+
+▸ line /boot/firmware/config.txt: arm_64bit=0
+  $ file state: [ -e /boot/firmware/config.txt ] || exit 0
+    sha256="$(sha256sum < /boot/firmware/config.txt | cut -d' ' -f1)"
+    stat --printf "sha256=$sha256\nmode=%a\nowner=%U\ngroup=%G\n" -- /boot/firmware/config.txt  [read]
+    → ok
+  $ read file: [ -f /boot/firmware/config.txt ] || exit 2; cat -- /boot/firmware/config.txt  [read]
+    → ok
+  $ file state: [ -e /boot/firmware/config.txt ] || exit 0
+    sha256="$(sha256sum < /boot/firmware/config.txt | cut -d' ' -f1)"
+    stat --printf "sha256=$sha256\nmode=%a\nowner=%U\ngroup=%G\n" -- /boot/firmware/config.txt  [read]
+    → ok
+  ▸ file /boot/firmware/config.txt
+    $ write file: cat > /boot/firmware/.config.txt.taskop-XXXX && chmod -- 755 /boot/firmware/.config.txt.taskop-XXXX && chown -- root:root /boot/firmware/.config.txt.taskop-XXXX
+      | [all]
+      | arm_64bit=0
+      → changed
+    $ replace file: mv -f -- /boot/firmware/.config.txt.taskop-XXXX /boot/firmware/config.txt
+      → changed
+    = changed
+  = changed
+
+result: {
+  "status": "changed",
+  "changed": true
+}
+total: changed

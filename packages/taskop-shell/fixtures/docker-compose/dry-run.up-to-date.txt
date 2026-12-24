@@ -1,0 +1,9 @@
+---
+command: cd /srv/demo && docker compose  --dry-run up -d --remove-orphans --pull never
+date: 2026-11-04
+os: Docker Desktop, arm64
+stream: both
+description: stdout and stderr together, joined as the operation joins them. The project is running, nothing to change. Docker 29.8.2, Compose 5.7.0.
+---
+ Container demo-worker-1 Running 
+ Container demo-api-1 Running 

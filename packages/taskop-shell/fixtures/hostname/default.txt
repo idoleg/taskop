@@ -1,0 +1,8 @@
+---
+command: hostname; cat /etc/hostname 2>/dev/null || true
+date: 2026-10-31
+os: Debian 12 (bookworm), arm64
+description: A container with systemd as PID 1.
+---
+taskop-fixtures
+taskop-fixtures

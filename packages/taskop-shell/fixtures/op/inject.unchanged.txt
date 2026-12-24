@@ -1,0 +1,17 @@
+---
+command: |
+  export OP_CONNECT_HOST=http://op-connect.example.com:8080
+  OP_CONNECT_TOKEN="$(cat /etc/taskop/op-connect-token)"
+  export OP_CONNECT_TOKEN
+  rendered="$(mktemp /srv/app/env/.taskop-inject.XXXXXX)"
+  trap 'rm -f "$rendered"' EXIT
+  op inject --force -o "$rendered" > /dev/null
+  chmod 0600 "$rendered"
+  true
+  if ! cmp -s "$rendered" /srv/app/env/app.env; then mv -f "$rendered" /srv/app/env/app.env; echo taskop:inject-changed; fi
+  chmod 0600 /srv/app/env/app.env
+  true
+date: 2026-11-06
+os: Ubuntu 26.04 (resolute), amd64
+description: Generated: the rendered file matched the previous one, there was no `mv` — stdout is empty.
+---

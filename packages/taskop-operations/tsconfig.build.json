@@ -1,0 +1,22 @@
+{
+	"extends": "./tsconfig.json",
+	"compilerOptions": {
+		"noEmit": false,
+		"rootDir": "src",
+		"outDir": "dist",
+		// consumers type-check against `dist/*.d.ts`, not this package's sources with their own flags
+		"declaration": true,
+		// the maps lead into `src/`, published without the tests: go to definition and the debugger open the sources
+		"declarationMap": true,
+		"sourceMap": true
+	},
+	"include": [
+		"src"
+	],
+	"exclude": [
+		"src/**/*.spec.ts",
+		"src/**/*.test.ts",
+		"src/**/*.fake.ts",
+		"src/**/*.test-utils.ts"
+	]
+}

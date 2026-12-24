@@ -1,0 +1,10 @@
+---
+command: |
+  [ -e /srv/no-such ] || exit 0
+  type=other
+  if [ -d /srv/no-such ]; then type=directory; fi
+  stat --printf "type=$type\nmode=%a\nowner=%U\ngroup=%G\n" -- /srv/no-such
+date: 2026-11-05
+os: Debian 12 (bookworm), arm64
+description: A container with systemd as PID 1.
+---

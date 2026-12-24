@@ -1,0 +1,8 @@
+---
+command: '[ -f /run/taskop-reboot-reasons ] || exit 2; cat -- /run/taskop-reboot-reasons'
+date: 2026-11-05
+os: Debian 12 (bookworm), arm64
+description: A `debian:12-slim` container. The reboot reasons the core's `reboot(ctx).require` writes, one line per reason.
+---
+sshd config
+config.txt: disable-wifi

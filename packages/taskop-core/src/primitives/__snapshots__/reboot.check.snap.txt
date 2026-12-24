@@ -1,0 +1,21 @@
+# test-host: test-host:22, become: no --check
+
+▸ reboot required: config.txt
+  $ reboot marked: test -e /run/reboot-required && test -f /run/taskop-reboot-reasons && grep -qxF -- config.txt /run/taskop-reboot-reasons  [read]
+    → exit 1, ok
+  = would-change
+▸ reboot if required
+  $ reboot-required: if [ -e /run/reboot-required ]; then echo required; else echo not-required; fi
+    if [ -r /run/reboot-required.pkgs ]; then cat /run/reboot-required.pkgs; fi  [read]
+    → ok
+  $ read file: [ -f /run/taskop-reboot-reasons ] || exit 2; cat -- /run/taskop-reboot-reasons  [read]
+    → exit 2, ok
+  $ needrestart kernel: needrestart -b -k  [read]
+    → ok
+  = would-change
+
+result: {
+  "status": "would-change",
+  "changed": false
+}
+total: would-change

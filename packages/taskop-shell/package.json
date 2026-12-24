@@ -1,0 +1,71 @@
+{
+	"name": "taskop-shell",
+	"version": "0.1.0",
+	"description": "Shell commands for taskop and the parsing of their output; runs nothing itself",
+	"keywords": [
+		"taskop",
+		"shell",
+		"ssh",
+		"parser"
+	],
+	"license": "MIT",
+	"type": "module",
+	"engines": {
+		"node": ">=22.18.0"
+	},
+	"sideEffects": false,
+	"files": [
+		"dist",
+		"src",
+		"!src/**/*.test.ts",
+		"!src/**/*.test-utils.ts",
+		"!src/reference",
+		"fixtures",
+		"README.md",
+		"REFERENCE.md",
+		"LICENSE"
+	],
+	"exports": {
+		".": {
+			"taskop-source":"./src/index.ts",
+			"types": "./dist/index.d.ts",
+			"default": "./dist/index.js"
+		},
+		"./testing": {
+			"taskop-source":"./src/testing.ts",
+			"types": "./dist/testing.d.ts",
+			"default": "./dist/testing.js"
+		},
+		"./errors": {
+			"taskop-source":"./src/errors/index.ts",
+			"types": "./dist/errors/index.d.ts",
+			"default": "./dist/errors/index.js"
+		},
+		"./quote": {
+			"taskop-source":"./src/shell/shell-quote.ts",
+			"types": "./dist/shell/shell-quote.d.ts",
+			"default": "./dist/shell/shell-quote.js"
+		}
+	},
+	"scripts": {
+		"start": "tsc --project tsconfig.build.json --watch",
+		"build": "tsc --project tsconfig.build.json",
+		"typecheck": "tsc --project tsconfig.json",
+		"lint": "eslint --no-error-on-unmatched-pattern src",
+		"lint:fix": "npm run lint -- --fix",
+		"test": "vitest --typecheck",
+		"test:run": "vitest run --typecheck",
+		"test:coverage": "vitest run --typecheck --coverage"
+	},
+	"devDependencies": {
+		"@types/node": "catalog:",
+		"@typescript-eslint/parser": "catalog:",
+		"@vitest/coverage-v8": "catalog:",
+		"eslint": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	},
+	"dependencies": {
+		"typebox": "^1.1.23"
+	}
+}

@@ -1,0 +1,16 @@
+---
+command: ss -H -ltn
+date: 2026-10-31
+os: Ubuntu 26.04 (resolute), amd64
+description: With the local DNS of systemd-resolved: the address `127.0.0.53%lo`.
+---
+LISTEN 0      4096       127.0.0.1:8181  0.0.0.0:*
+LISTEN 0      4096       127.0.0.1:8182  0.0.0.0:*
+LISTEN 0      128          0.0.0.0:2222  0.0.0.0:*
+LISTEN 0      4096   127.0.0.53%lo:53    0.0.0.0:*
+LISTEN 0      128          0.0.0.0:10060 0.0.0.0:*
+LISTEN 0      128        127.0.0.1:9100  0.0.0.0:*
+LISTEN 0      4096         0.0.0.0:80    0.0.0.0:*
+LISTEN 0      4096         0.0.0.0:443   0.0.0.0:*
+LISTEN 0      4096      127.0.0.54:53    0.0.0.0:*
+LISTEN 0      128             [::]:2222     [::]:*

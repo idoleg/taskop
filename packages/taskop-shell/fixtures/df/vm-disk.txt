@@ -1,0 +1,8 @@
+---
+command: df -B1 --output=size,used,avail -- /
+date: 2026-10-31
+os: Ubuntu 26.04 (resolute), amd64
+description: The root on a virtual machine disk.
+---
+  1B-blocks        Used       Avail
+50839412736 11001888768 39778963456

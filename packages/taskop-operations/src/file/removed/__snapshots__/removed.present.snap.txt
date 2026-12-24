@@ -1,0 +1,14 @@
+# test-host: test-host:22, become: no
+
+▸ removed /opt/legacy
+  $ test -e: test -e /opt/legacy  [read]
+    → ok
+  $ rm -rf: rm -rf -- /opt/legacy
+    → changed
+  = changed
+
+result: {
+  "status": "changed",
+  "changed": true
+}
+total: changed

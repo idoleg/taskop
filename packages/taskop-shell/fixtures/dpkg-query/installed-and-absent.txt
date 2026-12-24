@@ -1,0 +1,9 @@
+---
+command: dpkg-query -W -f='${Package} ${db:Status-Status}\n' docker-ce ufw no-such-package 2>/dev/null
+date: 2026-10-31
+os: Ubuntu 26.04 (resolute), amd64
+exit: 1
+description: An unknown package is simply absent from the output.
+---
+docker-ce installed
+ufw installed

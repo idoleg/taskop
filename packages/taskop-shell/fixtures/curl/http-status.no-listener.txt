@@ -1,0 +1,8 @@
+---
+command: curl -s -o /dev/null -w '%{http_code}' --max-time 5 http://127.0.0.1:8080/heartbeat
+date: 2026-11-05
+os: Debian 12 (bookworm), arm64
+exit: 7
+description: A container with systemd as PID 1: nothing listens on the port, curl exits with code 7.
+---
+000

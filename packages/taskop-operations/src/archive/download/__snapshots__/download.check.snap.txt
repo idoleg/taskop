@@ -1,0 +1,23 @@
+# test-host: test-host:22, become: no --check
+
+▸ archive /srv/app
+  $ du: du -sb -- /srv/app  [read]
+    → ok
+  $ content hash: manifest=$(mktemp);
+    trap 'rm -f "$manifest"' EXIT;
+    cd -- /srv;
+    find app  -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum -- > "$manifest";
+    sha256sum < "$manifest" | cut -d ' ' -f 1;
+    wc -l < "$manifest"  [read]
+    → ok
+  = would-change
+
+result: {
+  "status": "would-change",
+  "changed": false,
+  "content": {
+    "sha256": "47475e0254cc0a3bfbe9d129b9220e220e1c5b1d647c5b812f69711943c473ba",
+    "files": 2
+  }
+}
+total: would-change

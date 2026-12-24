@@ -1,0 +1,10 @@
+# web1: test-host:22, become: no --check
+
+▸ op inject /srv/app/secrets/database.env
+  = would-change
+
+result: {
+  "status": "would-change",
+  "changed": false
+}
+total: would-change

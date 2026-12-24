@@ -1,0 +1,16 @@
+# test-host: test-host:22, become: no --check
+
+▸ block /home/deploy/.ssh/authorized_keys: ci
+  $ file state: [ -e /home/deploy/.ssh/authorized_keys ] || exit 0
+    sha256="$(sha256sum < /home/deploy/.ssh/authorized_keys | cut -d' ' -f1)"
+    stat --printf "sha256=$sha256\nmode=%a\nowner=%U\ngroup=%G\n" -- /home/deploy/.ssh/authorized_keys  [read]
+    → ok
+  $ read file: [ -f /home/deploy/.ssh/authorized_keys ] || exit 2; cat -- /home/deploy/.ssh/authorized_keys  [read]
+    → ok
+  = would-change
+
+result: {
+  "status": "would-change",
+  "changed": false
+}
+total: would-change

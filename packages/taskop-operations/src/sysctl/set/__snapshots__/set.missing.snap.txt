@@ -1,0 +1,23 @@
+# test-host: test-host:22, become: no
+
+$ file state: [ -e /etc/sysctl.d/90-disable-ipv6.conf ] || exit 0
+  sha256="$(sha256sum < /etc/sysctl.d/90-disable-ipv6.conf | cut -d' ' -f1)"
+  stat --printf "sha256=$sha256\nmode=%a\nowner=%U\ngroup=%G\n" -- /etc/sysctl.d/90-disable-ipv6.conf  [read]
+  → ok
+▸ new file /etc/sysctl.d/90-disable-ipv6.conf
+  $ write file: cat > /etc/sysctl.d/.90-disable-ipv6.conf.taskop-XXXX && chmod -- 0644 /etc/sysctl.d/.90-disable-ipv6.conf.taskop-XXXX
+    | # managed by taskop
+    | net.ipv6.conf.all.disable_ipv6 = 1
+    | net.ipv6.conf.default.disable_ipv6 = 1
+    → changed
+  $ replace file: mv -f -- /etc/sysctl.d/.90-disable-ipv6.conf.taskop-XXXX /etc/sysctl.d/90-disable-ipv6.conf
+    → changed
+  = changed
+$ sysctl --system: sysctl --system
+  → changed
+
+result: {
+  "status": "changed",
+  "changed": true
+}
+total: changed

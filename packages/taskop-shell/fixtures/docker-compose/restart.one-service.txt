@@ -1,0 +1,9 @@
+---
+command: cd /srv/demo && docker compose  restart worker
+date: 2026-11-05
+os: Docker Desktop 29.8.2, Compose 5.7.0, arm64
+stream: both
+description: The compose demo project (redis and alpine) through `docker:29-cli` with the Docker Desktop socket. stdout and stderr together.
+---
+ Container demo-worker-1 Restarting 
+ Container demo-worker-1 Started 

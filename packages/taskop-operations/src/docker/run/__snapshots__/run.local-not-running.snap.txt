@@ -1,0 +1,6 @@
+# test-host: test-host:22, become: no
+
+$ docker info: docker info --format '{"ServerVersion":{{json .ServerVersion}},"LoggingDriver":{{json .LoggingDriver}},"Driver":{{json .Driver}},"DockerRootDir":{{json .DockerRootDir}}}'  [read, local]
+  → exit 1, ok
+
+total: failed: operations.docker.local-not-running {}

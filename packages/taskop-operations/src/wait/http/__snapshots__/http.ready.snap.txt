@@ -1,0 +1,16 @@
+# test-host: test-host:22, become: no
+
+▸ wait http http://localhost:8080/heartbeat → 200
+  $ missing programs: for program in curl; do command -v "$program" > /dev/null 2>&1 || printf '%s\n' "$program"; done  [read]
+    → ok
+  $ curl http status: curl -s -o /dev/null -w '%{http_code}' --max-time 5 http://localhost:8080/heartbeat  [read]
+    → ok
+  $ curl http status: curl -s -o /dev/null -w '%{http_code}' --max-time 5 http://localhost:8080/heartbeat  [read]
+    → ok
+  = ok
+
+result: {
+  "status": "ok",
+  "changed": false
+}
+total: ok

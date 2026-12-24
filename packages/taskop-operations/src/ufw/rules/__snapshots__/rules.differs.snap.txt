@@ -1,0 +1,34 @@
+# test-host: test-host:22, become: no
+
+$ ufw show added: ufw show added  [read]
+  → ok
+▸ ufw allow 443/tcp
+  $ ufw allow: ufw allow 443/tcp
+    → changed
+  = changed
+▸ ufw delete allow 80
+  $ ufw delete: ufw delete allow 80
+    → changed
+  = changed
+▸ ufw delete allow from 10.0.0.0/8 to any port 5432 proto tcp
+  $ ufw delete: ufw delete allow from 10.0.0.0/8 to any port 5432 proto tcp
+    → changed
+  = changed
+▸ ufw delete allow from 192.168.0.0/24 to any port 51900 proto udp
+  $ ufw delete: ufw delete allow from 192.168.0.0/24 to any port 51900 proto udp
+    → changed
+  = changed
+$ ufw defaults: grep -E '^DEFAULT_(INPUT|OUTPUT)_POLICY=' /etc/default/ufw  [read]
+  → ok
+▸ ufw default deny incoming
+  = ok
+▸ ufw default deny outgoing
+  $ ufw default: ufw default deny outgoing
+    → changed
+  = changed
+
+result: {
+  "status": "changed",
+  "changed": true
+}
+total: changed

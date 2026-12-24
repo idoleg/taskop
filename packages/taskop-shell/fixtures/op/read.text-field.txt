@@ -1,0 +1,11 @@
+---
+command: |
+  export OP_CONNECT_HOST=http://op-connect.example.com:8080
+  OP_CONNECT_TOKEN="$(cat /etc/taskop/op-connect-token)"
+  export OP_CONNECT_TOKEN
+  op read 'op://Vault/storage/region'
+date: 2026-11-06
+os: Ubuntu 26.04 (resolute), amd64
+description: Generated from the `op read` documentation (1Password CLI 2): the field value and a newline, which only `--no-newline` removes. The value is made up.
+---
+eu-central-1

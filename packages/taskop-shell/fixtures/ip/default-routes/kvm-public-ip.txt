@@ -1,0 +1,8 @@
+---
+command: ip route show default
+date: 2026-10-31
+os: Ubuntu 26.04 (resolute), amd64
+description: The `route=` lines of the facts fixture `kvm-public-ip`: the facts script printed them byte for byte.
+---
+default via 203.0.113.1 dev eth0 proto static onlink 
+default via 203.0.113.1 dev eth0 proto dhcp src 203.0.113.10 metric 100 

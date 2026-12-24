@@ -1,0 +1,90 @@
+# test-host: test-host:22, become: no
+
+$ sha256sum: [ -d /root/app/stacks/monitoring-agent ] || exit 0
+  cd -- /root/app/stacks/monitoring-agent
+  sha256sum -- compose.yml vector/vector.yaml .env 2>/dev/null  [read]
+  → ok
+$ read file: [ -f /root/app/.taskop/manifest.monitoring-agent.json ] || exit 2; cat -- /root/app/.taskop/manifest.monitoring-agent.json  [read]
+  → ok
+$ copy files: rm -rf -- /root/app/stacks/monitoring-agent.taskop-staging && mkdir -p -- /root/app/stacks/monitoring-agent.taskop-staging && cd -- /root/app/stacks/monitoring-agent && cp -a --parents -- compose.yml /root/app/stacks/monitoring-agent.taskop-staging/
+  → changed
+▸ file /root/app/stacks/monitoring-agent/vector/vector.yaml
+  $ write file: mkdir -p -- "$(dirname -- /root/app/stacks/monitoring-agent.taskop-staging/vector/vector.yaml)"
+    cat > /root/app/stacks/monitoring-agent.taskop-staging/vector/vector.yaml && chmod -- 0644 /root/app/stacks/monitoring-agent.taskop-staging/vector/vector.yaml
+    | sources: new
+    → changed
+  = changed
+▸ new file /root/app/stacks/monitoring-agent/.env
+  $ write file: mkdir -p -- "$(dirname -- /root/app/stacks/monitoring-agent.taskop-staging/.env)"
+    cat > /root/app/stacks/monitoring-agent.taskop-staging/.env && chmod -- 0644 /root/app/stacks/monitoring-agent.taskop-staging/.env
+    | APP_DIRECTORY='/root/app'
+    → changed
+  = changed
+▸ apply /root/app/stacks/monitoring-agent
+  $ move files: for file in vector/vector.yaml .env; do
+    	mkdir -p /root/app/stacks/monitoring-agent/"$(dirname "$file")"
+    	mv -f /root/app/stacks/monitoring-agent.taskop-staging/"$file" /root/app/stacks/monitoring-agent/"$file"
+    done
+    true
+    rm -rf -- /root/app/stacks/monitoring-agent.taskop-staging
+    → changed
+  = changed
+▸ removed /root/app/stacks/monitoring-agent/old/removed.yml
+  $ rm -f: rm -f -- /root/app/stacks/monitoring-agent/old/removed.yml
+    → changed
+  = changed
+▸ mkdir -p
+  $ test -e /root/app/.taskop  [read, condition]
+    → ok
+  = ok
+$ file state: [ -e /root/app/.taskop/manifest.monitoring-agent.json ] || exit 0
+  sha256="$(sha256sum < /root/app/.taskop/manifest.monitoring-agent.json | cut -d' ' -f1)"
+  stat --printf "sha256=$sha256\nmode=%a\nowner=%U\ngroup=%G\n" -- /root/app/.taskop/manifest.monitoring-agent.json  [read]
+  → ok
+▸ new file /root/app/.taskop/manifest.monitoring-agent.json
+  $ write file: cat > /root/app/.taskop/.manifest.monitoring-agent.json.taskop-XXXX
+    | {
+    | 	"files": {
+    | 		"compose.yml": "8d533785950a8f976dfe20c8325ab6d064c243e1a01553b06fff1d43cd04fc18",
+    | 		"vector/vector.yaml": "9a8c86e2e34ab56325c6008ef9d7cd07e05010c60bb2f009d4af342bf8858b77",
+    | 		".env": "c5acd20f4e8ed64ef095d8a18eeddcabc4a68fa362f1028da900e87fa0ce6bbd"
+    | 	},
+    | 	"directories": [],
+    | 	"appliedAt": "<time>"
+    | }
+    → changed
+  $ replace file: mv -f -- /root/app/.taskop/.manifest.monitoring-agent.json.taskop-XXXX /root/app/.taskop/manifest.monitoring-agent.json
+    → changed
+  = changed
+
+result: {
+  "status": "changed",
+  "changed": true,
+  "files": [
+    {
+      "path": ".env",
+      "status": "changed"
+    },
+    {
+      "path": "compose.yml",
+      "status": "ok"
+    },
+    {
+      "path": "old/removed.yml",
+      "status": "changed",
+      "removed": true
+    },
+    {
+      "path": "vector/vector.yaml",
+      "status": "changed"
+    }
+  ],
+  "changedPaths": [
+    "vector/vector.yaml",
+    ".env"
+  ],
+  "removedPaths": [
+    "old/removed.yml"
+  ]
+}
+total: changed

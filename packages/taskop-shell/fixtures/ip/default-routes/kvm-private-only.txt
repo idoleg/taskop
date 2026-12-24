@@ -1,0 +1,7 @@
+---
+command: ip route show default
+date: 2026-10-31
+os: Ubuntu 26.04 (resolute), amd64
+description: The `route=` lines of the facts fixture `kvm-private-only`: the facts script printed them byte for byte.
+---
+default via 192.168.1.11 dev eth1 proto static 

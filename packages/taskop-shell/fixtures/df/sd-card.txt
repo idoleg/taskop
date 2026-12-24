@@ -1,0 +1,8 @@
+---
+command: df -B1 --output=size,used,avail -- /
+date: 2026-10-31
+os: Debian 13 (trixie), arm64
+description: The root on an SD card.
+---
+  1B-blocks       Used      Avail
+14779158528 4971991040 9162186752

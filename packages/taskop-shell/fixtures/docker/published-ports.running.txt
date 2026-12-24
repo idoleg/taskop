@@ -1,0 +1,8 @@
+---
+command: docker ps --format '{{.Names}}	{{.Ports}}'
+date: 2026-10-31
+os: Debian 12 (bookworm), arm64
+description: A container, Docker 29.9.2, Compose 5.6.1.
+---
+demo-worker-1	
+demo-api-1	127.0.0.1:8080->80/tcp

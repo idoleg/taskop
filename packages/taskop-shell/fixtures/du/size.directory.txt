@@ -1,0 +1,7 @@
+---
+command: du -sb -- /srv/app
+date: 2026-10-31
+os: Debian 12 (bookworm), arm64
+description: A container with systemd as PID 1.
+---
+8202	/srv/app

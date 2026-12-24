@@ -1,0 +1,13 @@
+---
+command: |
+  [ -d /srv/app ] || exit 0
+  cd -- /srv/app
+  sha256sum -- compose.yaml config/app.env 'line\break.txt' no-such.yaml 2>/dev/null
+date: 2026-11-05
+os: Debian 12 (bookworm), arm64
+exit: 1
+description: A container with systemd as PID 1. There is no file `no-such.yaml`, the name `line\break.txt` has a backslash.
+---
+87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7  compose.yaml
+0263829989b6fd954f72baaf2fc64bc2e2f01d692d4de72986ea808f6e99813f  config/app.env
+\a3a5e715f0cc574a73c3f9bebb6bc24f32ffd5b67b387244c2c909da779a1478  line\\break.txt

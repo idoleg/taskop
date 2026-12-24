@@ -1,0 +1,9 @@
+---
+command: needrestart -b -k
+date: 2026-11-05
+os: Debian 12 (bookworm), arm64
+description: A `debian:12-slim` container, needrestart 3.6. There is no kernel image in /boot, so `KSTA: 0` — the state is unknown and there is no `KEXP`.
+---
+NEEDRESTART-VER: 3.6
+NEEDRESTART-KCUR: 7.0.14-linuxkit
+NEEDRESTART-KSTA: 0

@@ -1,0 +1,14 @@
+---
+command: ip -o addr show
+date: 2026-10-31
+os: Debian 12 (bookworm), arm64
+description: The `addr=` lines of the facts fixture `debian-with-docker`: the facts script printed them byte for byte.
+---
+1: lo    inet 127.0.0.1/8 scope host lo\       valid_lft forever preferred_lft forever
+1: lo    inet6 ::1/128 scope host \       valid_lft forever preferred_lft forever
+11: eth0    inet 172.17.0.6/16 brd 172.17.255.255 scope global eth0\       valid_lft forever preferred_lft forever
+12: docker0    inet 172.18.0.1/16 brd 172.18.255.255 scope global docker0\       valid_lft forever preferred_lft forever
+15: br-0123456789ab    inet 172.19.0.1/16 brd 172.19.255.255 scope global br-0123456789ab\       valid_lft forever preferred_lft forever
+15: br-0123456789ab    inet6 fe80::1/64 scope link \       valid_lft forever preferred_lft forever
+20: vethe139e20    inet6 fe80::2/64 scope link \       valid_lft forever preferred_lft forever
+21: veth40c35c7    inet6 fe80::3/64 scope link \       valid_lft forever preferred_lft forever

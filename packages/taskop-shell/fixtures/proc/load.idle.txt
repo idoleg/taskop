@@ -1,0 +1,9 @@
+---
+command: cat /proc/loadavg && grep -E '^(MemTotal|MemAvailable):' /proc/meminfo
+date: 2026-10-31
+os: Debian 13 (trixie), arm64
+description: Idle, less than 1 GB of memory.
+---
+0.00 0.00 0.00 1/289 479565
+MemTotal:         927380 kB
+MemAvailable:     578776 kB

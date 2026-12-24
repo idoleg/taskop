@@ -1,0 +1,101 @@
+# test-host: test-host:22, become: no
+
+$ os-release: cat /etc/os-release  [read]
+  → ok
+$ uname: uname -nrm  [read]
+  → ok
+$ dpkg --print-architecture: dpkg --print-architecture  [read]
+  → ok
+$ invoking user: getent passwd "${SUDO_USER:-$(id -un)}"  [read]
+  → ok
+$ nproc: nproc  [read]
+  → ok
+$ meminfo: cat /proc/meminfo  [read]
+  → ok
+$ systemd-detect-virt: systemd-detect-virt  [read]
+  → exit 1, ok
+$ device-tree model: tr -d '\0' < /proc/device-tree/model  [read]
+  → ok
+$ timedatectl show: timedatectl show  [read]
+  → ok
+$ findmnt: findmnt -J -o SOURCE,FSTYPE,OPTIONS --target /  [read]
+  → ok
+$ docker info: docker info --format '{"ServerVersion":{{json .ServerVersion}},"LoggingDriver":{{json .LoggingDriver}},"Driver":{{json .Driver}},"DockerRootDir":{{json .DockerRootDir}}}'  [read]
+  → exit 127, ok
+$ docker compose version: docker compose version --short  [read]
+  → exit 127, ok
+$ ip addr: ip -o addr show  [read]
+  → ok
+$ ip route: ip route show default  [read]
+  → ok
+
+result: {
+  "os": {
+    "id": "debian",
+    "versionId": "12",
+    "versionCodename": "bookworm"
+  },
+  "arch": "arm64",
+  "hostname": "taskop-fixtures",
+  "kernel": "7.0.14-linuxkit",
+  "user": {
+    "name": "deploy",
+    "home": "/home/deploy",
+    "uid": 1000
+  },
+  "cpus": 10,
+  "memory": {
+    "totalBytes": 8319504384,
+    "swapBytes": 1073737728
+  },
+  "virtualization": "none",
+  "model": "Raspberry Pi 4 Model B Rev 1.1",
+  "network": {
+    "interfaces": [
+      {
+        "name": "lo",
+        "ipv4": [
+          "127.0.0.1"
+        ],
+        "ipv6": []
+      },
+      {
+        "name": "eth0",
+        "ipv4": [
+          "192.168.1.10"
+        ],
+        "ipv6": []
+      },
+      {
+        "name": "docker0",
+        "ipv4": [
+          "172.17.0.1"
+        ],
+        "ipv6": []
+      },
+      {
+        "name": "br-3456789abcde",
+        "ipv4": [
+          "172.18.0.1"
+        ],
+        "ipv6": []
+      }
+    ],
+    "defaultRoute": {
+      "interface": "eth0",
+      "gateway": "192.168.1.1"
+    }
+  },
+  "privateIps": [
+    "192.168.1.10",
+    "172.17.0.1",
+    "172.18.0.1"
+  ],
+  "timezone": "Etc/UTC",
+  "rootFs": {
+    "source": "overlay",
+    "fsType": "overlay"
+  },
+  "docker": null
+}
+total: ok

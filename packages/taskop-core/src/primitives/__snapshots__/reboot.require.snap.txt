@@ -1,0 +1,14 @@
+# test-host: test-host:22, become: no
+
+▸ reboot required: eeprom
+  $ reboot marked: test -e /run/reboot-required && test -f /run/taskop-reboot-reasons && grep -qxF -- eeprom /run/taskop-reboot-reasons  [read]
+    → exit 1, ok
+  $ reboot mark: touch /run/reboot-required && printf '%s\n' eeprom >> /run/taskop-reboot-reasons
+    → changed
+  = changed
+
+result: {
+  "status": "changed",
+  "changed": true
+}
+total: changed

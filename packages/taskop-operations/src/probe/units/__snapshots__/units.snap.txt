@@ -1,0 +1,23 @@
+# test-host: test-host:22, become: no
+
+$ systemctl show: systemctl show -p Id,UnitFileState,ActiveState,SubState -- ssh cron no-such-unit  [read]
+  → ok
+
+result: [
+  {
+    "name": "ssh",
+    "active": true,
+    "activeState": "active"
+  },
+  {
+    "name": "cron",
+    "active": true,
+    "activeState": "active"
+  },
+  {
+    "name": "no-such-unit",
+    "active": false,
+    "activeState": "inactive"
+  }
+]
+total: ok

@@ -1,0 +1,13 @@
+---
+command: |
+  entry="$(getent passwd deploy)" || exit 0
+  printf 'passwd=%s\n' "$entry"
+  printf 'group=%s\n' "$(id -gn deploy)"
+  printf 'groups=%s\n' "$(id -Gn deploy)"
+date: 2026-10-31
+os: Debian 13 (trixie), arm64
+description: The first user of Raspberry Pi OS, with a descriptive GECOS field. Assembled from the output of the earlier script (`getent passwd`, `id -gn`, `id -Gn` a line each, byte for byte) — each line placed after its key.
+---
+passwd=deploy:x:1000:1000:Raspberry Pi OS:/home/deploy:/bin/bash
+group=deploy
+groups=deploy adm dialout cdrom sudo audio video plugdev games users input render netdev spi i2c gpio lpadmin docker

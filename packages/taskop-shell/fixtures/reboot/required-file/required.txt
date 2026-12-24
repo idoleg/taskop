@@ -1,0 +1,12 @@
+---
+command: |
+  if [ -e /run/reboot-required ]; then echo required; else echo not-required; fi
+  if [ -r /run/reboot-required.pkgs ]; then cat /run/reboot-required.pkgs; fi
+date: 2026-11-05
+os: Debian 12 (bookworm), arm64
+description: A `debian:12-slim` container. The flag and `.pkgs` were set by hand, the way packages set them; libc6 is listed twice, as happens after two upgrades.
+---
+required
+linux-image-arm64
+libc6
+libc6

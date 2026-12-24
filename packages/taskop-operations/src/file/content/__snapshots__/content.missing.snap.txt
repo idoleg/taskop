@@ -1,0 +1,20 @@
+# test-host: test-host:22, become: no
+
+$ file state: [ -e /etc/ssh/sshd_config.d/10-taskop.conf ] || exit 0
+  sha256="$(sha256sum < /etc/ssh/sshd_config.d/10-taskop.conf | cut -d' ' -f1)"
+  stat --printf "sha256=$sha256\nmode=%a\nowner=%U\ngroup=%G\n" -- /etc/ssh/sshd_config.d/10-taskop.conf  [read]
+  → ok
+▸ new file /etc/ssh/sshd_config.d/10-taskop.conf
+  $ write file: cat > /etc/ssh/sshd_config.d/.10-taskop.conf.taskop-XXXX && chmod -- 0600 /etc/ssh/sshd_config.d/.10-taskop.conf.taskop-XXXX && chown -- root /etc/ssh/sshd_config.d/.10-taskop.conf.taskop-XXXX
+    | Port 2222
+    | PasswordAuthentication no
+    → changed
+  $ replace file: mv -f -- /etc/ssh/sshd_config.d/.10-taskop.conf.taskop-XXXX /etc/ssh/sshd_config.d/10-taskop.conf
+    → changed
+  = changed
+
+result: {
+  "status": "changed",
+  "changed": true
+}
+total: changed

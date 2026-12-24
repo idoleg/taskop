@@ -1,0 +1,26 @@
+---
+command: ip -o addr show
+date: 2026-10-31
+os: Ubuntu 26.04 (resolute), amd64
+description: The `addr=` lines of the facts fixture `kvm-public-ip`: the facts script printed them byte for byte.
+---
+1: lo    inet 127.0.0.1/8 scope host lo\       valid_lft forever preferred_lft forever
+1: lo    inet6 ::1/128 scope host noprefixroute \       valid_lft forever preferred_lft forever
+2: eth0    inet 203.0.113.10/24 metric 100 brd 203.0.113.255 scope global dynamic eth0\       valid_lft 57592sec preferred_lft 57592sec
+2: eth0    inet6 fe80::1/64 scope link proto kernel_ll \       valid_lft forever preferred_lft forever
+3: eth1    inet 192.168.1.11/24 brd 192.168.1.255 scope global eth1\       valid_lft forever preferred_lft forever
+3: eth1    inet6 fe80::2/64 scope link proto kernel_ll \       valid_lft forever preferred_lft forever
+4: docker0    inet 172.17.0.1/16 brd 172.17.255.255 scope global docker0\       valid_lft forever preferred_lft forever
+5: br-23456789abcd    inet 172.30.0.1/24 brd 172.30.0.255 scope global br-23456789abcd\       valid_lft forever preferred_lft forever
+5: br-23456789abcd    inet6 fe80::3/64 scope link proto kernel_ll \       valid_lft forever preferred_lft forever
+282: veth568e138    inet6 fe80::4/64 scope link proto kernel_ll \       valid_lft forever preferred_lft forever
+284: veth0fd7f1f    inet6 fe80::5/64 scope link proto kernel_ll \       valid_lft forever preferred_lft forever
+285: veth0ea0738    inet6 fe80::6/64 scope link proto kernel_ll \       valid_lft forever preferred_lft forever
+286: vethd8412e6    inet6 fe80::7/64 scope link proto kernel_ll \       valid_lft forever preferred_lft forever
+289: vethff53f69    inet6 fe80::8/64 scope link proto kernel_ll \       valid_lft forever preferred_lft forever
+291: veth2af2ac2    inet6 fe80::9/64 scope link proto kernel_ll \       valid_lft forever preferred_lft forever
+292: vethd936fd2    inet6 fe80::a/64 scope link proto kernel_ll \       valid_lft forever preferred_lft forever
+302: veth7ffe27e    inet6 fe80::b/64 scope link proto kernel_ll \       valid_lft forever preferred_lft forever
+304: veth0c66502    inet6 fe80::c/64 scope link proto kernel_ll \       valid_lft forever preferred_lft forever
+306: vethdbcd418    inet6 fe80::d/64 scope link proto kernel_ll \       valid_lft forever preferred_lft forever
+308: veth2bf184b    inet6 fe80::e/64 scope link proto kernel_ll \       valid_lft forever preferred_lft forever

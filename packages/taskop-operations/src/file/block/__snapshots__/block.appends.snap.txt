@@ -1,0 +1,30 @@
+# test-host: test-host:22, become: no
+
+▸ block /home/deploy/.ssh/authorized_keys: ci
+  $ file state: [ -e /home/deploy/.ssh/authorized_keys ] || exit 0
+    sha256="$(sha256sum < /home/deploy/.ssh/authorized_keys | cut -d' ' -f1)"
+    stat --printf "sha256=$sha256\nmode=%a\nowner=%U\ngroup=%G\n" -- /home/deploy/.ssh/authorized_keys  [read]
+    → ok
+  $ read file: [ -f /home/deploy/.ssh/authorized_keys ] || exit 2; cat -- /home/deploy/.ssh/authorized_keys  [read]
+    → ok
+  $ file state: [ -e /home/deploy/.ssh/authorized_keys ] || exit 0
+    sha256="$(sha256sum < /home/deploy/.ssh/authorized_keys | cut -d' ' -f1)"
+    stat --printf "sha256=$sha256\nmode=%a\nowner=%U\ngroup=%G\n" -- /home/deploy/.ssh/authorized_keys  [read]
+    → ok
+  ▸ file /home/deploy/.ssh/authorized_keys
+    $ write file: cat > /home/deploy/.ssh/.authorized_keys.taskop-XXXX && chmod -- 600 /home/deploy/.ssh/.authorized_keys.taskop-XXXX && chown -- deploy:deploy /home/deploy/.ssh/.authorized_keys.taskop-XXXX
+      | ssh-ed25519 AAAA manual
+      | # BEGIN taskop: ci
+      | ssh-ed25519 BBBB ci
+      | # END taskop: ci
+      → changed
+    $ replace file: mv -f -- /home/deploy/.ssh/.authorized_keys.taskop-XXXX /home/deploy/.ssh/authorized_keys
+      → changed
+    = changed
+  = changed
+
+result: {
+  "status": "changed",
+  "changed": true
+}
+total: changed

@@ -1,0 +1,5 @@
+# test-host: test-host:22, become: no
+
+? select: What to download
+
+total: failed: core.interaction.required {"kind":"select","message":"What to download","hostName":"test-host","taskId":"test:task","hint":"Pass --var path"}

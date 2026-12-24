@@ -1,0 +1,6 @@
+---
+command: mkdir -p /srv/data/backups && chmod 0750 /srv/data/backups && chown www-data /srv/data/backups
+date: 2026-11-05
+os: Debian 12 (bookworm), arm64
+description: A container with systemd as PID 1.
+---

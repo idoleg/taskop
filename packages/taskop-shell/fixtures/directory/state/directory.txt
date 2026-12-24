@@ -1,0 +1,14 @@
+---
+command: |
+  [ -e /srv/app ] || exit 0
+  type=other
+  if [ -d /srv/app ]; then type=directory; fi
+  stat --printf "type=$type\nmode=%a\nowner=%U\ngroup=%G\n" -- /srv/app
+date: 2026-11-05
+os: Debian 12 (bookworm), arm64
+description: A container with systemd as PID 1.
+---
+type=directory
+mode=755
+owner=root
+group=root

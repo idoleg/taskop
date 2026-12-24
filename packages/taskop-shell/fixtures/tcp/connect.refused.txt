@@ -1,0 +1,7 @@
+---
+command: timeout 3 bash -c 'exec 3<>/dev/tcp/127.0.0.1/8080'
+date: 2026-11-05
+os: Debian 12 (bookworm), arm64
+exit: 1
+description: A container with systemd as PID 1: nothing listens on the port, exit code 1, a bash error in stderr.
+---

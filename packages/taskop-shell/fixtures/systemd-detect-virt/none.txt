@@ -1,0 +1,8 @@
+---
+command: systemd-detect-virt
+date: 2026-10-31
+os: Debian 13 (trixie), arm64
+exit: 1
+description: The `virtualization=` lines of the facts fixture `raspberry-pi`: the facts script printed them byte for byte.
+---
+none

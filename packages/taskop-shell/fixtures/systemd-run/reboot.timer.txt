@@ -1,0 +1,9 @@
+---
+command: systemd-run --on-active=2 systemctl reboot
+date: 2026-11-05
+os: Debian 12 (bookworm), arm64
+stream: both
+description: A container with systemd as PID 1: a 2-second timer. stdout and stderr together: systemd-run writes to stderr, stdout is empty.
+---
+Running timer as unit: run-r638956a1c00247efb1e2f827153b1663.timer
+Will run service as unit: run-r638956a1c00247efb1e2f827153b1663.service

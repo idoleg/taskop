@@ -1,0 +1,9 @@
+---
+command: ss -H -ltn
+date: 2026-10-31
+os: Debian 12 (bookworm), arm64
+description: A container with systemd as PID 1.
+---
+LISTEN 0      4096   127.0.0.1:8080 0.0.0.0:*
+LISTEN 0      128      0.0.0.0:22   0.0.0.0:*
+LISTEN 0      128         [::]:22      [::]:*

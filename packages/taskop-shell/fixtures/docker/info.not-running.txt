@@ -1,0 +1,9 @@
+---
+command: docker info --format '{"ServerVersion":{{json .ServerVersion}},"LoggingDriver":{{json .LoggingDriver}},"Driver":{{json .Driver}},"DockerRootDir":{{json .DockerRootDir}}}'
+date: 2026-11-04
+os: macOS, arm64
+exit: 1
+stream: stderr
+description: Docker Desktop is not running, stderr, exit code 1. The user name in the path is replaced.
+---
+Cannot connect to the Docker daemon at unix:///Users/me/.docker/run/docker.sock. Is the docker daemon running?

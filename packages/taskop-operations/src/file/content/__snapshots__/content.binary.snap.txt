@@ -1,0 +1,19 @@
+# test-host: test-host:22, become: no
+
+$ file state: [ -e /etc/app.bin ] || exit 0
+  sha256="$(sha256sum < /etc/app.bin | cut -d' ' -f1)"
+  stat --printf "sha256=$sha256\nmode=%a\nowner=%U\ngroup=%G\n" -- /etc/app.bin  [read]
+  → ok
+▸ new file /etc/app.bin
+  $ write file: cat > /etc/.app.bin.taskop-XXXX
+    | <binary, 3 bytes, sha256 59b271ae1bbcb1d31d41929817f4b16fb439eb4f31520b5ad1d5ce98920a7138>
+    → changed
+  $ replace file: mv -f -- /etc/.app.bin.taskop-XXXX /etc/app.bin
+    → changed
+  = changed
+
+result: {
+  "status": "changed",
+  "changed": true
+}
+total: changed

@@ -1,0 +1,15 @@
+# test-host: test-host:22, become: no --check
+
+$ docker compose exec: cd /srv/demo && docker compose  exec -T postgres psql -h 127.0.0.1  [read]
+  | select 1;
+  → ok
+
+result: {
+  "status": "ok",
+  "changed": false,
+  "executed": true,
+  "exitCode": 0,
+  "stdout": "",
+  "stderr": ""
+}
+total: ok

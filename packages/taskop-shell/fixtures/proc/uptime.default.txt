@@ -1,0 +1,8 @@
+---
+command: cat /proc/uptime && date +%s
+date: 2026-10-31
+os: Debian 12 (bookworm), arm64
+description: A container with systemd as PID 1.
+---
+734647.22 6800488.34
+1793464679

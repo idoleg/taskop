@@ -1,0 +1,10 @@
+# test-host: test-host:22, become: no
+
+$ uptime: cat /proc/uptime && date +%s  [read]
+  → ok
+
+result: {
+  "seconds": 734647,
+  "bootedAt": "<time>"
+}
+total: ok

@@ -1,0 +1,8 @@
+---
+command: ufw show added
+date: 2026-10-31
+os: Debian 12 (bookworm), arm64
+description: A container with systemd as PID 1.
+---
+Added user rules (see 'ufw status' for running firewall):
+(None)

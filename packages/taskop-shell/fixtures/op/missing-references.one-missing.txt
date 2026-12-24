@@ -1,0 +1,13 @@
+---
+command: |
+  export OP_CONNECT_HOST=http://op-connect.example.com:8080
+  OP_CONNECT_TOKEN="$(cat /etc/taskop/op-connect-token)"
+  export OP_CONNECT_TOKEN
+  for reference in 'op://Vault/storage/region' 'op://Vault/storage/no-such-field'; do
+  	op read "$reference" > /dev/null 2>&1 || printf '%s\n' "$reference"
+  done
+date: 2026-11-06
+os: Ubuntu 26.04 (resolute), amd64
+description: Generated: the values and errors of `op read` go to /dev/null, stdout holds only the script's own `printf` of the reference `op` couldn't read (the item has no such field).
+---
+op://Vault/storage/no-such-field

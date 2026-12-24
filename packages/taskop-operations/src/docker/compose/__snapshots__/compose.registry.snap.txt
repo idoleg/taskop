@@ -1,0 +1,88 @@
+# test-host: test-host:22, become: no --check
+
+▸ docker compose up /root/app
+  $ docker compose up --dry-run: cd /root/app && docker compose --env-file .env --env-file tags.env --dry-run up -d --remove-orphans   [read]
+    → ok
+  $ docker registry images: cd /root/app && docker compose --env-file .env --env-file tags.env config --images | sort -u | while read -r image; do
+    	registry=$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "$image" 2>/dev/null || true)
+    	pulled=$(docker image inspect --format '{{range .RepoDigests}}{{.}} {{end}}' "$image" 2>/dev/null || true)
+    	printf '%s\t%s\t%s\n' "$image" "$registry" "$pulled"
+    done  [read]
+    → ok
+  $ docker compose config --hash: cd /root/app && docker compose --env-file .env --env-file tags.env config --hash '*'  [read]
+    → ok
+  $ docker compose containers: ids=$(cd /root/app && docker compose --env-file .env --env-file tags.env ps -a -q)
+    [ -n "$ids" ] || exit 0
+    docker inspect --format '{"Name":{{json .Name}},"Image":{{json .Image}},"Reference":{{json .Config.Image}},"Service":{{json (index .Config.Labels "com.docker.compose.service")}},"ConfigHash":{{json (index .Config.Labels "com.docker.compose.config-hash")}}}' $ids  [read]
+    → ok
+  $ docker image ids: for reference in ghcr.io/example/notes:stable ghcr.io/example/metrics:v0.60.6 registry.example.com/acme/billing-api:latest registry.example.com/acme/billing-frontend:latest registry.example.com/acme/shop-api:latest registry.example.com/acme/shop-crawler:latest registry.example.com/acme/shop-frontend:latest example/proxy:v3.7 registry.example.com/acme/design-docs:latest example/logs:0.60.0-debian registry.example.com/acme/monitor:latest example/vpn:latest; do
+    	printf '%s\t%s\n' "$reference" "$(docker image inspect --format '{{.Id}}' "$reference" 2>/dev/null || true)"
+    done  [read]
+    → ok
+  = would-change
+
+result: {
+  "status": "would-change",
+  "changed": false,
+  "planned": [
+    {
+      "kind": "image",
+      "name": "example/vpn:latest",
+      "action": "pull",
+      "reasons": []
+    },
+    {
+      "kind": "image",
+      "name": "example/proxy:v3.7",
+      "action": "pull",
+      "reasons": []
+    },
+    {
+      "kind": "container",
+      "name": "app-notes-migration-1",
+      "action": "start",
+      "reasons": [],
+      "service": "notes-migration"
+    },
+    {
+      "kind": "container",
+      "name": "app-shop-api-migration-1",
+      "action": "start",
+      "reasons": [],
+      "service": "shop-api-migration"
+    },
+    {
+      "kind": "container",
+      "name": "app-shop-crawler-migration-1",
+      "action": "start",
+      "reasons": [],
+      "service": "shop-crawler-migration"
+    },
+    {
+      "kind": "container",
+      "name": "app-billing-api-migration-1",
+      "action": "start",
+      "reasons": [],
+      "service": "billing-api-migration"
+    },
+    {
+      "kind": "container",
+      "name": "app-proxy-1",
+      "action": "recreate",
+      "reasons": [
+        "registry"
+      ],
+      "service": "proxy"
+    },
+    {
+      "kind": "container",
+      "name": "app-vpn-1",
+      "action": "recreate",
+      "reasons": [
+        "registry"
+      ],
+      "service": "vpn"
+    }
+  ]
+}
+total: would-change

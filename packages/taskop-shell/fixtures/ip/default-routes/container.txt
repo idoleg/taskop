@@ -1,0 +1,7 @@
+---
+command: ip route show default
+date: 2026-10-31
+os: Debian 12 (bookworm), arm64
+description: The `route=` lines of the facts fixture `debian-with-docker`: the facts script printed them byte for byte.
+---
+default via 172.17.0.1 dev eth0 

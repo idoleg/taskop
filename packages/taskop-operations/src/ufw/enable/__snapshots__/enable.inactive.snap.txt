@@ -1,0 +1,14 @@
+# test-host: test-host:22, become: no
+
+▸ ufw enable
+  $ ufw status: ufw status  [read]
+    → ok
+  $ ufw --force enable: ufw --force enable
+    → changed
+  = changed
+
+result: {
+  "status": "changed",
+  "changed": true
+}
+total: changed

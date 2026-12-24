@@ -1,0 +1,28 @@
+---
+command: |
+  expected="$(cat)"
+  config="${DOCKER_CONFIG:-$HOME/.docker}/config.json"
+  test -s "$config"
+  actual="$(awk -v key='"registry.example.com"' '{
+  	line = $0
+  	if (!inside) {
+  		at = index(line, key ":")
+  		if (at == 0) next
+  		inside = 1
+  		line = substr(line, at + length(key) + 1)
+  	}
+  	if (match(line, /"auth"[[:space:]]*:[[:space:]]*"[^"]*"/)) {
+  		value = substr(line, RSTART, RLENGTH)
+  		sub(/^"auth"[[:space:]]*:[[:space:]]*"/, "", value)
+  		sub(/"$/, "", value)
+  		print value
+  		exit
+  	}
+  	if (index(line, "}")) exit
+  }' "$config")"
+  test -n "$actual" && test "$actual" = "$expected"
+date: 2026-11-05
+os: Docker Desktop 29.8.2, Compose 5.7.0, arm64
+exit: 1
+description: The compose demo project (redis and alpine) through `docker:29-cli` with the Docker Desktop socket. No stored credentials for the registry: exit code 1.
+---

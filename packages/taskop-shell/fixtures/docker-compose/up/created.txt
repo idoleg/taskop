@@ -1,0 +1,19 @@
+---
+command: cd /srv/demo && docker compose  up -d --remove-orphans --quiet-pull --pull never
+date: 2026-10-31
+os: Debian 12 (bookworm), arm64
+stream: both
+description: stdout and stderr together, joined as the operation joins them. A container, Docker 29.9.2, Compose 5.6.1.
+---
+ Network demo_default Creating 
+ Network demo_default Creating 
+ Network demo_default Created 
+ Network demo_default Created 
+ Container demo-worker-1 Creating 
+ Container demo-api-1 Creating 
+ Container demo-worker-1 Created 
+ Container demo-api-1 Created 
+ Container demo-api-1 Starting 
+ Container demo-worker-1 Starting 
+ Container demo-api-1 Started 
+ Container demo-worker-1 Started 

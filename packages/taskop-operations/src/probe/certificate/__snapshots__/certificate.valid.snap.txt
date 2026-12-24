@@ -1,0 +1,12 @@
+# test-host: test-host:22, become: no
+
+$ missing programs: for program in openssl; do command -v "$program" > /dev/null 2>&1 || printf '%s\n' "$program"; done  [read]
+  → ok
+$ openssl certificate: end=$(timeout 10 openssl s_client -connect 127.0.0.1:443 -servername example.com </dev/null 2>/dev/null 	| openssl x509 -noout -enddate 2>/dev/null | cut -d= -f2) || true
+  if [ -n "$end" ]; then date -u -d "$end" +%s; fi  [read]
+  → ok
+
+result: {
+  "expiresAt": "<time>"
+}
+total: ok

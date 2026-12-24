@@ -1,0 +1,13 @@
+# test-host: test-host:22, become: no
+
+▸ rsync dumps → /root/dumps
+  $ rsync -az --itemize-changes --dry-run dumps/ test-host:/root/dumps/  [read]
+    ⇄ dumps → /root/dumps
+    → ok
+  = ok
+
+result: {
+  "status": "ok",
+  "changed": false
+}
+total: ok

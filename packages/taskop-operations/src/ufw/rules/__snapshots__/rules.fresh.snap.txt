@@ -1,0 +1,26 @@
+# test-host: test-host:22, become: no
+
+$ ufw show added: ufw show added  [read]
+  → ok
+▸ ufw allow 2222/tcp
+  $ ufw allow: ufw allow 2222/tcp
+    → changed
+  = changed
+▸ ufw allow 443/tcp
+  $ ufw allow: ufw allow 443/tcp
+    → changed
+  = changed
+$ ufw defaults: grep -E '^DEFAULT_(INPUT|OUTPUT)_POLICY=' /etc/default/ufw  [read]
+  → ok
+▸ ufw default deny incoming
+  = ok
+▸ ufw default deny outgoing
+  $ ufw default: ufw default deny outgoing
+    → changed
+  = changed
+
+result: {
+  "status": "changed",
+  "changed": true
+}
+total: changed

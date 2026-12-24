@@ -1,0 +1,11 @@
+---
+command: ufw show added
+date: 2026-10-31
+os: Ubuntu 26.04 (resolute), amd64
+---
+Added user rules (see 'ufw status' for running firewall):
+ufw allow 2222/tcp
+ufw allow 80/tcp
+ufw allow 443/tcp
+ufw allow 10060/tcp
+ufw allow 51000/udp

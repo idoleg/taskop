@@ -1,0 +1,38 @@
+# test-host: test-host:22, become: no
+
+$ docker ps ports: docker ps --format '{{.Names}}	{{.Ports}}'  [read]
+  → ok
+
+result: [
+  {
+    "container": "app-metrics-1",
+    "address": "127.0.0.1",
+    "port": 8181,
+    "proto": "tcp"
+  },
+  {
+    "container": "app-proxy-1",
+    "address": "0.0.0.0",
+    "port": 80,
+    "proto": "tcp"
+  },
+  {
+    "container": "app-proxy-1",
+    "address": "0.0.0.0",
+    "port": 443,
+    "proto": "tcp"
+  },
+  {
+    "container": "app-proxy-1",
+    "address": "127.0.0.1",
+    "port": 8182,
+    "proto": "tcp"
+  },
+  {
+    "container": "app-vpn-1",
+    "address": "0.0.0.0",
+    "port": 51000,
+    "proto": "udp"
+  }
+]
+total: ok

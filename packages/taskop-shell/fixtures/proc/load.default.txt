@@ -1,0 +1,9 @@
+---
+command: cat /proc/loadavg && grep -E '^(MemTotal|MemAvailable):' /proc/meminfo
+date: 2026-10-31
+os: Debian 12 (bookworm), arm64
+description: A container with systemd as PID 1.
+---
+1.65 1.36 1.22 4/421 1261
+MemTotal:        8124516 kB
+MemAvailable:    6135716 kB

@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.coverage/
+*.tsbuildinfo
+*.log
+
+# state of local taskop runs: ControlMaster sockets, run logs
+.taskop/
+
+.idea/
+.vscode/
+.air/
+.DS_Store

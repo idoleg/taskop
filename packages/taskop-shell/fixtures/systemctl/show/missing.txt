@@ -1,0 +1,10 @@
+---
+command: systemctl show -p Id,UnitFileState,ActiveState,SubState -- no-such-unit
+date: 2026-11-04
+os: Debian 12 (bookworm), arm64
+description: A container with systemd 252 as PID 1. A nonexistent unit is a block too, with an empty `UnitFileState`, exit code 0.
+---
+Id=no-such-unit.service
+ActiveState=inactive
+SubState=dead
+UnitFileState=

@@ -1,0 +1,12 @@
+# test-host: test-host:22, become: no
+
+$ op whoami  [read, local]
+  → ok
+$ op inject -i <tmp>/template  [read, local]
+  → ok
+$ op read --no-newline op://Server/Db/user  [read, local]
+  → ok
+$ op read --no-newline op://Server/Gone/key  [read, local]
+  → exit 1
+
+total: failed: operations.one-password.load-failed {"name":"client-op","failures":[{"code":"operations.one-password.read-failed","params":{"reference":"op://Server/Gone/key","detail":"[ERROR] could not find item"}}]}

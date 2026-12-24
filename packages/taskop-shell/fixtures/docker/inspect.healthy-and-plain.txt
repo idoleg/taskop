@@ -1,0 +1,8 @@
+---
+command: docker inspect --format '{"Name":{{json .Name}},"State":{{json .State}}}' demo-api-1 demo-worker-1
+date: 2026-11-04
+os: macOS, arm64
+description: Only `.Name` and `.State`. Docker Desktop 29.8.2, Compose 5.6.0; api has a healthcheck, worker doesn't.
+---
+{"Name":"/demo-api-1","State":{"Status":"running","Running":true,"Paused":false,"Restarting":false,"OOMKilled":false,"Dead":false,"Pid":6279,"ExitCode":0,"Error":"","StartedAt":"2026-11-04T19:09:53.87577696Z","FinishedAt":"0001-01-01T00:00:00Z","Health":{"Status":"healthy","FailingStreak":0,"Log":[{"Start":"2026-11-04T19:09:54.87757596Z","End":"2026-11-04T19:09:54.898680335Z","ExitCode":0,"Output":""},{"Start":"2026-11-04T19:09:55.902765294Z","End":"2026-11-04T19:09:55.937245211Z","ExitCode":0,"Output":""},{"Start":"2026-11-04T19:09:56.94049492Z","End":"2026-11-04T19:09:56.964319628Z","ExitCode":0,"Output":""}]}}}
+{"Name":"/demo-worker-1","State":{"Status":"running","Running":true,"Paused":false,"Restarting":false,"OOMKilled":false,"Dead":false,"Pid":6224,"ExitCode":0,"Error":"","StartedAt":"2026-11-04T19:09:53.810291335Z","FinishedAt":"0001-01-01T00:00:00Z"}}

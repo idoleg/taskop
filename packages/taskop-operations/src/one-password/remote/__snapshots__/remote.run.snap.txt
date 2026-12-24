@@ -1,0 +1,26 @@
+# web1: test-host:22, become: no
+
+$ missing programs: for program in op; do command -v "$program" > /dev/null 2>&1 || printf '%s\n' "$program"; done  [read]
+  → ok
+$ test -r: test -r /etc/taskop/op-connect-token  [read]
+  → ok
+$ missing programs: for program in curl; do command -v "$program" > /dev/null 2>&1 || printf '%s\n' "$program"; done  [read]
+  → ok
+$ op connect heartbeat: curl -fsS --max-time 10 http://10.0.0.2:8080/heartbeat > /dev/null  [read]
+  → ok
+$ op run: export OP_CONNECT_HOST=http://10.0.0.2:8080
+  OP_CONNECT_TOKEN="$(cat /etc/taskop/op-connect-token)"
+  export OP_CONNECT_TOKEN
+  op run --env-file <(printf '%s' 'API_ID=op://Server/.env.worker/API_ID
+  ') -- docker compose run --rm worker  [read]
+  → ok
+
+result: {
+  "status": "ok",
+  "changed": false,
+  "executed": true,
+  "exitCode": 0,
+  "stdout": "",
+  "stderr": ""
+}
+total: ok

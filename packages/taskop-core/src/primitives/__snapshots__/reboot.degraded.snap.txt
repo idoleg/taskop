@@ -1,0 +1,33 @@
+# test-host: test-host:22, become: no
+
+▸ reboot
+  $ reboot-required: if [ -e /run/reboot-required ]; then echo required; else echo not-required; fi
+    if [ -r /run/reboot-required.pkgs ]; then cat /run/reboot-required.pkgs; fi  [read]
+    → ok
+  $ read file: [ -f /run/taskop-reboot-reasons ] || exit 2; cat -- /run/taskop-reboot-reasons  [read]
+    → exit 2, ok
+  $ needrestart kernel: needrestart -b -k  [read]
+    → ok
+  ? confirm: core.ask.reboot {"hostName":"test-host","reasons":[]}
+  $ boot id: cat /proc/sys/kernel/random/boot_id  [read]
+    → ok
+  ↻ reboot
+  $ reboot: systemd-run --on-active=2 systemctl reboot
+    → changed
+  $ boot id: cat /proc/sys/kernel/random/boot_id  [read]
+    → exit 255, ok
+  $ boot id: cat /proc/sys/kernel/random/boot_id  [read]
+    → ok
+  ↻ the host is back
+  $ systemctl is-system-running: systemctl is-system-running --wait  [read]
+    → exit 1, ok
+  $ systemctl --failed: systemctl --failed --no-legend --plain  [read]
+    → ok
+  ! core.log.failed-units {"units":["broken.service"]}
+  = changed
+
+result: {
+  "status": "changed",
+  "changed": true
+}
+total: changed

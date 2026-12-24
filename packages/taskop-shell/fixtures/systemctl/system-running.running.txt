@@ -1,0 +1,7 @@
+---
+command: systemctl is-system-running --wait
+date: 2026-11-04
+os: Debian 12 (bookworm), arm64
+description: A container with systemd as PID 1, exit code 0.
+---
+running

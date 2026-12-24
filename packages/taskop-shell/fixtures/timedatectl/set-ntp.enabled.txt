@@ -1,0 +1,6 @@
+---
+command: timedatectl set-ntp true
+date: 2026-11-06
+os: Debian 13 (trixie), arm64
+description: Generated from the timedatectl(1) documentation: on success the command prints nothing, exit code 0. The host has systemd-timesyncd.
+---

@@ -1,0 +1,38 @@
+# taskop architecture
+
+How taskop works inside: what each part does, how the parts fit together and where to look next. The docs describe the
+current code; the exact signatures live in the code and in the generated references
+([commands](../packages/taskop-shell/REFERENCE.md), [operations](../packages/taskop-operations/REFERENCE.md)).
+
+## Reading order
+
+1. [overview.md](overview.md) — what taskop is, concepts, the four packages and their dependency direction, your own
+   commands and operations, core layers, the CLI and the core, a run's lifecycle.
+2. [config.md](config.md) — `defineConfig`: hosts, groups, modules, tasks, flows, preflight checks, vars; how the config
+   is loaded and validated.
+3. [context-and-primitives.md](context-and-primitives.md) — contexts and `ctx.signal`, primitives and operations, steps,
+   idempotency, facts, deferred actions, `ask` and `log`.
+4. [execution-and-transports.md](execution-and-transports.md) — how a command reaches a host: services, commands and
+   `defineCommand`, transports (ssh, local, processes), ControlMaster, file transfer, `become`, reboot.
+5. [runner.md](runner.md) — the plan and task runs, selection and order, `RunMode`, why a task didn't run, statuses,
+   cancellation.
+6. [events-and-reporting.md](events-and-reporting.md) — events, `RunState`, reporters, the text contract.
+7. [interaction.md](interaction.md) — the `Interaction` port: who asks, `ask(ctx)`, requests, the queue, non-interactive
+   runs and other frontends.
+8. [secrets.md](secrets.md) — choosing where secrets come from, keys and templates, preload, masking, how secrets leak,
+   local and remote sources.
+9. [testing.md](testing.md) — what to test and what not, which tool for what, the `/testing` entries, testing a task,
+   describing a host, step snapshots and scenarios for an operation, fixtures, good and bad practices.
+10. [cli.md](cli.md) — the `taskop` binary: commands and options and how they map to the core, the terminal, reporters
+    and the log file, message catalogs, Ctrl+C, exit codes.
+
+Docs 2–9 describe the core in its own terms (`mode.check`, `selection.hosts`); only cli.md speaks in flags.
+
+## Conventions
+
+- **Links between docs** are relative to this folder (`config.md`, `runner.md#modes`).
+- **Links to code** start with `../packages/<package>/` — `../packages/taskop-core/src/…`, `../packages/taskop/src/…`.
+- Code is linked, not copied: a doc names the file to read next instead of repeating its types. Examples use generic
+  names (`web1`, `app`, `deploy`, `app.example.com`) and follow the real signatures.
+- **Keep the docs true.** A change that affects what a doc says — a name, an option, a default, a behavior — updates
+  the doc in the same change.

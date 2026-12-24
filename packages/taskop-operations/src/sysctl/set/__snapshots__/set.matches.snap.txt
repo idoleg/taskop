@@ -1,0 +1,14 @@
+# test-host: test-host:22, become: no
+
+$ file state: [ -e /etc/sysctl.d/90-disable-ipv6.conf ] || exit 0
+  sha256="$(sha256sum < /etc/sysctl.d/90-disable-ipv6.conf | cut -d' ' -f1)"
+  stat --printf "sha256=$sha256\nmode=%a\nowner=%U\ngroup=%G\n" -- /etc/sysctl.d/90-disable-ipv6.conf  [read]
+  → ok
+▸ file /etc/sysctl.d/90-disable-ipv6.conf
+  = ok
+
+result: {
+  "status": "ok",
+  "changed": false
+}
+total: ok

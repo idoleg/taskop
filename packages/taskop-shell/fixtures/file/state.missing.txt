@@ -1,0 +1,9 @@
+---
+command: |
+  [ -e /etc/taskop/no-such.conf ] || exit 0
+  sha256="$(sha256sum < /etc/taskop/no-such.conf | cut -d' ' -f1)"
+  stat --printf "sha256=$sha256\nmode=%a\nowner=%U\ngroup=%G\n" -- /etc/taskop/no-such.conf
+date: 2026-11-05
+os: Debian 12 (bookworm), arm64
+description: A container with systemd as PID 1.
+---

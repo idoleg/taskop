@@ -1,0 +1,18 @@
+---
+command: docker ps --format '{{.Names}}	{{.Ports}}'
+date: 2026-10-31
+os: Ubuntu 26.04 (resolute), amd64
+description: Ports published, only exposed, and none at all. Docker 29.9.2.
+---
+app-notes-1	3100/tcp
+app-logs-1	
+app-metrics-1	127.0.0.1:8181->8180/tcp
+app-proxy-1	0.0.0.0:80->80/tcp, 0.0.0.0:443->443/tcp, 127.0.0.1:8182->8182/tcp
+app-vpn-1	0.0.0.0:51000->51900/udp
+app-shop-api-1	
+app-billing-api-1	
+app-shop-crawler-1	
+app-shop-frontend-1	
+app-design-docs-1	
+app-monitor-1	
+app-billing-frontend-1	

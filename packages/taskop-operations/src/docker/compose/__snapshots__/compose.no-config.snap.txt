@@ -1,0 +1,15 @@
+# test-host: test-host:22, become: no
+
+▸ docker compose up /srv/demo
+  $ docker compose up --dry-run: cd /srv/demo && docker compose  --dry-run up -d --remove-orphans --pull never  [read]
+    → exit 1, ok
+  ! operations.docker.dry-run-failed {"detail":"no configuration file provided: not found"}
+  $ docker compose up: cd /srv/demo && docker compose  up -d --remove-orphans --quiet-pull --pull never
+    → changed
+  = ok
+
+result: {
+  "status": "ok",
+  "changed": false
+}
+total: ok
