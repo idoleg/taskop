@@ -1,0 +1,32 @@
+{
+	"name": "taskop-example-files-and-ensure",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Files, directories and an operation of your own with ensure, run on the local machine in a sandbox",
+	"license": "MIT",
+	"type": "module",
+	"engines": {
+		"node": ">=22.18.0"
+	},
+	"scripts": {
+		"taskop": "taskop",
+		"sandbox": "rm -rf sandbox && cp -R seed sandbox",
+		"typecheck": "tsc --project tsconfig.json",
+		"lint": "eslint taskop.config.ts eslint.config.ts src",
+		"test:run": "vitest run --typecheck"
+	},
+	"dependencies": {
+		"diff": "^9.0.0",
+		"taskop": "workspace:*",
+		"taskop-core": "workspace:*",
+		"taskop-operations": "workspace:*",
+		"taskop-shell": "workspace:*",
+		"typebox": "^1.1.23"
+	},
+	"devDependencies": {
+		"@types/node": "catalog:",
+		"eslint": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	}
+}

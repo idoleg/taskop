@@ -309,6 +309,7 @@ Then read the plan and the diffs with `taskop run <module> --check --diff` befor
 
 ## Learn more
 
+- [docs/how-to.md](docs/how-to.md) — step by step from a config and a host to your own command and operation, tests and secrets.
 - [docs/](docs/README.md) — how taskop works: [the API for writing tasks](docs/api.md), the config, tasks and primitives, the runner, secrets, testing, the CLI.
 - The packages:
 
@@ -320,6 +321,8 @@ Then read the plan and the diffs with `taskop run <module> --check --diff` befor
   | [`taskop-shell`](packages/taskop-shell/README.md) | Safe shell-command templates and output parsers ([reference](packages/taskop-shell/REFERENCE.md)). |
 
 - [examples/basic](examples/basic/README.md) — a small working config to start from.
+- [docs/how-to.md](docs/how-to.md) and [examples](examples) — from the first config to tasks that change files, an
+  operation of your own and tests; a docker compose deploy, a new server's setup and several hosts with a flow.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — setting up the repository and submitting changes.
 
 ## License

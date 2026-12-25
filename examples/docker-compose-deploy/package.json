@@ -1,0 +1,30 @@
+{
+	"name": "taskop-example-docker-compose-deploy",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Deploying an app with docker compose: a registry login with a masked password, the compose files, the plan of what would be recreated and why, up with a healthcheck, and the way back to the previous tag",
+	"license": "MIT",
+	"type": "module",
+	"engines": {
+		"node": ">=22.18.0"
+	},
+	"scripts": {
+		"taskop": "taskop",
+		"typecheck": "tsc --project tsconfig.json",
+		"lint": "eslint taskop.config.ts eslint.config.ts src",
+		"test:run": "vitest run --typecheck"
+	},
+	"dependencies": {
+		"taskop": "workspace:*",
+		"taskop-core": "workspace:*",
+		"taskop-operations": "workspace:*",
+		"taskop-shell": "workspace:*",
+		"typebox": "^1.1.23"
+	},
+	"devDependencies": {
+		"@types/node": "catalog:",
+		"eslint": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	}
+}

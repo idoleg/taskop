@@ -6,6 +6,12 @@ the current code; the exact signatures live in the code and in the generated ref
 For installing taskop and writing your first config, see the [repository README](../README.md) and
 [`examples/basic`](../examples/basic/README.md); for changing taskop itself, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
+## Start here
+
+[how-to.md](how-to.md) is the practical entry: step by step from a config and a host to your own command and
+operation, tests and secrets, with the code of every step in [`examples/`](../examples) and checked by `pnpm check`. The
+docs below explain what the steps rely on; the how-to links to them.
+
 ## Reading order
 
 1. [overview.md](overview.md) — what taskop is, concepts, the four packages and their dependency direction, your own

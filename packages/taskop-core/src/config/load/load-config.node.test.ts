@@ -20,7 +20,10 @@ const runNode = (code: string): unknown =>
 		stdio: ['ignore', 'pipe', 'pipe'],
 	})) as unknown;
 
-describe('loadConfig in Node', () => {
+// Each case starts `node` (and tsx) processes: under a parallel `pnpm check` that can take longer than vitest's 5 s.
+const ProcessTestTimeoutMs = 30_000;
+
+describe('loadConfig in Node', { timeout: ProcessTestTimeoutMs }, () => {
 	let root: string;
 	let projectDirectory: string;
 

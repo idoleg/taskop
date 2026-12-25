@@ -18,8 +18,10 @@ Dependencies go one way: shell < core < operations, and the CLI sits on top of t
 describes how it works internally.
 Each package has its own `AGENTS.md` with its rules: read it before changing the package.
 
-[`examples/basic`](examples/basic/README.md) is a small working config, a workspace project too (`typecheck` and `lint`,
-no tests): keep it working when the config API changes.
+[`examples/`](examples) are working configs and workspace projects too: [`basic`](examples/basic/README.md) has
+`typecheck` and `lint` only, the others also have tests on the fake transport. Keep them working when an API they use
+changes. [`docs/how-to.md`](docs/how-to.md) quotes the code of `files-and-ensure` and `local-and-secrets` verbatim, so a
+change there updates the how-to too. Their READMEs show captured output: re-capture it when the output changes.
 
 Tooling lives in the root: [`tsconfig.base.json`](tsconfig.base.json) (every package's `tsconfig.json` extends it),
 [`eslint.base.ts`](eslint.base.ts) (each package's `eslint.config.ts` starts from `createBaseConfig` and adds its own

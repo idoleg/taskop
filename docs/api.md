@@ -99,7 +99,9 @@ spaces or a value with `;` can't break the command. A secret can't be interpolat
   `changed`) and the `diff` when one was asked for. React to it with `if (result.changed)`; in check mode it is
   `would-change` with `changed: false`, so nothing downstream reacts to a change that didn't happen. A failed step
   throws and fails the task, unless the call has `ignoreErrors: true`. Statuses are described in
-  [context-and-primitives.md](context-and-primitives.md#steps).
+  [context-and-primitives.md](context-and-primitives.md#steps), and
+  [`examples/files-and-ensure`](../examples/files-and-ensure/README.md) uses `result.changed` and `defer` in a working
+  config.
 - **`remote` and `local`** add the command's output to it: `executed`, `exitCode`, `stdout`, `stderr` (`executed: false`
   when check mode or a `creates`/`removes`/`unless` guard skipped it).
 - **`invoke`** gives a read-only command's parsed answer as it is (`string | null` for `readFile`), and a changing
@@ -118,4 +120,7 @@ An operation of yours is `defineOperation((ctx) => ({ … }))` and is called as 
 is `defineCommand({ name, readOnly, build, parse })` from `taskop-shell` and is run with `invoke(ctx, command, args)`.
 They get the same steps, check mode, masking and memoization as the built-in ones, because they are built from the same
 primitives ([overview.md](overview.md#your-own-commands-and-operations)). The base of an idempotent step is `ensure`
-([context-and-primitives.md](context-and-primitives.md#idempotency-and-ensure)).
+([context-and-primitives.md](context-and-primitives.md#idempotency-and-ensure)). A command and an operation of your own
+over `ensure`, with their tests and the output of check mode and diffs, are in
+[`examples/files-and-ensure`](../examples/files-and-ensure/README.md), and [how-to.md](how-to.md) builds them step by
+step.

@@ -155,6 +155,10 @@ in verbose mode ([cli.md](cli.md)).
 Variables set in `check` are there for `diff` and `apply`, since they run after it: read the state once in `check` and
 reuse it, as the example does with `current`.
 
+[`examples/files-and-ensure`](../examples/files-and-ensure/README.md) is a runnable example: an operation of its own
+over `ensure` next to the built-in file operations, with real output of `--check --diff`, a run and a repeat run.
+[how-to.md](how-to.md#5-your-own-operation) builds the same operation step by step.
+
 ### Check mode
 
 `mode.check` is a dry run of the whole task, not only of `ensure`:
@@ -168,7 +172,9 @@ reuse it, as the example does with `current`.
 - other primitives (`download`, `rsync`, `reboot`) have their own rules, described in [runner.md](runner.md#modes).
 
 So a task's code runs as usual in check mode, and only the changes are cut off. A result is `would-change` with
-`changed: false`, so `if (result.changed) defer(…)` requests nothing for a change that didn't happen.
+`changed: false`, so `if (result.changed) defer(…)` requests nothing for a change that didn't happen. See
+[`examples/files-and-ensure`](../examples/files-and-ensure/README.md#running-it) for a check run, a real one and a
+repeat one side by side.
 
 ### Diffs
 
@@ -183,7 +189,9 @@ a step can say what it changes:
 - `file(ctx).line` and `file(ctx).block` — the file before and after the edit; `file(ctx).tree` — per file;
 - `ufw(ctx).rules` — the rules it adds or deletes and the default policies it changes, as lines.
 
-Commands, `apt`, `systemd` and the rest have no diff: the step's name and status say what changes.
+Commands, `apt`, `systemd` and the rest have no diff: the step's name and status say what changes. The diffs of
+`content`, `line`, `block`, `tree` and of an `ensure` of your own, as the console prints them, are shown in
+[`examples/files-and-ensure`](../examples/files-and-ensure/README.md#1-preview---check---diff).
 
 ### How the built-in operations use it
 
@@ -270,7 +278,9 @@ if (result.changed) {
 
 `defer` works only in a task; repeated requests collect payloads, and the first one emits `deferred.requested`
 ([`context/deferred-queue.ts`](../packages/taskop-core/src/context/deferred-queue.ts)). When actions run, in which order and
-when they are skipped is described in [runner.md](runner.md#deferred-actions).
+when they are skipped is described in [runner.md](runner.md#deferred-actions). In
+[`examples/server-baseline`](../examples/server-baseline/src/restart-ssh.ts), a changed sshd drop-in defers a restart
+that runs `sshd -t` first, so a config sshd can't read never stops it.
 
 ## Caches
 

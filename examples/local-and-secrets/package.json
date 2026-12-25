@@ -1,0 +1,30 @@
+{
+	"name": "taskop-example-local-and-secrets",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Tasks on the local machine: keys and passwords shown once and kept out of the log, a question with a --var fallback, and a secret prepared locally for a server",
+	"license": "MIT",
+	"type": "module",
+	"engines": {
+		"node": ">=22.18.0"
+	},
+	"scripts": {
+		"taskop": "taskop",
+		"typecheck": "tsc --project tsconfig.json",
+		"lint": "eslint taskop.config.ts eslint.config.ts src",
+		"test:run": "vitest run --typecheck"
+	},
+	"dependencies": {
+		"taskop": "workspace:*",
+		"taskop-core": "workspace:*",
+		"taskop-operations": "workspace:*",
+		"taskop-shell": "workspace:*",
+		"typebox": "^1.1.23"
+	},
+	"devDependencies": {
+		"@types/node": "catalog:",
+		"eslint": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	}
+}

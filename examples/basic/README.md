@@ -24,3 +24,17 @@ own address and user into its `connection` and add it to the module's hosts (`ho
 
 Every field of the config is described in [docs/config.md](../../docs/config.md), and the CLI in
 [docs/cli.md](../../docs/cli.md).
+
+## Next
+
+- [files-and-ensure](../files-and-ensure/README.md) — tasks that change something: files, directories, lines in a
+  file someone else owns, a directory tree, an operation of your own built on `ensure`, and tests.
+- [local-and-secrets](../local-and-secrets/README.md) — keys and passwords made on your machine and kept out of the
+  log, a question a `--var` can answer, and a secret prepared locally for a server.
+- [docker-compose-deploy](../docker-compose-deploy/README.md) — an app deployed with docker compose: a registry login,
+  the compose plan, a healthcheck, and the way back to the previous release.
+- [server-baseline](../server-baseline/README.md) — the first setup of a new server: packages, a deploy user, a
+  firewall and sshd hardening, without locking yourself out.
+- [multi-host-flow](../multi-host-flow/README.md) — several hosts in groups: vars per host, a flow, preflight checks
+  and a rolling deploy.
+- [docs/how-to.md](../../docs/how-to.md) — the ground of the first two examples step by step, starting from this config.

@@ -86,6 +86,8 @@ Each host is wrapped in a host transport ([`services/transport/host-transport.ts
 that knows both connections of a `mode.bootstrap` run. It starts on the bootstrap connection; `connection(ctx).useRegular()`
 switches to the regular one once a task has set it up (waiting until it answers), and a bootstrap connection that
 can't be established falls back to the regular one. Both switches are reported as `host.reconnected`.
+[`examples/server-baseline`](../examples/server-baseline/README.md#not-locking-yourself-out) calls `useRegular()`
+right after it creates the deploy user, so the user has proven it can log in before sshd stops accepting root.
 
 "Can't be established" means exit 255 with one of the messages ssh prints when a connection never opened (connect or
 DNS failure, a reset during the key exchange, `Permission denied (`): a command cut in the middle may already have run

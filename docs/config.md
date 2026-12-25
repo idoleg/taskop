@@ -129,6 +129,9 @@ export const setupFlow = defineFlow({
 - The selector is `@setup` (`@setup!` confirms every dangerous task), and a flow must be the only selector. Hosts run
   the flow one after another, in config order.
 
+[`examples/multi-host-flow`](../examples/multi-host-flow/README.md) is a runnable example: a flow over two groups,
+vars per host, and a rolling deploy one host at a time.
+
 ## Preflight checks
 
 A check runs after connecting and before the first task, and may only read: a command without `readOnly` there is a
@@ -152,7 +155,9 @@ export const diskSpaceCheck = defineCheck({
 `run(ctx: RunContext)` runs once per run, `host(ctx: PreflightContext, vars)` on each plan host (narrowed by the
 check's `hosts`); a check needs at least one of them. Config-level checks don't run on `local` unless their `hosts`
 name `localHost`. Names are unique; the same check may sit in several modules, but not in the config and a module at
-once. All failed checks are reported together, and no task runs.
+once. All failed checks are reported together, and no task runs. The checks of
+[`examples/multi-host-flow`](../examples/multi-host-flow/README.md#a-preflight-check-that-fails) read the system of
+every host from its facts and its free disk space against a host var.
 
 ## Vars
 

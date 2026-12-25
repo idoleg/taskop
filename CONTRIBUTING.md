@@ -31,7 +31,7 @@ packages/
   taskop-operations/   built-in idempotent operations and secret sources
   taskop/              the taskop CLI
 docs/                  how taskop works internally, across all four packages
-examples/basic/        a small working config, type-checked and linted with the packages
+examples/              working configs: basic, and five more with tests; checked with the packages
 eslint.base.ts, tsconfig.base.json, pnpm-workspace.yaml   tooling shared by the packages; tool versions in the catalog
 ```
 

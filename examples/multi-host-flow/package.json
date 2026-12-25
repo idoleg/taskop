@@ -1,0 +1,30 @@
+{
+	"name": "taskop-example-multi-host-flow",
+	"version": "0.0.0",
+	"private": true,
+	"description": "Several hosts in groups: vars per host, dependencies and a flow, choosing hosts in the CLI, preflight checks, and a rolling deploy one host at a time",
+	"license": "MIT",
+	"type": "module",
+	"engines": {
+		"node": ">=22.18.0"
+	},
+	"scripts": {
+		"taskop": "taskop",
+		"typecheck": "tsc --project tsconfig.json",
+		"lint": "eslint taskop.config.ts eslint.config.ts src",
+		"test:run": "vitest run --typecheck"
+	},
+	"dependencies": {
+		"taskop": "workspace:*",
+		"taskop-core": "workspace:*",
+		"taskop-operations": "workspace:*",
+		"taskop-shell": "workspace:*",
+		"typebox": "^1.1.23"
+	},
+	"devDependencies": {
+		"@types/node": "catalog:",
+		"eslint": "catalog:",
+		"typescript": "catalog:",
+		"vitest": "catalog:"
+	}
+}

@@ -1,0 +1,12 @@
+{
+	"extends": "../../tsconfig.base.json",
+	"compilerOptions": {
+		"noEmit": true
+	},
+	"include": [
+		"taskop.config.ts",
+		"src",
+		"vitest.config.ts",
+		"eslint.config.ts"
+	]
+}
