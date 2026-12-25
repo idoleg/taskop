@@ -141,7 +141,7 @@ instead of publishing.
 1. Create the `npm` environment (required reviewer: the maintainer, deployments from `main` only) **before**
    `release.yml` reaches `main`: a job that names a missing environment creates it without protection.
 2. `release.yml` reaches `main` in a pull request, and merging it goes to publish mode right away: the packages are
-   at `0.1.0` with no changesets, and `0.1.0` isn't on npm. Approve the publish once each package has a trusted
+   at `0.2.0` with no changesets, and `0.2.0` isn't on npm. Approve the publish once each package has a trusted
    publisher on npmjs.com (repository `idoleg/taskop`, workflow `release.yml`, environment `npm`).
 3. After the first CI publish, set **Require two-factor authentication and disallow tokens** in the publishing access
    settings of each package on npmjs.com.

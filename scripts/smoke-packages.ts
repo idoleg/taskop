@@ -174,7 +174,7 @@ const dependencySpecifiers = (tarballs: Tarball[]): Record<string, string> => Ob
 	tarballs.map((tarball) => [tarball.name, `file:./tarballs/${path.basename(tarball.filePath)}`]),
 );
 
-// A dependency of a tarball names its siblings by range (`taskop-shell ^0.1.0`), which the registry would resolve;
+// A dependency of a tarball names its siblings by range (`taskop-shell ^0.2.0`), which the registry would resolve;
 // the overrides send every one of them to the tarball.
 const projectManifest = (manager: ManagerName, tarballs: Tarball[]): object => {
 	const dependencies = dependencySpecifiers(tarballs);

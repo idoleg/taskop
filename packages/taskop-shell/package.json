@@ -1,6 +1,6 @@
 {
 	"name": "taskop-shell",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Shell commands for taskop and the parsing of their output; runs nothing itself",
 	"keywords": [
 		"taskop",

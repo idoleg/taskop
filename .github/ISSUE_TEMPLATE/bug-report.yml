@@ -33,6 +33,6 @@ body:
     attributes:
       label: Versions
       description: taskop packages, Node, OS of your machine and of the host.
-      placeholder: taskop 0.1.0, Node 22.18.0, macOS 15 → Ubuntu 24.04
+      placeholder: taskop 0.2.0, Node 22.18.0, macOS 15 → Ubuntu 24.04
     validations:
       required: true
