@@ -1,6 +1,6 @@
 name: CI
 # the list of runs shows this instead of the commit message, so CI and Release of one commit don't look the same
-run-name: ${{ github.event_name == 'pull_request' && format('CI · PR #{0}', github.event.pull_request.number) || format('CI · {0}', github.ref_name) }}
+run-name: "${{ github.event_name == 'pull_request' && format('CI · PR #{0}', github.event.pull_request.number) || format('CI · {0}', github.ref_name) }}"
 
 on:
   pull_request:
