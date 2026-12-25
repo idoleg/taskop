@@ -54,13 +54,13 @@ describe('loadConfig', () => {
 
 	describe('findConfigFile', () => {
 		it('finds taskop.config.ts in the current directory or above', () => {
-			const configPath = write('repo/infrastructure/taskop.config.ts', '');
+			const configPath = write('repo/my-servers/taskop.config.ts', '');
 
 			mkdirSync(path.join(root, 'repo/.git'));
-			mkdirSync(path.join(root, 'repo/infrastructure/modules/base'), { recursive: true });
+			mkdirSync(path.join(root, 'repo/my-servers/modules/base'), { recursive: true });
 
-			expect(findConfigFile(path.join(root, 'repo/infrastructure'))).toBe(configPath);
-			expect(findConfigFile(path.join(root, 'repo/infrastructure/modules/base'))).toBe(configPath);
+			expect(findConfigFile(path.join(root, 'repo/my-servers'))).toBe(configPath);
+			expect(findConfigFile(path.join(root, 'repo/my-servers/modules/base'))).toBe(configPath);
 		});
 
 		it('stops at the root of the repository', () => {
@@ -74,14 +74,14 @@ describe('loadConfig', () => {
 
 	describe('a file', () => {
 		it('imports the default export of taskop.config.ts in the directory and validates it', async () => {
-			const configPath = write('infrastructure/taskop.config.ts', [
+			const configPath = write('my-servers/taskop.config.ts', [
 				'const hostNames: string[] = [];',
 				'export default { hosts: hostNames, modules: [], defaults: { logDirectory: \'logs\' } };',
 			].join('\n'));
 
-			const loaded = await loadConfig({ loader: 'node', directory: path.join(root, 'infrastructure') });
+			const loaded = await loadConfig({ loader: 'node', directory: path.join(root, 'my-servers') });
 
-			expect(loaded).toMatchObject({ path: configPath, directory: path.join(root, 'infrastructure'), loader: 'node' });
+			expect(loaded).toMatchObject({ path: configPath, directory: path.join(root, 'my-servers'), loader: 'node' });
 			expect(loaded.config.defaults.logDirectory).toBe('logs');
 		});
 

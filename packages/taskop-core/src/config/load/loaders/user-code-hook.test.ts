@@ -37,7 +37,7 @@ describe('user code hook', () => {
 
 	beforeEach(() => {
 		root = realpathSync(mkdtempSync(path.join(os.tmpdir(), 'taskop-user-code-')));
-		['infrastructure', 'other', 'node_modules/lib'].forEach((directory) => {
+		['my-servers', 'other', 'node_modules/lib'].forEach((directory) => {
 			mkdirSync(at(directory), { recursive: true });
 			writeFileSync(at(`${directory}/package.json`), '{}');
 		});
@@ -49,53 +49,53 @@ describe('user code hook', () => {
 	});
 
 	it('records the files of the config\'s package at any depth and keeps their URLs', () => {
-		const files = hook.start(at('infrastructure/taskop.config.ts'));
-		const hosts = resolve('./hosts.ts', urlOf('infrastructure/taskop.config.ts'));
+		const files = hook.start(at('my-servers/taskop.config.ts'));
+		const hosts = resolve('./hosts.ts', urlOf('my-servers/taskop.config.ts'));
 
-		expect(hosts).toBe(urlOf('infrastructure/hosts.ts'));
-		expect(resolve('./lib/health.ts', hosts)).toBe(urlOf('infrastructure/lib/health.ts'));
+		expect(hosts).toBe(urlOf('my-servers/hosts.ts'));
+		expect(resolve('./lib/health.ts', hosts)).toBe(urlOf('my-servers/lib/health.ts'));
 		expect([...files]).toEqual([
-			at('infrastructure/taskop.config.ts'),
-			at('infrastructure/hosts.ts'),
-			at('infrastructure/lib/health.ts'),
+			at('my-servers/taskop.config.ts'),
+			at('my-servers/hosts.ts'),
+			at('my-servers/lib/health.ts'),
 		]);
 	});
 
 	it('records the modules the tasks import after the config is loaded', () => {
-		const files = hook.start(at('infrastructure/taskop.config.ts'));
+		const files = hook.start(at('my-servers/taskop.config.ts'));
 
-		resolve('./tasks/late.ts', urlOf('infrastructure/hosts.ts'));
+		resolve('./tasks/late.ts', urlOf('my-servers/hosts.ts'));
 
-		expect([...files]).toEqual([at('infrastructure/taskop.config.ts'), at('infrastructure/tasks/late.ts')]);
+		expect([...files]).toEqual([at('my-servers/taskop.config.ts'), at('my-servers/tasks/late.ts')]);
 	});
 
 	it('packages imported by name and built-in modules keep their URL and are not user code', () => {
-		const files = hook.start(at('infrastructure/taskop.config.ts'));
-		const configUrl = urlOf('infrastructure/taskop.config.ts');
+		const files = hook.start(at('my-servers/taskop.config.ts'));
+		const configUrl = urlOf('my-servers/taskop.config.ts');
 
 		expect(resolve('lib', configUrl)).toBe(urlOf('node_modules/lib/index.js'));
 		expect(resolve('node:fs', configUrl)).toBe('node:fs');
-		expect([...files]).toEqual([at('infrastructure/taskop.config.ts')]);
+		expect([...files]).toEqual([at('my-servers/taskop.config.ts')]);
 	});
 
 	it('an import from a module outside the config\'s package is left as it is', () => {
-		const files = hook.start(at('infrastructure/taskop.config.ts'));
+		const files = hook.start(at('my-servers/taskop.config.ts'));
 
 		expect(resolve('./index.ts', urlOf('other/main.ts'))).toBe(urlOf('other/index.ts'));
-		expect(resolve('../infrastructure/hosts.ts', urlOf('other/main.ts'))).toBe(urlOf('infrastructure/hosts.ts'));
+		expect(resolve('../my-servers/hosts.ts', urlOf('other/main.ts'))).toBe(urlOf('my-servers/hosts.ts'));
 		expect(resolve('./helper.js', urlOf('node_modules/lib/index.js'))).toBe(urlOf('node_modules/lib/helper.js'));
-		expect([...files]).toEqual([at('infrastructure/taskop.config.ts')]);
+		expect([...files]).toEqual([at('my-servers/taskop.config.ts')]);
 	});
 
 	it('nothing is recorded before a config is started', () => {
-		expect(resolve('./hosts.ts', urlOf('infrastructure/taskop.config.ts'))).toBe(urlOf('infrastructure/hosts.ts'));
-		expect([...hook.start(at('infrastructure/taskop.config.ts'))]).toEqual([at('infrastructure/taskop.config.ts')]);
+		expect(resolve('./hosts.ts', urlOf('my-servers/taskop.config.ts'))).toBe(urlOf('my-servers/hosts.ts'));
+		expect([...hook.start(at('my-servers/taskop.config.ts'))]).toEqual([at('my-servers/taskop.config.ts')]);
 	});
 
 	it('a file of another package imported by path: a ConfigLoadError with the hint to import it by name', () => {
-		hook.start(at('infrastructure/taskop.config.ts'));
+		hook.start(at('my-servers/taskop.config.ts'));
 
-		const configUrl = urlOf('infrastructure/taskop.config.ts');
+		const configUrl = urlOf('my-servers/taskop.config.ts');
 
 		expect(() => resolve('../other/index.ts', configUrl)).toThrow(ConfigLoadError);
 		expect(() => resolve('../other/index.ts', configUrl)).toThrow(expect.objectContaining({

@@ -28,7 +28,7 @@ describe('docker.run', () => {
 				secretEnv: { PGPASSWORD: maskSecret(ctx, 'fake-postgres-password') },
 				input: 'select 1;\n',
 			}),
-			{ localTransport, rootDirectory: '/home/me/infrastructure' },
+			{ localTransport, rootDirectory: '/home/me/my-servers' },
 		);
 
 		await expect(snapshot.text).toMatchFileSnapshot('__snapshots__/run.local.snap.txt');

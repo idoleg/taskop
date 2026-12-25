@@ -22,9 +22,9 @@ import {
 } from './ssh-args.ts';
 import type { SshConnection, SshControl } from './ssh-args.ts';
 
-const control: SshControl = { directory: '/repo/infrastructure/.taskop/cm', persist: '60s' };
+const control: SshControl = { directory: '/repo/my-servers/.taskop/cm', persist: '60s' };
 // the connections below have no `name`: the socket is the hash alone
-const controlPath = '/repo/infrastructure/.taskop/cm/%C';
+const controlPath = '/repo/my-servers/.taskop/cm/%C';
 const web1: SshConnection = { host: '203.0.113.10', port: 2222, user: 'root' };
 const web2: SshConnection = { host: '10.0.0.2', port: 22, user: 'root', jumpHost: web1 };
 
@@ -71,7 +71,7 @@ describe('buildSshExecArguments', () => {
 	it('the socket of a host of the config starts with its name; ControlPersist from the control', () => {
 		const options = buildSshExecArguments({ ...web1, name: 'web1' }, { ...control, persist: '600s' }, 'uptime');
 
-		expect(options).toContain('ControlPath=/repo/infrastructure/.taskop/cm/web1-%C');
+		expect(options).toContain('ControlPath=/repo/my-servers/.taskop/cm/web1-%C');
 		expect(options).toContain('ControlPersist=600s');
 		expect(controlPathOf({ host: 'example.com' }, '/cm')).toBe('/cm/%C');
 	});
@@ -134,8 +134,8 @@ describe('jump host through ProxyCommand', () => {
 		const named: SshConnection = { ...web2, name: 'web2', jumpHost: { ...web1, name: 'web1' } };
 		const args = buildSshExecArguments(named, control, 'uptime');
 
-		expect(args).toContain('ControlPath=/repo/infrastructure/.taskop/cm/web2-%C');
-		expect(runProxyCommand(findProxyCommand(args), named)).toContain('ControlPath=/repo/infrastructure/.taskop/cm/web1-%C');
+		expect(args).toContain('ControlPath=/repo/my-servers/.taskop/cm/web2-%C');
+		expect(runProxyCommand(findProxyCommand(args), named)).toContain('ControlPath=/repo/my-servers/.taskop/cm/web1-%C');
 	});
 
 	it('keeps paths with spaces, quotes and percent signs intact', () => {
@@ -196,7 +196,7 @@ describe('buildSshControlArguments', () => {
 
 describe('control socket path', () => {
 	it('accepts a short directory and rejects a long one', () => {
-		expect(fitsSocketPath('/repo/infrastructure/.taskop/cm')).toBe(true);
+		expect(fitsSocketPath('/repo/my-servers/.taskop/cm')).toBe(true);
 		expect(fitsSocketPath(`/${'x'.repeat(MaxSocketPathLength - 50)}`)).toBe(false);
 	});
 
@@ -213,7 +213,7 @@ describe('control socket path', () => {
 	});
 
 	it('falls back to a short temporary directory', () => {
-		const tooLong = `/Users/someone/${'very-long-project-path/'.repeat(4)}infrastructure/.taskop/cm`;
+		const tooLong = `/Users/someone/${'very-long-project-path/'.repeat(4)}my-servers/.taskop/cm`;
 		const fallback = resolveControlDirectory(tooLong);
 
 		expect(fallback).not.toBe(tooLong);

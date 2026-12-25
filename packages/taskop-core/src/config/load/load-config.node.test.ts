@@ -22,7 +22,7 @@ const runNode = (code: string): unknown =>
 
 describe('loadConfig in Node', () => {
 	let root: string;
-	let infrastructure: string;
+	let projectDirectory: string;
 
 	const write = (relativePath: string, content: string): string => {
 		const filePath = path.join(root, relativePath);
@@ -36,12 +36,12 @@ describe('loadConfig in Node', () => {
 	beforeAll(() => {
 		// like the workspace: packages are symlinks in node_modules, the config's package has its own package.json
 		root = realpathSync(mkdtempSync(path.join(os.tmpdir(), 'taskop-node-config-')));
-		infrastructure = path.join(root, 'infrastructure');
+		projectDirectory = path.join(root, 'my-servers');
 		mkdirSync(path.join(root, 'node_modules'), { recursive: true });
 		symlinkSync(packageRoot, path.join(root, 'node_modules/taskop-core'));
 		write('node_modules/fake-lib/package.json', JSON.stringify({ name: 'fake-lib', type: 'module', exports: './index.js' }));
 		write('node_modules/fake-lib/index.js', 'export const instance = {};\n');
-		write('infrastructure/package.json', JSON.stringify({ name: 'infrastructure', type: 'module' }));
+		write('my-servers/package.json', JSON.stringify({ name: 'my-servers', type: 'module' }));
 	});
 
 	afterAll(() => {
@@ -50,7 +50,7 @@ describe('loadConfig in Node', () => {
 
 	const loadInNode = (configName: string, loader: FileConfigLoaderName = 'node'): unknown => runNode([
 		`const { loadConfig } = await import(${JSON.stringify(sourceIndex)});`,
-		`const source = { loader: '${loader}', directory: ${JSON.stringify(infrastructure)}, fileName: '${configName}' };`,
+		`const source = { loader: '${loader}', directory: ${JSON.stringify(projectDirectory)}, fileName: '${configName}' };`,
 		'const loaded = await loadConfig(source).catch((error) => ({ error: { code: error.code, details: error.details } }));',
 		'console.log(JSON.stringify(loaded.error === undefined',
 		'	? { loader: loaded.loader, files: [...loaded.files ?? []].sort() }',
@@ -58,21 +58,21 @@ describe('loadConfig in Node', () => {
 	].join('\n'));
 
 	it('a config with `.ts` imports: loaded by Node, without tsx', () => {
-		write('infrastructure/hosts.ts', 'export const hosts: string[] = [];\n');
-		write('infrastructure/ts.config.ts', [
+		write('my-servers/hosts.ts', 'export const hosts: string[] = [];\n');
+		write('my-servers/ts.config.ts', [
 			'import { hosts } from \'./hosts.ts\';',
 			'export default { hosts, modules: [] };',
 		].join('\n'));
 
 		expect(loadInNode('ts.config.ts')).toEqual({
 			loader: 'node',
-			files: [path.join(infrastructure, 'hosts.ts'), path.join(infrastructure, 'ts.config.ts')],
+			files: [path.join(projectDirectory, 'hosts.ts'), path.join(projectDirectory, 'ts.config.ts')],
 		});
 	});
 
 	it('a config with `.js` imports: Node can\'t and suggests tsx, tsx loads it', () => {
-		write('infrastructure/js-hosts.ts', 'export const hosts: string[] = [];\n');
-		write('infrastructure/js.config.ts', [
+		write('my-servers/js-hosts.ts', 'export const hosts: string[] = [];\n');
+		write('my-servers/js.config.ts', [
 			'import { hosts } from \'./js-hosts.js\';',
 			'export default { hosts, modules: [] };',
 		].join('\n'));
@@ -83,9 +83,9 @@ describe('loadConfig in Node', () => {
 	});
 
 	it('a breakpoint set by the file\'s URL, as a debugger does, binds to the user code', () => {
-		const taskPath = write('infrastructure/debug-task.ts', 'export const task = (): number => {\n\treturn 1;\n};\n');
+		const taskPath = write('my-servers/debug-task.ts', 'export const task = (): number => {\n\treturn 1;\n};\n');
 
-		write('infrastructure/debug.config.ts', [
+		write('my-servers/debug.config.ts', [
 			'import { task } from \'./debug-task.ts\';',
 			'export default { hosts: [], modules: [], task };',
 		].join('\n'));
@@ -99,7 +99,7 @@ describe('loadConfig in Node', () => {
 			'session.on(\'Debugger.breakpointResolved\', ({ params }) => resolved.push(params.location.lineNumber));',
 			'await session.post(\'Debugger.enable\');',
 			`await session.post('Debugger.setBreakpointByUrl', { url: ${JSON.stringify(pathToFileURL(taskPath).href)}, lineNumber: 1 });`,
-			`await loadConfig({ loader: 'node', directory: ${JSON.stringify(infrastructure)}, fileName: 'debug.config.ts' });`,
+			`await loadConfig({ loader: 'node', directory: ${JSON.stringify(projectDirectory)}, fileName: 'debug.config.ts' });`,
 			'session.disconnect();',
 			'console.log(JSON.stringify({ resolved }));',
 		].join('\n'));
@@ -108,13 +108,13 @@ describe('loadConfig in Node', () => {
 	});
 
 	it.each<FileConfigLoaderName>(['node', 'tsx'])('%s keeps one copy of the core: the config imports it by name', (loader) => {
-		write('infrastructure/core.config.ts', [
+		write('my-servers/core.config.ts', [
 			'import { allHosts } from \'taskop-core\';',
 			'import { instance } from \'fake-lib\';',
 			'export default { hosts: [], modules: [], allHosts, instance };',
 		].join('\n'));
 
 		// packages imported by name are not user code: only the config is in `files`
-		expect(loadInNode('core.config.ts', loader)).toEqual({ loader, files: [path.join(infrastructure, 'core.config.ts')] });
+		expect(loadInNode('core.config.ts', loader)).toEqual({ loader, files: [path.join(projectDirectory, 'core.config.ts')] });
 	});
 });

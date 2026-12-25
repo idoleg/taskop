@@ -19,7 +19,7 @@ describe('docker.run', () => {
 
 	it('local: checks docker once per run, relative sources from the root directory, secrets before the input', async () => {
 		const localTransport = createFakeTransport().on(matches(dockerInfo), { stdout: fixture('docker/info.json-desktop') });
-		const { ctx } = createTestContext({ localTransport, rootDirectory: '/home/me/infrastructure' });
+		const { ctx } = createTestContext({ localTransport, rootDirectory: '/home/me/my-servers' });
 		const options = {
 			local: true,
 			image: 'postgres:16-alpine',
@@ -35,7 +35,7 @@ describe('docker.run', () => {
 		const scripts = localTransport.scripts();
 
 		expect(scripts.filter((script) => script.startsWith('docker info'))).toHaveLength(1);
-		expect(scripts[1]).toContain('-v /home/me/infrastructure/local/backups:/backups postgres:16-alpine sh -c');
+		expect(scripts[1]).toContain('-v /home/me/my-servers/local/backups:/backups postgres:16-alpine sh -c');
 		expect(scripts[1]).not.toContain('secret');
 		expect(localTransport.calls[1]).toMatchObject({ input: 'secret\nselect 1;\n' });
 	});

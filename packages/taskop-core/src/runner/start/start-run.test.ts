@@ -376,7 +376,7 @@ describe('startRun', () => {
 			hosts: [web1],
 			modules: [defineModule({ name: 'base', hosts: allHosts, tasks: [checkTask] })],
 		}));
-		const configLoad = { path: '/repo/infrastructure/taskop.config.ts', loader: 'node', durationMs: 170 } as const;
+		const configLoad = { path: '/repo/my-servers/taskop.config.ts', loader: 'node', durationMs: 170 } as const;
 		const handle = startRun(createPlan(validated, { selectors: ['base'] }), {
 			config: validated,
 			configLoad,
