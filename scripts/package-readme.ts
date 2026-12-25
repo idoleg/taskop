@@ -12,6 +12,9 @@ type PackageManifest = {
 };
 
 const RepositoryUrl = 'https://github.com/idoleg/taskop';
+// a `blob/` page shows a file, it isn't the file: images are served from raw.githubusercontent.com
+const RawUrl = 'https://raw.githubusercontent.com/idoleg/taskop';
+const RelativeImagePattern = /(!\[[^\]]*\])\((?!https?:\/\/)([^)\s]+)\)/g;
 // a link target that is not a URL, an in-page anchor or a mail address: a path in the repository
 const RelativeLinkPattern = /\]\((?!https?:\/\/|#|mailto:)([^)\s]+)\)/g;
 
@@ -21,13 +24,15 @@ const readmePath = path.join(packageDirectory, 'README.md');
 // a backup left by a pack that broke midway is kept: the README beside it is then the generated one
 const backupPath = path.join(packageDirectory, 'node_modules', '.cache', 'package-readme', 'README.md');
 
-/** The repository's README with its relative links pointing at the package's version tag on GitHub. */
+/** The repository's README with its relative links and images pointing at the package's version tag on GitHub. */
 const renderReadme = (): string => {
 	const manifest = JSON.parse(readFileSync(path.join(packageDirectory, 'package.json'), 'utf8')) as PackageManifest;
-	const base = `${RepositoryUrl}/blob/taskop@${manifest.version}/`;
+	const tag = `taskop@${manifest.version}`;
 	const readme = readFileSync(path.join(repositoryRoot, 'README.md'), 'utf8');
 
-	return readme.replaceAll(RelativeLinkPattern, (_match, target: string) => `](${base}${target})`);
+	return readme
+		.replaceAll(RelativeImagePattern, (_match, alt: string, target: string) => `${alt}(${RawUrl}/${tag}/${target})`)
+		.replaceAll(RelativeLinkPattern, (_match, target: string) => `](${RepositoryUrl}/blob/${tag}/${target})`);
 };
 
 const write = (): void => {

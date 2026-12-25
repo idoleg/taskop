@@ -14,6 +14,8 @@ you can write a function, you can write a task.
 > **Pre-1.0.** taskop works and is in real use, but the API may still change between minor versions. To try it
 > without a server of your own, start from [`examples/basic`](examples/basic/README.md): its tasks only read.
 
+![taskop run nginx: a preview with --check --diff, then the run that installs nginx on web2](docs/assets/taskop-demo.gif)
+
 ## Why taskop
 
 **The problem.** Your servers drift. A package here, a config edit there, a fix you made at 2 a.m. and forgot about.
