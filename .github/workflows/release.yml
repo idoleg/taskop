@@ -62,6 +62,8 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+      # starts CI on the pull request's branch (the dispatch is the one event GITHUB_TOKEN may trigger workflows with)
+      actions: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -70,6 +72,11 @@ jobs:
         with:
           cache: 'false'
       - uses: changesets/action/version@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+      # its check runs land on the branch's head commit, which is the pull request's head: they count as its checks
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: gh workflow run ci.yml --repo "$REPOSITORY" --ref changeset-release/main
 
   # tests and the full package smoke run here, without the OIDC token: code they run can't publish
   verify:

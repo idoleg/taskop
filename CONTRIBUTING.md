@@ -135,8 +135,9 @@ direct push does nothing: changesets pushed directly wait for the next merged pu
 
 1. With pending changesets, it opens or updates the **Version Packages** pull request: the new versions,
    `CHANGELOG.md` of each package, the changesets removed. Nothing is published yet. The bot opens it with
-   `GITHUB_TOKEN`, so it gets no CI runs of its own; that's fine, since `verify` runs everything again before a
-   publish. Merge it with the admin bypass.
+   `GITHUB_TOKEN`, and a pull request opened that way starts no workflows, so the same job then starts CI on
+   `changeset-release/main` with `workflow_dispatch` (the one event `GITHUB_TOKEN` may trigger workflows with); its
+   `check` and `package` land on the pull request's head commit and count as its required checks.
 2. With no changesets and versions that aren't on npm yet — after that pull request is merged — the **verify** job
    runs `pnpm check` and `pnpm smoke:packages --all`, and the **publish** job waits in the `npm` environment for the
    maintainer's approval. Publish only builds, packs the packages with pnpm (which replaces `workspace:` and
