@@ -7,6 +7,7 @@
 		"eslint.base.ts",
 		"eslint.config.ts",
 		"vitest.reporters.ts",
-		"scripts"
+		"scripts",
+		"docs/assets/demo"
 	]
 }

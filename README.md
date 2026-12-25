@@ -14,6 +14,8 @@ you can write a function, you can write a task.
 > **Pre-1.0.** taskop works and is in real use, but the API may still change between minor versions. To try it
 > without a server of your own, start from [`examples/basic`](examples/basic/README.md): its tasks only read.
 
+![taskop run nginx: a preview with --check --diff, then the run that installs nginx on web2](docs/assets/taskop-demo.gif)
+
 ## Why taskop
 
 **The problem.** Your servers drift. A package here, a config edit there, a fix you made at 2 a.m. and forgot about.
@@ -266,12 +268,13 @@ machine), or a provisioning tool (servers already exist and answer over SSH). Mo
 ## Install
 
 ```bash
-npm install --save-dev taskop taskop-core taskop-operations taskop-shell
+npm install taskop taskop-core taskop-operations taskop-shell
 ```
 
 If your tasks declare typed vars, also add `typebox`. You need Node `>=22.18.0` on macOS or Linux; the servers run
 Linux with `bash`. `become: true` runs commands through `sudo -n`, so the SSH user needs passwordless sudo. The four
-packages are released together with the same version; their changes are in each package's `CHANGELOG.md`.
+packages are released together with the same version; their changes are in each package's `CHANGELOG.md`. Call the
+CLI as `npx taskop` (or without the prefix — [running it](docs/cli.md#running-it)); a global install doesn't work.
 
 ## The CLI at a glance
 

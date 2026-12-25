@@ -17,11 +17,15 @@ pnpm check
 ```
 
 Install from the root: the packages extend the root's TypeScript and ESLint configs, and the ESLint plugins are the
-root's dev dependencies, so a package can't be linted on its own. `pnpm check` builds every package once, then
-runs `typecheck`, `lint` and `test:run` in all of them; the separate scripts and the commands for one package are in
-[AGENTS.md](AGENTS.md#commands), and what CI runs [below](#ci). While you work, `pnpm lint:fast` lints with ESLint's
-cache; `pnpm check` and CI don't use it, since type-aware results can go stale. To try the CLI on your machine, run [`examples/basic`](examples/basic/README.md):
-its tasks are read-only.
+root's dev dependencies, so a package can't be linted on its own. `pnpm check` checks the relative links of the
+Markdown files, builds every package once, then runs `typecheck`, `lint` and `test:run` in all of them; the separate
+scripts and the commands for one package are in [AGENTS.md](AGENTS.md#commands), and what CI runs [below](#ci). While
+you work, `pnpm lint:fast` lints with ESLint's cache; `pnpm check` and CI don't use it, since type-aware results can go
+stale. To try the CLI on your machine, run [`examples/basic`](examples/basic/README.md): its tasks are read-only.
+
+pnpm installs no version that has been on npm for less than 7 days (`minimumReleaseAge` in `pnpm-workspace.yaml`):
+`pnpm add` picks the newest version that is at least 7 days old, and fails when you ask for a younger one explicitly. How to update dependencies and handle a vulnerability:
+[the dependencies skill](.claude/skills/dependencies/SKILL.md).
 
 ## Layout
 
@@ -31,9 +35,9 @@ packages/
   taskop-core/         config, contexts and primitives, transports, the runner, events
   taskop-operations/   built-in idempotent operations and secret sources
   taskop/              the taskop CLI
-docs/                  how taskop works internally, across all four packages
+docs/                  how taskop works internally, across all four packages; assets/ — the README's recording
 examples/              working configs: basic, and five more with tests; checked with the packages
-scripts/               repository scripts: smoke-packages.ts, package-readme.ts
+scripts/               repository scripts: smoke-packages.ts, package-readme.ts, check-links.ts
 .changeset/            the changesets config and the pending changesets
 .github/               CI, the release workflow, issue and pull request templates
 eslint.base.ts, tsconfig.base.json, pnpm-workspace.yaml   tooling shared by the packages; tool versions in the catalog
@@ -78,7 +82,13 @@ files are handled).
 [`ci.yml`](.github/workflows/ci.yml) runs on every pull request and push to `main`, on the Node version of
 [`.node-version`](.node-version) (the minimum the packages support) and the pnpm of `packageManager`:
 
-- **check** — `pnpm install --frozen-lockfile` and `pnpm check`;
+- **check** — [actionlint](https://github.com/rhysd/actionlint) on the workflows (a pinned release checked by its
+  sha256, with shellcheck on their `run:` scripts), then `pnpm install --frozen-lockfile` and `pnpm check`: its first
+  step, `pnpm check:links` ([`scripts/check-links.ts`](scripts/check-links.ts)), checks that every relative link and
+  image in the tracked Markdown files (except changelogs and changesets) points to a file or folder of the repository
+  and every `#anchor` to a heading of the target file, by GitHub's rules; external links aren't checked. After a
+  change to a workflow, `pnpm lint:workflows` runs a locally installed `actionlint` (optional:
+  `brew install actionlint shellcheck`, or see its install docs);
 - **package** — `pnpm smoke:packages`: packs the four packages, checks the tarballs (no `workspace:` or `catalog:` left
   in their `package.json`, no tests in them, `publint`, `@arethetypeswrong/cli`, the repository's README in `taskop`),
   installs them with npm into an empty
@@ -93,6 +103,11 @@ The `taskop` package is packed with the repository's README, not its own: on npm
 Its `prepack` swaps the README in, with the relative links pointing at the version's tag on GitHub, and `postpack`
 puts the CLI README back ([`scripts/package-readme.ts`](scripts/package-readme.ts)). If a pack breaks midway, the next
 pack or `git restore packages/taskop/README.md` brings it back.
+
+The recording at the top of the README, [`docs/assets/taskop-demo.gif`](docs/assets/taskop-demo.gif), replays the
+output of "A quick look" ([`docs/assets/demo/replay.ts`](docs/assets/demo/replay.ts)) and needs no servers. When that
+output changes, update the replay and run `pnpm demo:gif` (needs `vhs`, `ffmpeg` and `gifsicle`:
+`brew install vhs gifsicle`).
 
 ## Pull requests
 
@@ -118,7 +133,7 @@ pnpm changeset
 It asks which packages the change touches, the bump and a summary, and writes `.changeset/<name>.md`; commit it with
 the change. Before 1.0 a breaking change is a `minor` bump and everything else a `patch`. The summary goes into the
 changelogs as it is: one or two sentences for a user, not a commit message. Tests, refactors, tooling and docs of the
-repository need no changeset. The four packages are a `fixed` group, so they always share one version.
+repository need no changeset, except the root `README.md`: it is what the `taskop` page on npm shows. The four packages are a `fixed` group, so they always share one version.
 
 ## Releases
 

@@ -2,6 +2,11 @@
 
 Guidance for coding agents (and people) working with code in this repository. `CLAUDE.md` imports this file.
 
+Taking a change to a pull request — docs to update, the changeset and its bump, checks, review — follows
+[`.claude/skills/contribute`](.claude/skills/contribute/SKILL.md) (a Claude Code skill, readable as a plain checklist);
+releases follow its [release.md](.claude/skills/contribute/release.md); updating dependencies and handling their
+vulnerabilities follows [`.claude/skills/dependencies`](.claude/skills/dependencies/SKILL.md).
+
 ## The repository
 
 taskop runs tasks on hosts over SSH, with the config and the tasks in TypeScript. A pnpm workspace of four ESM
@@ -31,8 +36,9 @@ package's `package.json` lists the tools its own scripts and files use (`eslint`
 `jiti`, which ESLint loads the TypeScript configs with. So install from the root (`pnpm install`): a package can't be
 linted on its own. A package's `tsconfig.json` includes its `eslint.config.ts` and `vitest.config.ts`, so
 `pnpm typecheck` checks the configs and `eslint.base.ts` too, and `pnpm lint` lints them with the code. In the root,
-`tsconfig.json` includes `eslint.base.ts`, the root's `eslint.config.ts` and [`scripts/`](scripts) (repository scripts
-Node runs as `.ts`), and the root's `eslint.config.ts` lints them and itself.
+`tsconfig.json` includes `eslint.base.ts`, the root's `eslint.config.ts`, `vitest.reporters.ts`, [`scripts/`](scripts)
+(repository scripts Node runs as `.ts`) and [`docs/assets/demo`](docs/assets/demo) (the README's recording), and the
+root's `eslint.config.ts` lints them and itself.
 
 `eslint.base.ts` takes typescript-eslint's `recommendedTypeChecked` (floating and misused promises, `unsafe` uses of
 `any`, `unbound-method`, …), `switch-exhaustiveness-check`, the naming rules below and the code style. Tests
@@ -47,10 +53,13 @@ one too. A disable is targeted, with a comment that says why.
 pnpm install
 pnpm build        # tsc of every package into its dist/, in dependency order
 pnpm typecheck    # builds once, then all packages in parallel: each type-checks against the dist/*.d.ts of its dependencies
-pnpm lint         # builds once, for the same reason, then all packages in parallel, then eslint.base.ts and scripts/
+pnpm lint         # builds once, for the same reason, then all packages in parallel, then the root's files
 pnpm lint:fast    # the same with ESLint's cache (node_modules/.cache/eslint): local only, type-aware results can go stale
 pnpm test:run     # builds once; vitest with --typecheck in all packages in parallel
-pnpm check        # builds once, then typecheck, lint and test:run one after another, each in all packages in parallel
+pnpm check        # check:links, then builds once, then typecheck, lint and test:run one after another, each in all
+                  # packages in parallel
+pnpm check:links  # relative links and #anchors of the tracked Markdown files resolve (no network)
+pnpm lint:workflows   # actionlint on .github/workflows, if installed locally; CI runs a pinned release in check
 pnpm smoke:packages   # packs the packages, checks the tarballs (publint, attw), installs them with npm outside the
                       # workspace and runs the CLI on a copy of examples/basic; --all adds pnpm and yarn, --help lists more
 pnpm changeset        # records a user-visible change: the packages, the bump, a line for the changelogs
@@ -204,7 +213,8 @@ How to test taskop code and which tool to use: [docs/testing.md](docs/testing.md
 
 - **A user-visible change adds a changeset** in the same commit or pull request: `pnpm changeset`, pick the packages
   it touches, the bump (pre-1.0: `minor` for a breaking change, `patch` otherwise) and one line for the changelog, in
-  the words of a user. Internal changes — tests, refactors, docs of the repository, tooling — need none.
+  the words of a user. Internal changes — tests, refactors, docs of the repository, tooling — need none. The root
+  `README.md` is the exception: it is packed into `taskop` as its README, so changing it is user-visible.
 - The four packages are a `fixed` group (`.changeset/config.json`): they always get the same version, so their
   `^<version>` ranges on each other hold. Never edit `version` or `CHANGELOG.md` by hand: the "Version Packages" pull
   request of the release workflow does it ([CONTRIBUTING.md](CONTRIBUTING.md#releases)).
