@@ -243,6 +243,8 @@ Errors: none of its own.
 `docker compose up` after a dry run: nothing planned is `ok` without `up`, otherwise the plan is logged with reasons.
 `pull: 'always'` also recreates services whose image in the registry is newer than the pulled one.
 `changed` only if compose created, recreated or started a container.
+In check mode the plan is made from the compose files already on the host: files that an earlier step of the same
+run would write are not there yet. Upload them first (a separate run of that task) to see the real plan.
 
 ```ts
 await docker(ctx).compose(options: ComposeUpOptions): Promise<ComposeUpResult>
@@ -283,7 +285,7 @@ await docker(ctx).compose({ projectDirectory: '/srv/app', pull: 'always', wait: 
 
 ### `docker(ctx).composePlan`
 
-Read-only: what `compose` would do, with the reasons of every recreate.
+Read-only: what `compose` would do, with the reasons of every recreate; made from the files on the host.
 
 ```ts
 await docker(ctx).composePlan(options: ComposeUpOptions): Promise<ComposePlannedChange[]>

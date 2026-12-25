@@ -36,11 +36,13 @@ export interface DockerApi {
 	 * `docker compose up` after a dry run: nothing planned is `ok` without `up`, otherwise the plan is logged with reasons.
 	 * `pull: 'always'` also recreates services whose image in the registry is newer than the pulled one.
 	 * `changed` only if compose created, recreated or started a container.
+	 * In check mode the plan is made from the compose files already on the host: files that an earlier step of the same
+	 * run would write are not there yet. Upload them first (a separate run of that task) to see the real plan.
 	 * @example
 	 * await docker(ctx).compose({ projectDirectory: '/srv/app', pull: 'always', wait: '2m' });
 	 */
 	compose: (options: ComposeUpOptions) => Promise<ComposeUpResult>;
-	/** Read-only: what `compose` would do, with the reasons of every recreate. */
+	/** Read-only: what `compose` would do, with the reasons of every recreate; made from the files on the host. */
 	composePlan: (options: ComposeUpOptions) => Promise<ComposePlannedChange[]>;
 	/** `docker compose restart` of the services; always `changed`. */
 	restart: (options: ComposeRestartOptions) => Promise<StepResult>;
