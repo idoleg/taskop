@@ -22,3 +22,10 @@ updates:
       dependencies:
         patterns: ['*']
         update-types: [minor, patch]
+    ignore:
+      # typescript-eslint supports TypeScript below 6.1: TypeScript 7 waits for it
+      - dependency-name: typescript
+        update-types: [version-update:semver-major, version-update:semver-minor]
+      # follows the Node floor in `engines` (>=22.18), not the latest Node
+      - dependency-name: '@types/node'
+        update-types: [version-update:semver-major]

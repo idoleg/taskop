@@ -1,4 +1,5 @@
 name: Release
+run-name: Release · ${{ github.ref_name }}
 
 # On push, not on a closed pull request: the ref must stay refs/heads/main for the `npm` environment's branch policy
 # and npm's trusted publisher. The first step of select-mode lets only the push of a merged pull request through.
