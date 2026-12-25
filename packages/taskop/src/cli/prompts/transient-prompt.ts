@@ -48,7 +48,7 @@ const trackRows = (stream: WriteStream): RowTracker => {
 					return (chunk: unknown, ...rest: unknown[]): boolean => {
 						count(chunk);
 
-						return Reflect.apply(target.write, target, [chunk, ...rest]) as boolean;
+						return Reflect.apply(Reflect.get(target, key, target) as (...args: unknown[]) => boolean, target, [chunk, ...rest]);
 					};
 				}
 

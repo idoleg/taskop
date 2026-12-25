@@ -55,7 +55,7 @@ describe('layer boundaries', () => {
 			['picocolors', `import colors from 'picocolors';`],
 			['the CLI', `import { run } from 'taskop';`],
 			['a file of the CLI', `import { createConsoleReporter } from '../../../taskop/src/reporters/index.ts';`],
-		])('cannot import %s', async (__, code) => {
+		])('cannot import %s', async (_, code) => {
 			expect(await lintBoundaries(corePath, code)).toEqual(['no-restricted-imports']);
 		});
 
@@ -63,7 +63,7 @@ describe('layer boundaries', () => {
 			['console', `console.log('done');`],
 			['process.stdout', `process.stdout.write('done');`],
 			['process.exit', `process.exit(1);`],
-		])('cannot use %s', async (__, code) => {
+		])('cannot use %s', async (_, code) => {
 			expect(await lintBoundaries(corePath, code)).toHaveLength(1);
 		});
 	});

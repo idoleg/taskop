@@ -60,10 +60,10 @@ export interface ValuesRequest extends InteractionRequestBase {
 	readonly values: readonly ShownValue[];
 }
 
+// `PasswordRequest` is not listed: it is the same type as `ConfirmRequest`
 export type InteractionRequest
 	= | ConfirmRequest
 		| MultiselectRequest<string>
-		| PasswordRequest
 		| SelectRequest<string>
 		| TextRequest
 		| ValuesRequest;

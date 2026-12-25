@@ -1457,6 +1457,8 @@ describe('startRun', () => {
 		const waitingInteraction = (asked: string[], onOpen: () => void): Interaction => {
 			const open = async (request: InteractionRequest): Promise<never> => new Promise((_, reject) => {
 				asked.push(request.context.hostName ?? '');
+				// rejects with the reason of the signal as a prompt does (the contract); `AbortSignal.reason` is typed `any`
+				// eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
 				request.signal?.addEventListener('abort', () => reject(request.signal?.reason));
 				onOpen();
 			});
@@ -1540,6 +1542,8 @@ describe('startRun', () => {
 
 		// a question stays open until its signal aborts, as a prompt of a terminal does
 		const open = async (request: InteractionRequest): Promise<never> => new Promise((_, reject) => {
+			// rejects with the reason of the signal as a prompt does (the contract); `AbortSignal.reason` is typed `any`
+			// eslint-disable-next-line @typescript-eslint/prefer-promise-reject-errors
 			request.signal?.addEventListener('abort', () => reject(request.signal?.reason));
 		});
 		const promptInteraction: Interaction = {

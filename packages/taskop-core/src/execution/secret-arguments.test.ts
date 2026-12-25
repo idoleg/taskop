@@ -71,8 +71,9 @@ describe('a secret in a command template', () => {
 		const { ctx } = createTestContext({ transport });
 		const token = maskSecret(ctx, 'super-secret-token');
 
-		// the cast is what the type can't see: `as string`, a value from JSON
-		const command = rawShell`tool --token ${token as string}`;
+		// what the type can't see: the brand lost on the way, as a value from JSON
+		const plainToken: string = token;
+		const command = rawShell`tool --token ${plainToken}`;
 
 		await expect(remote(ctx)`${command}`).rejects.toThrow(SecretArgumentError);
 		await expect(remote(ctx)`${[rawShell`echo`, command]}`).rejects.toThrow(SecretArgumentError);

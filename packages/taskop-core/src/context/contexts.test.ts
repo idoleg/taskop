@@ -253,6 +253,7 @@ describe('which context a function accepts', () => {
 
 	it('defer is available only in tasks', () => {
 		defer(taskCtx, action);
+		expect(fakeRun.deferredRequests()).toMatchObject([{ action }]);
 		// @ts-expect-error a deferred action cannot defer another one
 		defer(deferredCtx, action);
 		// @ts-expect-error preflight has no tasks

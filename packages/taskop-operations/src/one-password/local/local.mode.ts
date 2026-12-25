@@ -233,7 +233,7 @@ export const createLocalOnePassword = ({ name, account }: OnePasswordLocalOption
 		references.add(reference);
 
 		// every value of a secret reference went through `maskSecret` in `readReference`
-		return { label, read: async (ctx) => (await readDeclared(ctx, reference, lazy)) as SecretValue };
+		return { label, read: async (ctx) => (await readDeclared(ctx, reference, lazy)) as SecretValue } satisfies LocalSecretKey;
 	};
 
 	const key = declareKey as LocalOnePasswordKey;

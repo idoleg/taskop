@@ -69,7 +69,7 @@ const unresolvedModules = (program: ts.Program, sourceDirectory: string): string
  */
 export const createPackageProgram = (packageRoot: string, entry: string): ts.Program => {
 	const configPath = path.join(packageRoot, 'tsconfig.json');
-	const { config } = ts.readConfigFile(configPath, (file) => ts.sys.readFile(file));
+	const config: unknown = ts.readConfigFile(configPath, (file) => ts.sys.readFile(file)).config;
 	const { options } = ts.parseJsonConfigFileContent(config, ts.sys, packageRoot);
 	const entryPath = toPosixPath(path.join(packageRoot, entry));
 	const program = ts.createProgram({ rootNames: [entryPath], options });

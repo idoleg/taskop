@@ -25,7 +25,7 @@ const ed25519PublicKey = (): string => {
 
 const rsaPublicKey = (): string => {
 	const { publicKey } = generateKeyPairSync('rsa', { modulusLength: 2048 });
-	const { n = '', e = '' } = publicKey.export({ format: 'jwk' });
+	const { n: modulus = '', e: exponent = '' } = publicKey.export({ format: 'jwk' });
 	const field = (bytes: Buffer): Buffer => {
 		const length = Buffer.alloc(4);
 
@@ -39,7 +39,7 @@ const rsaPublicKey = (): string => {
 
 		return field(bytes[0] >= 0x80 ? Buffer.concat([Buffer.from([0]), bytes]) : bytes);
 	};
-	const blob = Buffer.concat([field(Buffer.from('ssh-rsa')), mpint(e), mpint(n)]);
+	const blob = Buffer.concat([field(Buffer.from('ssh-rsa')), mpint(exponent), mpint(modulus)]);
 
 	return `ssh-rsa ${blob.toString('base64')}`;
 };

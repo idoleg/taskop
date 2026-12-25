@@ -15,7 +15,7 @@ export const defer = definePrimitiveFunction(<Payload>(
 	assertHostContext(ctx, 'defer');
 
 	const isFirstRequest = deferred.request(
-		action as DeferredAction<unknown>,
+		action,
 		ctx.taskId,
 		payload.length > 0 ? { value: payload[0] } : undefined,
 	);

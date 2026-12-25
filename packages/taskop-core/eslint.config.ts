@@ -124,6 +124,21 @@ export default defineConfig([
 		},
 	},
 
+	// unlike the fakes of the other packages, these ship in `taskop-core/testing`: only real dependencies, and stubs
+	// await what they declare async
+	{
+		files: ['src/**/*.fake.ts'],
+		rules: {
+			'import-x/no-extraneous-dependencies': ['error', {
+				devDependencies: false,
+				optionalDependencies: false,
+				peerDependencies: true,
+				bundledDependencies: false,
+			}],
+			'@typescript-eslint/require-await': ['error'],
+		},
+	},
+
 	{
 		files: ['src/**/*.ts'],
 		ignores: fakeUsers,

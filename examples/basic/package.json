@@ -11,7 +11,8 @@
 	"scripts": {
 		"taskop": "taskop",
 		"typecheck": "tsc --project tsconfig.json",
-		"lint": "eslint taskop.config.ts eslint.config.ts"
+		"lint": "eslint taskop.config.ts eslint.config.ts",
+		"lint:fast": "pnpm run lint --cache --cache-strategy content --cache-location node_modules/.cache/eslint/"
 	},
 	"dependencies": {
 		"taskop": "workspace:*",

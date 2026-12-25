@@ -1,16 +1,19 @@
 import javascript from '@eslint/js';
 import stylistic from '@stylistic/eslint-plugin';
+import vitest from '@vitest/eslint-plugin';
 import { createTypeScriptImportResolver } from 'eslint-import-resolver-typescript';
-import { type Config, defineConfig } from 'eslint/config';
 import importX from 'eslint-plugin-import-x';
-import perfectionist from 'eslint-plugin-perfectionist';
+import perfectionistPlugin from 'eslint-plugin-perfectionist';
+import { type Config, defineConfig } from 'eslint/config';
 import globals from 'globals';
 import typescript, { type FlatConfig } from 'typescript-eslint';
 
-const sourceFiles = ['src/**/*.ts', 'test/**/*.ts'];
-const testFiles = ['src/**/*.test.ts', 'test/**/*.ts'];
-// the package's own config is linted with its code, its imports are dev dependencies
-const configFile = 'eslint.config.ts';
+const sourceFiles = ['src/**/*.ts'];
+const testFiles = ['src/**/*.test.ts'];
+// helpers only tests import: out of the build like the tests
+const testHelperFiles = ['src/**/*.test-utils.ts', 'src/**/*.fake.ts'];
+// the package's own configs are linted with its code, their imports are dev dependencies
+const configFiles = ['eslint.config.ts', 'vitest.config.ts'];
 
 const stylisticRules: FlatConfig.Rules = {
 	// the rule's defaults, not those of `customize`: a multi-line branch of a ternary goes one level deeper than `?`, not two
@@ -44,20 +47,32 @@ const typescriptRules: FlatConfig.Rules = {
 	'@typescript-eslint/array-type': ['error'],
 	'@typescript-eslint/explicit-function-return-type': ['error'],
 	'@typescript-eslint/explicit-member-accessibility': ['error', { overrides: { properties: 'no-public' } }],
+	'@typescript-eslint/naming-convention': ['error',
+		{ selector: 'typeLike', format: ['PascalCase'] },
+		{ selector: 'interface', format: ['PascalCase'], custom: { regex: '^I[A-Z]', match: false } },
+		// full words: `DefaultValue`, not `DV` or `T`
+		{ selector: 'typeParameter', format: ['PascalCase'], custom: { regex: '^[A-Z]{1,2}$', match: false } },
+		{ selector: 'variable', format: ['camelCase', 'PascalCase'] },
+		{ selector: 'function', format: ['camelCase'] },
+		{ selector: 'parameter', format: ['camelCase', 'PascalCase'], leadingUnderscore: 'allow' },
+		{ selector: ['classMethod', 'classProperty', 'accessor', 'parameterProperty', 'typeMethod'], format: ['camelCase'] },
+	],
 	'@typescript-eslint/no-explicit-any': ['error'],
 	// an explicit type next to a literal is allowed
 	'@typescript-eslint/no-inferrable-types': ['off'],
-	'@typescript-eslint/no-non-null-assertion': ['warn'],
+	'@typescript-eslint/no-non-null-assertion': ['error'],
+	'@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
 	'@typescript-eslint/prefer-readonly': ['error'],
 	'@typescript-eslint/promise-function-async': ['error'],
 	'@typescript-eslint/require-await': ['error'],
 	'@typescript-eslint/return-await': ['error', 'in-try-catch'],
+	'@typescript-eslint/switch-exhaustiveness-check': ['error', { considerDefaultExhaustiveForUnions: true }],
 };
 
 const javascriptRules: FlatConfig.Rules = {
-	camelcase: ['warn', { properties: 'always' }],
-	eqeqeq: ['error'],
-	'no-plusplus': ['warn'],
+	'eqeqeq': ['error'],
+	'id-length': ['error', { min: 2, exceptions: ['_'], properties: 'never' }],
+	'no-plusplus': ['error'],
 	'object-shorthand': ['error'],
 };
 
@@ -101,6 +116,23 @@ const importRules: FlatConfig.Rules = {
 	'perfectionist/sort-named-exports': ['error', { type: 'natural', ignoreCase: false }],
 };
 
+const vitestRules: FlatConfig.Rules = {
+	'vitest/consistent-test-it': ['error', { fn: 'it' }],
+	// type-only tests assert with `expectTypeOf`/`assertType`; `@ts-expect-error` isn't an assertion, so a test of such
+	// lines also asserts the case that compiles
+	'vitest/expect-expect': ['error', { assertFunctionNames: ['expect', 'expectTypeOf', 'assertType'] }],
+	'vitest/no-commented-out-tests': ['error'],
+	'vitest/no-conditional-expect': ['error'],
+	'vitest/no-disabled-tests': ['error'],
+	'vitest/no-focused-tests': ['error'],
+	'vitest/no-identical-title': ['error'],
+	'vitest/no-standalone-expect': ['error'],
+	'vitest/valid-expect': ['error'],
+	'vitest/valid-title': ['error'],
+	// under `vitest --typecheck` a call like `testRun.createContext()` is collected as a phantom test
+	'id-match': ['error', '^(?!test)(?!.*Test$).*$', { properties: false, onlyDeclarations: true }],
+};
+
 type BaseConfigOptions = {
 	files?: string[];
 };
@@ -108,7 +140,7 @@ type BaseConfigOptions = {
 /**
  * The ESLint config every package starts from: TypeScript with type information from the package's `tsconfig.json`
  * (tests included), the code style and the import order. A package adds its own boundaries on top. `files` replaces
- * `src/` and `test/` for a project laid out otherwise (an example with `taskop.config.ts` in its root).
+ * `src/` for a project laid out otherwise (an example with `taskop.config.ts` in its root).
  */
 export const createBaseConfig = (packageDirectory: string, { files = sourceFiles }: BaseConfigOptions = {}): Config[] => defineConfig([
 	{
@@ -116,20 +148,27 @@ export const createBaseConfig = (packageDirectory: string, { files = sourceFiles
 	},
 
 	{
-		files: [...files, configFile],
+		linterOptions: {
+			reportUnusedDisableDirectives: 'error',
+			reportUnusedInlineConfigs: 'error',
+		},
+	},
+
+	{
+		files: [...files, ...configFiles],
 		extends: [
 			javascript.configs.recommended,
-			typescript.configs.recommended,
+			typescript.configs.recommendedTypeChecked,
 			stylistic.configs.customize({ indent: 'tab', quotes: 'single', semi: true, jsx: false }),
 		],
 		plugins: {
 			'import-x': importX,
-			perfectionist,
+			'perfectionist': perfectionistPlugin,
 		},
 		languageOptions: {
 			globals: globals.node,
 			parserOptions: {
-				project: ['./tsconfig.json'],
+				projectService: true,
 				tsconfigRootDir: packageDirectory,
 			},
 		},
@@ -149,11 +188,26 @@ export const createBaseConfig = (packageDirectory: string, { files = sourceFiles
 	},
 
 	{
-		files: [...testFiles, configFile],
+		files: [...testFiles, ...testHelperFiles, ...configFiles],
 		rules: {
 			'import-x/no-extraneous-dependencies': ['error', { devDependencies: true }],
 			// test stubs implement async signatures without awaiting anything
 			'@typescript-eslint/require-await': ['off'],
 		},
+	},
+
+	{
+		files: testFiles,
+		rules: {
+			// asymmetric matchers (`expect.objectContaining()`, `expect.any()`) are typed `any`
+			'@typescript-eslint/no-unsafe-argument': ['off'],
+			'@typescript-eslint/no-unsafe-assignment': ['off'],
+		},
+	},
+
+	{
+		files: testFiles,
+		plugins: { vitest },
+		rules: vitestRules,
 	},
 ]);

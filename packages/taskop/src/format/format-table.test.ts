@@ -68,7 +68,7 @@ describe('formatTable', () => {
 	});
 
 	it('a missing cell is empty; no columns — nothing', () => {
-		expect(lines({ columns: [{ key: 'a', label: 'A' }, { key: 'b', label: 'B' }], rows: [{ a: 1 } as never] }))
+		expect(lines({ columns: [{ key: 'a', label: 'A' }, { key: 'b', label: 'B' }], rows: [{ a: 1 }] }))
 			.toEqual(['A  B', '1']);
 		expect(lines({ columns: [], rows: [] })).toEqual([]);
 	});

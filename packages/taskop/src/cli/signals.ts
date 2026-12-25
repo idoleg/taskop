@@ -25,7 +25,7 @@ const Signals: readonly SignalName[] = ['SIGINT', 'SIGTERM'];
 export const listenForInterrupts = ({
 	abort,
 	write,
-	exit = process.exit,
+	exit = (code): void => process.exit(code),
 	target = process,
 }: InterruptOptions): (() => void) => {
 	let interrupted = false;

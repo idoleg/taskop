@@ -1,5 +1,5 @@
 import { createRunState, reduceRunState } from 'taskop-core/client';
-import type { RunEvent, RunEventInput, RunState } from 'taskop-core/client';
+import type { RunEventInput, RunState } from 'taskop-core/client';
 import { TestRunMode } from 'taskop-core/testing';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -11,7 +11,7 @@ const StartedAt = 1_000_000;
 
 const reduce = (inputs: readonly RunEventInput[]): RunState =>
 	inputs.reduce(
-		(state, input) => reduceRunState(state, { ...input, runId: 'run-1', timestamp: StartedAt } as RunEvent),
+		(state, input) => reduceRunState(state, { ...input, runId: 'run-1', timestamp: StartedAt }),
 		createRunState(),
 	);
 
@@ -52,7 +52,7 @@ describe('spinnerText', () => {
 	});
 
 	it('a named command by its name', () => {
-		const state = reduce([started, taskStarted, { ...commandStarted, name: 'install ufw' } as RunEventInput]);
+		const state = reduce([started, taskStarted, { ...commandStarted, name: 'install ufw' }]);
 
 		expect(spinnerText(state, StartedAt)).toEqual({ owner: '[web1]', text: 'base:packages · install ufw' });
 	});

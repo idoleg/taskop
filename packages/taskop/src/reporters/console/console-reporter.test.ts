@@ -380,7 +380,7 @@ describe('createConsoleReporter', () => {
 	});
 });
 
-const at = (input: RunEventInput): RunEvent => ({ ...input, runId: 'run-1', timestamp: FakeClockTimestamp }) as RunEvent;
+const at = (input: RunEventInput): RunEvent => ({ ...input, runId: 'run-1', timestamp: FakeClockTimestamp });
 
 interface EventSource {
 	readonly handle: RunHandle;

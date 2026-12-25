@@ -112,9 +112,7 @@ describe('taskop run arguments', () => {
 	});
 
 	// parallel hosts: disabled until implemented
-	// it('the default parallelism comes from the config', () => {
-	// 	expect(resolveRunMode(toRunMode({}), { ...Defaults, parallel: 3 }).parallel).toBe(3);
-	// });
+	it.todo('the default parallelism comes from the config');
 });
 
 describe('help', () => {

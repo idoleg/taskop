@@ -401,7 +401,7 @@ describe('renderText', () => {
 		const exempt = NotPrinted[code] ?? [];
 		const values = Object.entries(params)
 			.filter(([key]) => !exempt.includes(key))
-			.flatMap(([, value]) => (Array.isArray(value) ? value : [value]))
+			.flatMap(([, value]): unknown[] => (Array.isArray(value) ? value : [value]))
 			.filter((value) => typeof value === 'string' || typeof value === 'number')
 			.map(String);
 

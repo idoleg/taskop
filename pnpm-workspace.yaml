@@ -12,6 +12,7 @@ catalog:
   '@types/node': ^22.20.8
   '@typescript-eslint/parser': ^8.77.0
   '@vitest/coverage-v8': ^5.1.2
+  '@vitest/eslint-plugin': ^1.6.29
   eslint: ^10.17.0
   eslint-import-resolver-typescript: ^4.4.6
   eslint-plugin-boundaries: ^7.4.5

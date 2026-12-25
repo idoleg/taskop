@@ -19,7 +19,8 @@ pnpm check
 Install from the root: the packages extend the root's TypeScript and ESLint configs, and the ESLint plugins are the
 root's dev dependencies, so a package can't be linted on its own. `pnpm check` builds every package once, then
 runs `typecheck`, `lint` and `test:run` in all of them; the separate scripts and the commands for one package are in
-[AGENTS.md](AGENTS.md#commands). To try the CLI on your machine, run [`examples/basic`](examples/basic/README.md):
+[AGENTS.md](AGENTS.md#commands). While you work, `pnpm lint:fast` lints with ESLint's cache; `pnpm check` and CI don't
+use it, since type-aware results can go stale. To try the CLI on your machine, run [`examples/basic`](examples/basic/README.md):
 its tasks are read-only.
 
 ## Layout
@@ -41,7 +42,8 @@ Dependencies go one way: shell < core < operations, and the CLI sits on top of t
 ## Where the rules live
 
 - **Code style, imports, user-facing text, tests, docs** — common to all packages: [AGENTS.md](AGENTS.md). It is
-  written for coding agents, and it is the style guide for everyone; ESLint checks what it can.
+  written for coding agents, and it is the style guide for everyone; ESLint checks what it can (every rule an error,
+  [the rules it adds](AGENTS.md#the-repository)), the rest is up to review.
 - **How a package is built and how to extend it** — each package's README: the layout, the contract of its main
   `define*`, its own rules and boundaries, and a step-by-step guide:
   - a shell command: [adding a command](packages/taskop-shell/README.md#adding-a-command);

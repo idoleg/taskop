@@ -46,7 +46,8 @@ export const syncViaRsync = async (
 
 	if (result.exitCode !== 0) {
 		// stopped by the signal: its reason is the cause, `ContextExpiredError` when the task had ended
-		const errorOptions = result.stopReason === 'aborted' && options.signal?.aborted ? { cause: options.signal.reason } : undefined;
+		const reason: unknown = options.signal?.reason;
+		const errorOptions = result.stopReason === 'aborted' && options.signal?.aborted ? { cause: reason } : undefined;
 
 		throw new SyncError(localDirectory, target.destination, result, errorOptions);
 	}

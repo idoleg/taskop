@@ -50,6 +50,9 @@ describe('defineCommand', () => {
 	});
 
 	it('`build` cannot put a labelled value into a command', () => {
+		const login = defineCommand({ name: 'login', readOnly: false, build: (token: string) => rawShell`login ${token}` });
+
+		expect(login.build('abc').text).toBe('login abc');
 		defineCommand({
 			name: 'login',
 			readOnly: false,

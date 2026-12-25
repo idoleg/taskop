@@ -48,8 +48,14 @@ describe('defer', () => {
 	});
 
 	it('requires a payload exactly when the action has one', () => {
-		const { ctx } = createTestContext();
+		const { ctx, deferredRequests } = createTestContext();
 
+		defer(ctx, restartServices, { services: [] });
+		defer(ctx, restartSsh);
+		expect(deferredRequests()).toMatchObject([
+			{ action: restartServices, payloads: [{ services: [] }] },
+			{ action: restartSsh, payloads: [] },
+		]);
 		// @ts-expect-error the payload is required
 		defer(ctx, restartServices);
 		// @ts-expect-error the action takes no payload

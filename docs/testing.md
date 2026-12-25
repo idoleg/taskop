@@ -27,7 +27,8 @@ Test **your decisions**, not taskop's:
   or the parsing of `systemctl show`. Assert on your call and its result, or snapshot your task as a whole and let the
   snapshot change when a built-in one changes;
 - the core: task order, masking, the question queue, how ssh is called;
-- real servers in unit tests: a test that needs sshd is an integration test ([below](#integration-tests)).
+- real servers in unit tests: a test with sshd is slow and depends on the machine; the fake transport and the tests of
+  the ssh argument builder cover what taskop sends.
 
 ## Which tool
 
@@ -224,10 +225,9 @@ parsers are tested on exact whitespace. A response reused by several tests is a 
 - **Real processes.** Tests that need a real Node process spawn one: config loading (`load-config.node.test.ts`),
   abandoned rejections under every `--unhandled-rejections` mode (`abandoned-rejections-process.test.ts`), real
   processes (`run-process.test.ts`), the CLI's `main` (`taskop/src/cli/main.test.ts`).
-
-## Integration tests
-
-The core has a separate vitest config for tests against a real sshd
-([`vitest.integration.config.ts`](../packages/taskop-core/vitest.integration.config.ts), script `test:integration`): files
-`test/integration/**/*.integration.test.ts`, long timeouts, `passWithNoTests`. No integration tests exist yet; ssh is
-covered by unit tests of the argument builder and the fake transport.
+- **Lint of tests.** `pnpm lint` checks tests with `@vitest/eslint-plugin`: no `.only` or `.skip`, no commented-out
+  tests, `it` rather than `test`, no `expect` outside a test or under a condition, and every test asserts something.
+  A type-only test asserts with `expectTypeOf`/`assertType`; `@ts-expect-error` is not an assertion, so a test of what
+  doesn't compile also asserts what the case that compiles does. A declared identifier starting with `test` or ending
+  with `Test` is an error (`id-match`). `no-unsafe-assignment`/`no-unsafe-argument` are off in tests (not in their
+  helpers): `expect.objectContaining()` and the other asymmetric matchers are typed `any`.

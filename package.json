@@ -5,14 +5,18 @@
 	"license": "MIT",
 	"scripts": {
 		"build": "pnpm --recursive run build",
-		"typecheck": "pnpm build && pnpm --recursive --parallel run typecheck",
-		"lint": "pnpm build && pnpm --recursive --parallel run lint",
+		"typecheck": "pnpm build && pnpm --recursive --parallel run typecheck && tsc --project tsconfig.json",
+		"lint": "pnpm build && pnpm --recursive --parallel run lint && pnpm lint:root",
+		"lint:root": "eslint eslint.base.ts eslint.config.ts",
+		"lint:fast": "pnpm build && pnpm --recursive --parallel run lint:fast && pnpm lint:root --cache --cache-strategy content --cache-location node_modules/.cache/eslint/",
 		"test:run": "pnpm build && pnpm --recursive --parallel run test:run",
-		"check": "pnpm build && pnpm --recursive --parallel run typecheck && pnpm --recursive --parallel run lint && pnpm --recursive --parallel run test:run"
+		"check": "pnpm build && pnpm --recursive --parallel run typecheck && tsc --project tsconfig.json && pnpm --recursive --parallel run lint && pnpm lint:root && pnpm --recursive --parallel run test:run"
 	},
 	"devDependencies": {
 		"@eslint/js": "catalog:",
 		"@stylistic/eslint-plugin": "catalog:",
+		"@types/node": "catalog:",
+		"@vitest/eslint-plugin": "catalog:",
 		"eslint": "catalog:",
 		"eslint-import-resolver-typescript": "catalog:",
 		"eslint-plugin-import-x": "catalog:",

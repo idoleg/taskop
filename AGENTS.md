@@ -29,8 +29,16 @@ boundaries), and the tool versions in the `catalog` of [`pnpm-workspace.yaml`](p
 package's `package.json` lists the tools its own scripts and files use (`eslint`, `tsc`, `vitest`,
 `eslint-plugin-boundaries`); the ESLint plugins that `eslint.base.ts` uses are dev dependencies of the root, and so is
 `jiti`, which ESLint loads the TypeScript configs with. So install from the root (`pnpm install`): a package can't be
-linted on its own. A package's `tsconfig.json` includes its `eslint.config.ts`, so `pnpm typecheck` checks the configs
-and `eslint.base.ts` too.
+linted on its own. A package's `tsconfig.json` includes its `eslint.config.ts` and `vitest.config.ts`, so
+`pnpm typecheck` checks the configs and `eslint.base.ts` too, and `pnpm lint` lints them with the code. In the root,
+`tsconfig.json` includes `eslint.base.ts` and the root's `eslint.config.ts`, which lints `eslint.base.ts` and itself.
+
+`eslint.base.ts` takes typescript-eslint's `recommendedTypeChecked` (floating and misused promises, `unsafe` uses of
+`any`, `unbound-method`, …), `switch-exhaustiveness-check`, the naming rules below and the code style. Tests
+(`*.test.ts`) are checked by `@vitest/eslint-plugin` as well ([docs/testing.md](docs/testing.md#inside-the-packages));
+tests, `*.test-utils.ts` and `*.fake.ts` may import dev dependencies (except the core's fakes, which ship in
+`taskop-core/testing`). There are no warnings: every rule is an error, and an `eslint-disable` that disables nothing is
+one too. A disable is targeted, with a comment that says why.
 
 ## Commands
 
@@ -38,7 +46,8 @@ and `eslint.base.ts` too.
 pnpm install
 pnpm build        # tsc of every package into its dist/, in dependency order
 pnpm typecheck    # builds once, then all packages in parallel: each type-checks against the dist/*.d.ts of its dependencies
-pnpm lint         # builds once, for the same reason, then all packages in parallel
+pnpm lint         # builds once, for the same reason, then all packages in parallel, then eslint.base.ts
+pnpm lint:fast    # the same with ESLint's cache (node_modules/.cache/eslint): local only, type-aware results can go stale
 pnpm test:run     # builds once; vitest with --typecheck in all packages in parallel
 pnpm check        # builds once, then typecheck, lint and test:run one after another, each in all packages in parallel
 
@@ -51,12 +60,14 @@ pnpm vitest run src/reference -u   # regenerate REFERENCE.md (taskop-shell, task
 
 ### Style guide
 
-- No one-letter variables (except `_` for unused parameters).
+- No one-letter variables (except `_` for unused parameters); ESLint checks it (`id-length`). Unused parameters start
+  with `_`.
 - Prefer `.map`/`.filter`/`.forEach` to `while`/`for` where possible.
 - Build objects plainly — no conditional spreads (`...cond && { key }`, `...(value ? { a } : { b })`): list every field
   and let optional ones be `undefined`, compute tricky values into named variables first, move a large object's mapping
   into its own function. Short uniform lists like `cond ? [x] : []` are fine.
-- Prefer arrow functions.
+- **Arrow functions** wherever the function needs no `this` of its own; `function` only when it does (e.g.
+  `formatItemWithLeader`, which commander calls as a method of its help).
 - **Durations carry their unit in the name** — there is no `TimeMs`/`TimeSc` here. Milliseconds are plain numbers named
   `…Ms` (`durationMs`, `connectTimeoutMs`, `DefaultConnectTimeoutMs = 10_000`), seconds `…Seconds` where a tool gives
   or takes seconds (`totalSeconds`); literals with `_` separators (`60_000`), conversions in place (`/ 1000` for ssh's
@@ -64,6 +75,7 @@ pnpm vitest run src/reference -u   # regenerate REFERENCE.md (taskop-shell, task
   which tests use too: `const LongWaitMs = parseDuration('1h')`.
 - **No identifiers starting with `test` in test files** (nor ending with `Test`) — under `vitest --typecheck` a call
   like `testRun.createContext('run')` is collected as a phantom test that asserts nothing: `fakeRun`, `remoteSecret`.
+  ESLint checks declarations (`id-match`).
 - **Explicit, simple conditions** — a plain `if` over logic packed into `??`, `&&` or a nested ternary; write the check
   in place instead of hiding it in a helper that returns `undefined`.
 - **Multi-line arrow bodies without `{}`** — break the line right after `=>` and indent the body; in a multi-line call
@@ -73,6 +85,7 @@ pnpm vitest run src/reference -u   # regenerate REFERENCE.md (taskop-shell, task
   (`it('…', () => {`, `describe`) are the exception.
 - **Destructuring with defaults** — three or more names (not counting `...rest`) with at least one default go one per
   line, for variables and parameters alike.
+- ESLint doesn't check the three rules above (arrow bodies, multi-line calls, destructuring): review them by hand.
 - **Sections in large files** — separate logical blocks of a large file with a `////` line surrounded by blank lines;
   `//// <Title>` when the block needs a name.
 - **Comments** — only when the WHY is non-obvious (a hidden constraint, a workaround, surprising behavior): 1–2 lines
@@ -85,7 +98,7 @@ pnpm vitest run src/reference -u   # regenerate REFERENCE.md (taskop-shell, task
 
 - No `any`.
 - Return types on functions, except one-time callbacks.
-- Generic parameters are full words: `DefaultValue`, `OptionalFrom`, not `DV`, `OF`.
+- Generic parameters are full words: `DefaultValue`, `OptionalFrom`, not `DV`, `OF` (ESLint rejects one or two capitals).
 - Avoid `Omit<SomeGeneric<T>, …>` where TypeScript must infer `T` from an object literal: `Omit` over a conditional
   generic type breaks inference; use a flat object type.
 - **No `string` for a fixed set of values** — a named union of literals used everywhere the value goes
@@ -114,6 +127,10 @@ pnpm vitest run src/reference -u   # regenerate REFERENCE.md (taskop-shell, task
 - Types and interfaces: `PascalCase`, no `I`/`T` prefix — `RunState`.
 - Constants: `UpperCamelCase` for module-level constants (`ControlDirectoryName`), `camelCase` for objects of keys;
   `UPPER_CASE` is not used.
+- ESLint checks the cases of declared names (`@typescript-eslint/naming-convention`): types `PascalCase` and
+  interfaces without the `I` prefix; variables and parameters `camelCase` or `PascalCase` (not `UPPER_CASE`), functions,
+  class members and methods of types `camelCase`. It doesn't check the `T` prefix, which of `camelCase`/`PascalCase` a
+  variable takes, or the names of renamed imports.
 
 ### Exports and imports
 

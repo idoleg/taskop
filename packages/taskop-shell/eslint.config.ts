@@ -39,11 +39,8 @@ export default defineConfig([
 	{
 		files: ['src/**/*.test.ts', 'src/**/*.test-utils.ts'],
 		rules: {
-			'import-x/no-extraneous-dependencies': ['error', { devDependencies: true }],
 			// a test runs a command through a real shell: that is how quoting and scripts are checked
 			'no-restricted-imports': ['error', { patterns: [internalPackagesRestriction, uiLibraryRestriction] }],
-			// test stubs implement async signatures without awaiting anything
-			'@typescript-eslint/require-await': ['off'],
 		},
 	},
 ]);

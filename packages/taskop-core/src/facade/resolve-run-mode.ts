@@ -1,9 +1,8 @@
 import type { ConfigDefaults } from '../config/index.ts';
 import type { RunMode } from '../context/index.ts';
 
-// What the caller doesn't set is off. `defaults` stays in the signature for `parallel` (disabled until implemented).
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export const resolveRunMode = (mode: Partial<RunMode> = {}, defaults: Readonly<ConfigDefaults>): RunMode => ({
+// What the caller doesn't set is off. `_defaults` stays in the signature for `parallel` (disabled until implemented).
+export const resolveRunMode = (mode: Partial<RunMode> = {}, _defaults: Readonly<ConfigDefaults>): RunMode => ({
 	check: mode.check ?? false,
 	diff: mode.diff ?? false,
 	step: mode.step ?? false,

@@ -5,9 +5,7 @@
 	},
 	"include": [
 		"src",
-		"test",
 		"eslint.config.ts",
-		"vitest.config.ts",
-		"vitest.integration.config.ts"
+		"vitest.config.ts"
 	]
 }

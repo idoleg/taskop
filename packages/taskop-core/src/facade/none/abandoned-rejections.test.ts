@@ -182,13 +182,15 @@ describe('listenForAbandonedRejections: other rejections as Node treats them', (
 		const rejections = fakeRejections(mode);
 		const stop = listenForAbandonedRejections(rejections);
 		const boom = new Error('boom');
+		let thrownError: unknown;
 
-		if (thrown) {
-			expect(() => rejections.reject(boom)).toThrow(boom);
-		} else {
+		try {
 			rejections.reject(boom);
+		} catch (error) {
+			thrownError = error;
 		}
 
+		expect(thrownError).toBe(thrown ? boom : undefined);
 		expect(rejections.warned).toEqual(warned ? [boom] : []);
 		expect(rejections.failedExitCode()).toBe(warned);
 		stop();

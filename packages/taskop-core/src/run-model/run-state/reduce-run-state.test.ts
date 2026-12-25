@@ -41,7 +41,7 @@ const plan: Plan = {
 	errors: [],
 };
 
-const toEvent = (input: RunEventInput, timestamp: number = 1000): RunEvent => ({ ...input, runId: 'run-1', timestamp }) as RunEvent;
+const toEvent = (input: RunEventInput, timestamp: number = 1000): RunEvent => ({ ...input, runId: 'run-1', timestamp });
 
 const reduceAll = (inputs: readonly RunEventInput[], state: RunState = createRunState()): RunState => (
 	inputs.map((input) => toEvent(input)).reduce(reduceRunState, state)
