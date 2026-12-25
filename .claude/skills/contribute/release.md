@@ -7,8 +7,8 @@ How a merged changeset becomes a version on npm, and how to check the result. Th
 
 1. **A pull request with a changeset is merged.** The Release workflow's `select-mode` sees pending changesets, the
    `version` job opens or updates the **Version Packages** pull request (branch `changeset-release/main`): new
-   versions, `CHANGELOG.md` of each package, the changesets removed. The same job starts CI on that branch, so its
-   `check` and `package` show up on the pull request after a minute.
+   versions, `CHANGELOG.md` of each package, the changesets removed. The same job starts CI on that branch, where
+   `check` and `package` are skipped (verify runs everything before a publish): they show up as passed within a minute.
 2. **Review the Version Packages pull request.** The four packages share one version (`fixed` group); a package
    without changes of its own gets a "No changes in this release" or a dependency-only entry — that's expected. More
    changesets merged before it update the same pull request.
