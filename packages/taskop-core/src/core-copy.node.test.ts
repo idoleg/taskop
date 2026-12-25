@@ -22,7 +22,10 @@ const tryImport = (url: string): string => (
 	`await import(${JSON.stringify(url)}).then(() => 'loaded', (error) => \`\${error.name}: \${JSON.stringify(error.details)}\`)`
 );
 
-describe('one copy of the core in a thread', () => {
+// Each case starts a `node` process: under a parallel `pnpm check` that can take longer than vitest's 5 s.
+const ProcessTestTimeoutMs = 30_000;
+
+describe('one copy of the core in a thread', { timeout: ProcessTestTimeoutMs }, () => {
 	let root: string;
 	let copyIndex: string;
 

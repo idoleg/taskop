@@ -40,7 +40,11 @@ const lintBoundaries = async (filePath: string, code: string): Promise<string[]>
 // The index.ts rule and the cycles: the imports resolve to the files on disk, the importing file may not exist.
 const lintImports = async (filePath: string, code: string): Promise<string[]> => lintWithRules(filePath, code, importRuleNames);
 
-describe('operations', () => {
+// The first case of a kind loads the ESLint config with its plugins and resolver: on a cold CI runner under a parallel
+// `pnpm check` that takes about 6 s, past vitest's 5 s.
+const EslintTestTimeoutMs = 60_000;
+
+describe('operations', { timeout: EslintTestTimeoutMs }, () => {
 	it('use the public API of the core', async () => {
 		expect(await lintBoundaries('src/apt/apt.operation.ts', `import { defineOperation, remote } from 'taskop-core';`))
 			.toEqual([]);

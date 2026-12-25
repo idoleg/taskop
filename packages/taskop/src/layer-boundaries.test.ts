@@ -52,7 +52,11 @@ const lintFolderImport = async (filePath: string, code: string): Promise<string[
 		.map((message) => message.ruleId ?? message.message);
 };
 
-describe('folders', () => {
+// The first case of a kind loads the ESLint config with its plugins and resolver: on a cold CI runner under a parallel
+// `pnpm check` that takes about 5 s, vitest's default.
+const EslintTestTimeoutMs = 60_000;
+
+describe('folders', { timeout: EslintTestTimeoutMs }, () => {
 	it.each([
 		['reporters', 'format', `import { truncate } from '../format/index.ts';`],
 		['views', 'format', `import { formatLeader } from '../format/index.ts';`],
@@ -100,7 +104,7 @@ describe('folders', () => {
 });
 
 // The other wrong imports don't resolve: the entries of the core are physically importable, only this rule stops them.
-describe('layer boundaries', () => {
+describe('layer boundaries', { timeout: EslintTestTimeoutMs }, () => {
 	it('production code reaches the core only through the client', async () => {
 		expect(await lintBoundaries('src/cli/parse-cli.ts', 'taskop-core/client')).toEqual([]);
 		expect(await lintBoundaries('src/cli/parse-cli.ts', 'taskop-core')).toEqual(['no-restricted-imports']);

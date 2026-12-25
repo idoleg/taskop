@@ -14,8 +14,8 @@
       }
       → ok
     $ tar -tzf: tar -tzf <root>/broken.tar.gz.XXXX.part > /dev/null  [read, local]
-      → exit 1, failed
+      → exit 2, failed
     = failed
   = failed
 
-total: failed: core.command.failed {"commandName":"tar -tzf","command":"tar -tzf <root>/broken.tar.gz.XXXX.part > /dev/null","exitCode":1,"stderrTail":"tar: Error opening archive: Unrecognized archive format","stderrCut":false}
+total: failed: core.command.failed {"commandName":"tar -tzf","command":"tar -tzf <root>/broken.tar.gz.XXXX.part > /dev/null","exitCode":2,"stderrTail":"gzip: stdin: not in gzip format\ntar: Child returned status 1\ntar: Error is not recoverable: exiting now","stderrCut":false}

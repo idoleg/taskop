@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 import { RawShell, rawShell } from 'taskop-shell';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ProcessOptions, ProcessRunner } from '../process/index.ts';
 import { createRemoteCommand, toBashCommand, toStrictScript } from '../remote-command.ts';
@@ -165,11 +165,10 @@ describe('createSshTransport', () => {
 			transport.exec(command, { multiplex: false }),
 		];
 
-		await new Promise((resolve) => {
-			setTimeout(resolve, 10);
+		// every exec first creates the control directory on disk: under a loaded `pnpm check` that takes more than a fixed 10 ms
+		await vi.waitFor(() => {
+			expect(running).toBe(3);
 		});
-
-		expect(running).toBe(3);
 
 		release();
 		await Promise.all(commands);
