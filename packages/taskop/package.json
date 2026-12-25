@@ -9,7 +9,7 @@
 		"automation",
 		"deployment"
 	],
-	"homepage": "https://github.com/idoleg/taskop/tree/main/packages/taskop#readme",
+	"homepage": "https://github.com/idoleg/taskop#readme",
 	"bugs": "https://github.com/idoleg/taskop/issues",
 	"repository": {
 		"type": "git",
@@ -48,6 +48,8 @@
 		"lint": "eslint src eslint.config.ts vitest.config.ts",
 		"lint:fast": "pnpm run lint --cache --cache-strategy content --cache-location node_modules/.cache/eslint/",
 		"lint:fix": "npm run lint -- --fix",
+		"prepack": "node ../../scripts/package-readme.ts write",
+		"postpack": "node ../../scripts/package-readme.ts restore",
 		"test": "vitest --typecheck",
 		"test:run": "vitest run --typecheck",
 		"test:coverage": "vitest run --typecheck --coverage"

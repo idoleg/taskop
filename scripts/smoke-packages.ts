@@ -142,6 +142,21 @@ const checkManifest = (tarball: Tarball): void => {
 	console.log(`  ${tarball.name}@${manifest.version}: ${internal.join(', ') || 'no internal dependencies'}`);
 };
 
+// the CLI is packed with the repository's README (scripts/package-readme.ts), its links made absolute for npm
+const checkCliReadme = (tarball: Tarball): void => {
+	const packed = run('tar', ['-xzOf', tarball.filePath, 'package/README.md'], repositoryRoot);
+	const firstSection = readFileSync(path.join(repositoryRoot, 'README.md'), 'utf8').match(/^## .+$/m)?.[0];
+	const relativeLinks = packed.match(/\]\((?!https?:\/\/|#|mailto:)[^)\s]+\)/g) ?? [];
+
+	if (firstSection === undefined || !packed.includes(firstSection) || relativeLinks.length > 0) {
+		fail(`${tarball.name}: README.md is not the repository's README with absolute links (relative: ${JSON.stringify(relativeLinks)})`);
+	}
+
+	if (readFileSync(path.join(repositoryRoot, 'packages', 'taskop', 'README.md'), 'utf8') === packed) {
+		fail(`${tarball.name}: postpack did not put the CLI's own README back`);
+	}
+};
+
 const checkFiles = (tarball: Tarball, listFiles: boolean): void => {
 	const files = tarballFiles(tarball);
 	const testFiles = files.filter((file) => /\.test\.|\.test-utils\.|__snapshots__|(?:^|\/)reference\//.test(file));
@@ -150,6 +165,10 @@ const checkFiles = (tarball: Tarball, listFiles: boolean): void => {
 
 	if (testFiles.length > 0 || missing.length > 0) {
 		fail(`${tarball.name}: test files ${JSON.stringify(testFiles)}, missing ${JSON.stringify(missing)}`);
+	}
+
+	if (tarball.name === 'taskop') {
+		checkCliReadme(tarball);
 	}
 
 	console.log(`  ${tarball.name}: ${String(files.length)} files`);

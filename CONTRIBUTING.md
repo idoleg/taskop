@@ -33,7 +33,7 @@ packages/
   taskop/              the taskop CLI
 docs/                  how taskop works internally, across all four packages
 examples/              working configs: basic, and five more with tests; checked with the packages
-scripts/               repository scripts: smoke-packages.ts
+scripts/               repository scripts: smoke-packages.ts, package-readme.ts
 .changeset/            the changesets config and the pending changesets
 .github/               CI, the release workflow, issue and pull request templates
 eslint.base.ts, tsconfig.base.json, pnpm-workspace.yaml   tooling shared by the packages; tool versions in the catalog
@@ -80,13 +80,19 @@ files are handled).
 
 - **check** — `pnpm install --frozen-lockfile` and `pnpm check`;
 - **package** — `pnpm smoke:packages`: packs the four packages, checks the tarballs (no `workspace:` or `catalog:` left
-  in their `package.json`, no tests in them, `publint`, `@arethetypeswrong/cli`), installs them with npm into an empty
+  in their `package.json`, no tests in them, `publint`, `@arethetypeswrong/cli`, the repository's README in `taskop`),
+  installs them with npm into an empty
   project outside the workspace and runs `taskop list` and `taskop run system --check` on a copy of
   [`examples/basic`](examples/basic/README.md).
 
 Run the same locally before a change to `package.json`, `exports` or `files`: `pnpm smoke:packages` (npm),
 `pnpm smoke:packages --all` (npm, pnpm with strict peers, yarn with `node_modules` and with Plug'n'Play), `--keep` to
 look into the projects afterwards.
+
+The `taskop` package is packed with the repository's README, not its own: on npm the CLI is the face of the project.
+Its `prepack` swaps the README in, with the relative links pointing at the version's tag on GitHub, and `postpack`
+puts the CLI README back ([`scripts/package-readme.ts`](scripts/package-readme.ts)). If a pack breaks midway, the next
+pack or `git restore packages/taskop/README.md` brings it back.
 
 ## Pull requests
 
