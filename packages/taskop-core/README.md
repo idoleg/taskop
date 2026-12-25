@@ -12,7 +12,7 @@ Its place among the packages ([overview.md](../../docs/overview.md#packages)):
 - [`taskop`](../taskop/README.md) is the `taskop` binary, one frontend over the facade.
 
 How the whole thing works internally is described in [the architecture docs](../../docs/README.md); this README is the
-map of the package.
+map of the package. taskop is pre-1.0: the API may change between minor versions.
 
 ## A minimal config
 

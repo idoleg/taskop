@@ -94,7 +94,7 @@ author, and [context-and-primitives.md](context-and-primitives.md) for how it wo
 | [`taskop-shell`](../packages/taskop-shell) | Builds shell commands and parses their output; runs nothing. `rawShell`/`raw`, quoting, parsing helpers, `defineCommand` and the command catalog, the error contract. Its only dependency is `typebox`. | `.`, `/testing`, `/errors`, `/quote` |
 | [`taskop-core`](../packages/taskop-core) | Config `define*` functions, the runner, primitives (`remote`, `ensure`, `log`, …), `defineOperation`, transports, events, the `createTaskop` facade. No CLI, UI or prompt libraries. | `.`, `/client`, `/testing` |
 | [`taskop-operations`](../packages/taskop-operations) | Built-in operations (`file`, `apt`, `systemd`, `docker`, `ufw`, `wait`, …) and secret sources (`createEnvSecrets`, `createOnePassword`), written only on the core's public API. | `.` |
-| [`taskop`](../packages/taskop) | The `taskop` binary: commands, reporters (console, log file), query views, message catalogs. | bin `taskop` |
+| [`taskop`](../packages/taskop) | The `taskop` binary: commands, reporters (console, log file), query views, message catalogs. | bin `taskop`, `/reporters`, `/messages` |
 
 Dependencies go one way:
 

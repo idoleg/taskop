@@ -3,7 +3,9 @@
 	"compilerOptions": {
 		"noEmit": false,
 		"rootDir": "src",
-		"outDir": "dist"
+		"outDir": "dist",
+		// for the `taskop/reporters` and `taskop/messages` entries; the sources aren't published, so no maps
+		"declaration": true
 	},
 	"include": [
 		"src"

@@ -21,7 +21,8 @@ const activeState = parseKeyValue(stdout).get('ActiveState');
 ```
 
 The core re-exports nothing from here: import `rawShell`, the parsers and the commands from this package. Its only
-dependency is `typebox`; the core depends on it, never the other way around.
+dependency is `typebox`; the core depends on it, never the other way around. taskop is pre-1.0: the API may change
+between minor versions.
 
 | Entry point | What it gives |
 |---|---|

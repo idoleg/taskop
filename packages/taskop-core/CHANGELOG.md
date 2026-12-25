@@ -1,0 +1,7 @@
+# taskop-core
+
+## 0.1.0
+
+The first release: the `define*` functions of the config, the primitives, `defineOperation`, the plan and the runner,
+the ssh and local transports, events and `RunState`, secrets, the `createTaskop` facade (`taskop-core/client`) and the
+fakes for tests (`taskop-core/testing`).

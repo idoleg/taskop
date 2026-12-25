@@ -9,6 +9,13 @@
 		"automation",
 		"deployment"
 	],
+	"homepage": "https://github.com/idoleg/taskop/tree/main/packages/taskop#readme",
+	"bugs": "https://github.com/idoleg/taskop/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/idoleg/taskop.git",
+		"directory": "packages/taskop"
+	},
 	"license": "MIT",
 	"type": "module",
 	"engines": {
@@ -17,9 +24,21 @@
 	"bin": {
 		"taskop": "./dist/cli/index.js"
 	},
+	"exports": {
+		"./reporters": {
+			"types": "./dist/reporters.d.ts",
+			"default": "./dist/reporters.js"
+		},
+		"./messages": {
+			"types": "./dist/messages.d.ts",
+			"default": "./dist/messages.js"
+		},
+		"./package.json": "./package.json"
+	},
 	"files": [
 		"dist",
 		"README.md",
+		"CHANGELOG.md",
 		"LICENSE"
 	],
 	"scripts": {

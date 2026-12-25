@@ -1,0 +1,24 @@
+version: 2
+updates:
+  # the actions are pinned by commit SHA: Dependabot bumps the SHA and the version comment together
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/setup
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+
+  # one weekly pull request for the minor and patch updates of the workspace (the catalog included), majors one by one
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    groups:
+      dependencies:
+        patterns: ['*']
+        update-types: [minor, patch]
