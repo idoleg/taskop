@@ -323,7 +323,7 @@ Then read the plan and the diffs with `taskop run <module> --check --diff` befor
   | [`taskop-shell`](packages/taskop-shell/README.md) | Safe shell-command templates and output parsers ([reference](packages/taskop-shell/REFERENCE.md)). |
 
 - [examples/basic](examples/basic/README.md) — a small working config to start from.
-- [docs/how-to.md](docs/how-to.md) and [examples](examples) — from the first config to tasks that change files, an
+- [docs/how-to.md](docs/how-to.md) and [examples](examples/README.md) — from the first config to tasks that change files, an
   operation of your own and tests; a docker compose deploy, a new server's setup and several hosts with a flow.
 - [CONTRIBUTING.md](CONTRIBUTING.md) — setting up the repository and submitting changes.
 

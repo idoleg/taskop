@@ -6,6 +6,7 @@
 	"include": [
 		"eslint.base.ts",
 		"eslint.config.ts",
+		"vitest.reporters.ts",
 		"scripts"
 	]
 }
