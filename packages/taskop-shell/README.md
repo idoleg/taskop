@@ -23,17 +23,17 @@ const activeState = parseKeyValue(stdout).get('ActiveState');
 The core re-exports nothing from here: import `rawShell`, the parsers and the commands from this package. Its only
 dependency is `typebox`; the core depends on it, never the other way around.
 
-| Entry | What it gives |
+| Entry point | What it gives |
 |---|---|
 | `taskop-shell` | Everything below: command building, parsers, `defineCommand`, the catalog, the error contract. |
-| `taskop-shell/errors` | Only the error contract, without imports: the CLI and every package load it. |
-| `taskop-shell/quote` | Only the quoting functions, without imports: what the CLI loads to print command lines. |
+| `taskop-shell/errors` | Only the error contract, with no imports of its own: the CLI and every package load it. |
+| `taskop-shell/quote` | Only the quoting functions, with no imports of their own: what the CLI loads to print command lines. |
 | `taskop-shell/testing` | `matches`, `fixture`, `readFixture`, `parseFixture` for tests. |
 
-**You don't need to change this package to have your own commands.** `defineCommand` works the same anywhere in your
-project, and the rules below (layout, codes, fixtures, the generated reference) don't apply there:
-[your own commands and operations](../../docs/overview.md#your-own-commands-and-operations). The first part of this
-README is for changing the package itself; the second lists what it has.
+**You don't need to change this package to write your own commands.** `defineCommand` works the same anywhere in your
+project, and the rules below (layout, codes, fixtures, the generated reference) don't apply there
+([your own commands and operations](../../docs/overview.md#your-own-commands-and-operations)). The first part of this
+README is for changing the package itself; the second lists what it provides.
 
 Contents: [How it's built and how to extend it](#how-its-built-and-how-to-extend-it) ·
 [What's included](#whats-included) · [the command reference](./REFERENCE.md).
@@ -46,13 +46,13 @@ Contents: [How it's built and how to extend it](#how-its-built-and-how-to-extend
 src/
   shell/           rawShell, raw, joinCommands, quoting, the check of where a value lands in the script
   output/          parsers of command output, OutputFormatError, knownValue
-  errors/          the entry /errors: TaskopError, CodedText, ShellErrorDetails — no imports
+  errors/          the entry point /errors: TaskopError, CodedText, ShellErrorDetails — no imports
   commands/
     define-command.ts, command.types.ts, command.constants.ts, command.utils.ts   the contract
     catalog.ts     the list of every catalog command; the package tests go through it
     <program>/     the commands of one program: systemctl/, docker/, proc/, …; their types in <program>.types.ts
   reference/       the generator of REFERENCE.md (a test) and its helpers
-  testing.ts       the entry /testing
+  testing.ts       the entry point /testing
 fixtures/          real output of the commands, found by the command's name: systemctlShow → systemctl/show…
 ```
 
@@ -84,21 +84,22 @@ The type of the args comes from `build`, the type of the result from `parse`; wi
 | `build` | Args → `RawShell`. |
 | `parse` | Output and args → the result. Not called when the command didn't run. |
 | `programs` | Third-party programs it needs beyond the base system, checked before the first run: `MissingProgramsError`. |
-| `exitCodes` | Codes that are an answer, not a failure (`grep` exits with 1 for "not found"). `[0]` by default. |
+| `exitCodes` | Exit codes that count as a valid result, not a failure (`grep` exits with 1 for "not found"). `[0]` by default. |
 | `quiet` | Hide the output of a successful run in the console; the `invoke` option wins. |
 | `secretStdout` | stdout goes only to the result: never into events, the log or errors. |
 | `signature` | The first words of the script, for `matches`. `name` by default; set it when the script starts differently. |
 
 Rules for what a command is:
 
-- **One program, no consumer.** A catalog command calls one program or one system interface and knows nothing of who
-  calls it and why. Combining answers is the consumer's job: host facts are gathered by `facts(ctx)` of the core from
-  `osRelease`, `uname`, `ipAddresses` and other commands, not by a facts script here. taskop's own conventions stay in
-  the core too: where `reboot(ctx).require` keeps its reasons is known there and read through `readFile`.
-- **An optional program is an answer.** When a program may be missing (`docker`, `ip`, `timedatectl`, `dpkg`), bash's
-  exit code 127 — `ProgramNotFound` — goes into `exitCodes` and `parse` gives `null`. Codes a program uses as answers
-  are handled the same way (`systemd-detect-virt` prints `none` with code 1, `getent` exits with 2 for no user). A
-  program without which the command makes no sense (`ss`, `openssl`) goes into `programs` instead.
+- **One program, unaware of its caller.** A catalog command calls one program or one system interface and knows nothing
+  of who calls it and why. Combining answers is the consumer's job: host facts are gathered by `facts(ctx)` of the core
+  from `osRelease`, `uname`, `ipAddresses` and other commands, not by a facts script here. taskop's own conventions
+  stay in the core too: where `reboot(ctx).require` keeps its reasons is known there and read through `readFile`.
+- **A missing optional program is a valid result.** When a program may be missing (`docker`, `ip`, `timedatectl`,
+  `dpkg`), bash's exit code 127 — `ProgramNotFound` — goes into `exitCodes` and `parse` gives `null`. Exit codes a
+  program uses to report a valid result are handled the same way (`systemd-detect-virt` prints `none` with code 1,
+  `getent` exits with 2 for no user). A program without which the command makes no sense (`ss`, `openssl`) goes into
+  `programs` instead.
 
   ```ts
   export const nproc = defineCommand({
@@ -113,7 +114,7 @@ Rules for what a command is:
 - **Known states are unions.** A state a program prints is a union of literals, not `string`: `UnitActiveState`,
   `UnitFileState`, `ContainerStatus`, `ContainerHealth`. `knownValue(value, known)` turns a value a newer program added
   into `'unknown'` (no crash, no false match); no value at all is `'none'` (a unit without a unit file, a container
-  without a healthcheck). Text meant for people (`subState`, the `status` of `docker ps`) stays a string.
+  without a healthcheck). Human-readable text (`subState`, the `status` of `docker ps`) stays a string.
 - **Only the base system.** No `jq`, `python` or other programs "for convenience" (`src/no-third-party-programs.test.ts`
   checks every catalog command); structured output where the program has it (`--format`, `--output`, `-p`).
 - **`--` before paths**: a path that starts with `-` would become an option, and quoting doesn't help.
@@ -124,13 +125,13 @@ Rules for what a command is:
   depends on this package), no `zx`, no UI libraries, no `console`: ESLint, checked on samples by
   `src/layer-boundaries.test.ts`. Tests may run a real shell.
 - Everything is pure: importing the package runs nothing.
-- `src/shell/shell-quote.ts` (the entry `/quote`) and `src/errors/` (the entry `/errors`) import nothing outside
-  themselves.
-- **No text for people** ([texts as codes](../../AGENTS.md#texts-as-codes)). An error is a `TaskopError` with a code
-  from `ShellErrorDetails` ([`src/errors/shell-errors.types.ts`](./src/errors/shell-errors.types.ts)),
-  `shell.<area>.<what>` in kebab-case; its English text is in `ShellMessages` of
-  [`taskop`](../taskop/README.md#messages). A thrown error class is kept only where user code tells it apart
-  (`OutputFormatError`, `UnsafeInterpolationError`, `ShellArgumentError`).
+- `src/shell/shell-quote.ts` (the entry point `/quote`) and `src/errors/` (the entry point `/errors`) import nothing
+  outside themselves.
+- **No user-facing text** ([user-facing text as codes](../../AGENTS.md#user-facing-text-as-codes)). An error is a
+  `TaskopError` with a code from `ShellErrorDetails`
+  ([`src/errors/shell-errors.types.ts`](./src/errors/shell-errors.types.ts)), `shell.<area>.<what>` in kebab-case;
+  its English text is in `ShellMessages` of [`taskop`](../taskop/README.md#messages). A thrown error class is kept
+  only where user code tells it apart (`OutputFormatError`, `UnsafeInterpolationError`, `ShellArgumentError`).
 - **Details never quote output**, which may hold secrets: only field names, schema paths, counts and line numbers —
   not even the text of a `SyntaxError`.
 - Secrets are unknown here except for the `NotAnArgument` brand; checking a script for secrets is the core's job.
@@ -147,8 +148,8 @@ Rules for what a command is:
 - A fixture has a header (`command`, `date`, `os`, optional `description`, `exit`, `stream`) and then the output byte
   for byte; it is anonymized and tied to the system and program version, not to a machine. Output no container or real
   host can give is generated from the program's documentation and says so in `description`. Format, naming and
-  anonymizing: [`fixtures/README.md`](./fixtures/README.md).
-- The rules for every package's tests: [tests](../../AGENTS.md#tests).
+  anonymizing are described in [`fixtures/README.md`](./fixtures/README.md).
+- For the rules of every package's tests, see [tests](../../AGENTS.md#tests).
 
 ### JSDoc and the reference
 
@@ -168,7 +169,7 @@ first fixture. Never edit it by hand.
   characters, otherwise its programs and a link to the source file.
 - Its errors are the `ShellErrorDetails` codes found by walking the AST of its `defineCommand` and the declarations of
   the package it reaches (`new X('code', …)` / `super('code', …)`, the code a literal), `src/shell` aside (its codes
-  are told once in the intro), and the exit codes outside `exitCodes`. Every code must be thrown by some command or be
+  are listed once in the intro), and the exit codes outside `exitCodes`. Every code must be thrown by some command or be
   `shell.value.*` / `shell.interpolation.*`, or the test fails.
 - After changing a command: `pnpm vitest run src/reference -u` in the package (there is no separate script), then read
   the diff of REFERENCE.md.
@@ -272,8 +273,8 @@ means a broken assumption, and the task should fail.
 
 The contract every taskop package uses: `TaskopError<Code, Details>` (`message` is the code, `details` the data,
 `cause` the original error), `CodedText`/`TaskopText` (what `log`, `ask` and error lists take), `TextParam`,
-`isTaskopError`, `isCodedText`, `errorText`, and `ShellErrorDetails`, the map of this package's codes. How texts flow
-from codes to words: [events-and-reporting.md](../../docs/events-and-reporting.md#the-text-contract).
+`isTaskopError`, `isCodedText`, `errorText`, and `ShellErrorDetails`, the map of this package's codes. How text flows
+from codes to words is described in [events-and-reporting.md](../../docs/events-and-reporting.md#the-text-contract).
 
 ### Testing helpers: `taskop-shell/testing`
 
@@ -289,19 +290,19 @@ import { fixture, matches } from 'taskop-shell/testing';
 const transport = createFakeTransport().on(matches(systemctlShow), { stdout: fixture('systemctl/show/masked') });
 ```
 
-`matches` looks for the command's `signature` at the start of any line of the script, so a change of flags doesn't
+`matches` looks for the command's `signature` at the start of any line of the script, so a change in flags doesn't
 break other tests, and `systemctl show` doesn't match `systemctl show-environment`. Commands that start alike
 (`docker compose` scripts all begin with `cd <project> && docker compose <files>`; `systemctl` and `systemctl show`)
-are told apart only by `matches(command, args)`, put before the general rule. How to test with them:
+are told apart only by `matches(command, args)`, put before the general rule. How to test with them is described in
 [testing.md](../../docs/testing.md).
 
 ### The command catalog
 
-Every command with its call, types, errors and a real example: [REFERENCE.md](./REFERENCE.md). By purpose:
+Every command with its call, types, errors and a real example is in [REFERENCE.md](./REFERENCE.md). By purpose:
 
 | Group | Commands | For |
 |---|---|---|
-| Host facts | [os-release](./REFERENCE.md#os-release), [uname](./REFERENCE.md#uname), [dpkg](./REFERENCE.md#dpkg), [invoking-user](./REFERENCE.md#invoking-user), [nproc](./REFERENCE.md#nproc), [proc](./REFERENCE.md#proc), [systemd-detect-virt](./REFERENCE.md#systemd-detect-virt), [findmnt](./REFERENCE.md#findmnt), [ip](./REFERENCE.md#ip) | What the host is; what `facts(ctx)` is built from. |
+| Host facts | [os-release](./REFERENCE.md#os-release), [uname](./REFERENCE.md#uname), [dpkg](./REFERENCE.md#dpkg), [invoking-user](./REFERENCE.md#invoking-user), [nproc](./REFERENCE.md#nproc), [proc](./REFERENCE.md#proc), [systemd-detect-virt](./REFERENCE.md#systemd-detect-virt), [findmnt](./REFERENCE.md#findmnt), [ip](./REFERENCE.md#ip) | Facts about the host; what `facts(ctx)` is built from. |
 | Programs | [missing-programs](./REFERENCE.md#missing-programs) | Which programs are not in `PATH`; behind `programs(ctx)` and `invoke`'s check. |
 | Reboot | [reboot](./REFERENCE.md#reboot), [needrestart](./REFERENCE.md#needrestart), [read-file](./REFERENCE.md#read-file) | Whether a reboot is required and why, marking and running it; behind `reboot(ctx)`. |
 | Files | [file](./REFERENCE.md#file), [find](./REFERENCE.md#find) | State, hashes, atomic writes, copies and moves of files and directories, directory listings. |

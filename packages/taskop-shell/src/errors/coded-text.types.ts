@@ -15,7 +15,7 @@ export interface CodedText<Code extends string = string> {
 /** What `log`, `ask` and the events accept: a string of user code as is, or a coded text of a library. */
 export type TaskopText = CodedText | string;
 
-/** The coded texts of a map `{ [code]: params }`: a union where every code goes with its own params. */
+/** Coded texts for a map `{ [code]: params }`: a union where every code goes with its own params. */
 export type CodedTextFrom<Params extends Readonly<Record<string, TextParams>>> = {
 	readonly [Code in keyof Params & string]: { readonly code: Code; readonly params: Params[Code] };
 }[keyof Params & string];

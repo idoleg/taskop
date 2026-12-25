@@ -97,7 +97,7 @@ const contextPlace = (kind: ContextKindName, name: string | undefined, hostName:
 	return [labelOf(ContextKinds, kind), name, host].filter((part) => part !== undefined).join(' ');
 };
 
-/** The texts of the codes of `taskop-core`: errors, issues of the config and the plan, logs and questions. */
+/** English messages for the `taskop-core` codes: errors, config and plan issues, logs and questions. */
 export const CoreMessages: MessageCatalog<CoreErrorDetails & CoreTextParams> = {
 	//// Vars
 

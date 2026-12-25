@@ -5,7 +5,7 @@ import { defineCommand } from '../define-command.ts';
 
 import type { Uname } from './uname.types.ts';
 
-/** The hostname, the kernel and the architecture of the machine; uname prints them in this order whatever the flags. */
+/** The machine's hostname, kernel and architecture; uname prints them in this order whatever the flags. */
 export const uname = defineCommand({
 	name: 'uname',
 	readOnly: true,

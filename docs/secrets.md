@@ -5,7 +5,7 @@ check: put it into `defineConfig({ preflight })` (or a module's `preflight`) and
 checked before the first task, so a missing one fails the run before anything changes. The core owns the model —
 `SecretValue`, masking, remote expressions; the sources live in `taskop-operations`.
 
-## Your choice
+## Where secrets come from
 
 Secret sources are optional, and so is 1Password: they are a convenience (declared keys, preload, a single sign-in),
 not the only way in. Your code takes secrets from wherever you keep them — an environment variable, a file, your own
@@ -91,7 +91,8 @@ Without the source in `preflight` the same happens on the first use, inside the 
   secret values of `log(ctx).values`) as they are; only the `interaction.requested` event is masked.
 - `secretStdout: true` on a command keeps its stdout (a value being read) out of events altogether: it isn't registered
   yet when it is printed.
-- How a local secret in `env` reaches the host without a command line: [execution-and-transports.md](execution-and-transports.md#commands).
+- How a local secret in `env` reaches the host without a command line is described in
+  [execution-and-transports.md](execution-and-transports.md#commands).
 
 ## How secrets leak
 
@@ -104,7 +105,7 @@ up to your code:
 | Print a value that will become a secret, in a command without `secretStdout` | Its output was emitted before the value was registered. | `secretStdout: true` on the reading command. |
 | Pass a secret as a command argument, `unsafeSecretArg` included | Argument lists are visible to every user of the host (`ps`, `/proc`). `SecretValue` and any string containing a registered secret are rejected; `unsafeSecretArg` turns that off. | `input` (stdin), `env`, or a file with a strict `mode`. |
 | Transform a secret (base64, a substring, a URL with it inside, JSON) and use the result unmasked | The masker knows only the exact registered string; a derived one is a new secret. | `maskSecret` the derived value too. |
-| Use a secret shorter than 4 characters | Not masked at all (a `warn` says so). | Longer secrets. |
+| Use a secret shorter than 4 characters | Not masked at all (a `warn` says so). | Use longer secrets. |
 | Log it yourself (`console.log`, your own logger, a thrown error built outside taskop) | Only the event bus masks; your own output never goes through it. | `log(ctx)`; for values the user must copy, `log(ctx).values` with `secret: true`. |
 | Put a secret into `log(ctx).values` without `secret: true` | It is shown and kept in the event and the log file as a plain value. | `secret: true`. |
 | Put a secret into a question: its `message`, `nonInteractiveHint`, or the `label`/`hint` of a select option | The `Interaction` gets the texts unmasked (only the `interaction.requested` event is masked) and shows them as they are. | Never put a secret in a prompt; name it instead ("the registry token"). |
@@ -114,8 +115,8 @@ up to your code:
 | Write a secret to a file on the host with the default mode | Other users of the host can read it. | `mode: '0600'` (and the right `owner`) on `file(ctx).content`. |
 
 The run's log files are masked, but they are still a record of what ran where: keep the whole `.taskop/` folder next to
-the config out of git (it holds the default log directory `.taskop/logs` and the ssh sockets in `.taskop/cm`), and a
-`defaults.logDirectory` moved elsewhere too. A secret passed as a var
+the config out of git (it holds the default log directory `.taskop/logs` and the ssh sockets in `.taskop/cm`), and
+do the same for a custom `defaults.logDirectory`. A secret passed as a var
 value by the caller lands wherever the caller keeps it — for the CLI's `--var`, in the shell history
 ([cli.md](cli.md#options-and-the-core)).
 

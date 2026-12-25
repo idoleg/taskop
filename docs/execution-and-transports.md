@@ -33,8 +33,8 @@ await remote(ctx, { env: { TOKEN: token }, timeout: '2m' })`./deploy.sh ${versio
 ```
 
 Options ([`execution/exec.types.ts`](../packages/taskop-core/src/execution/exec.types.ts)): `readOnly`, `nothrow` (return a
-non-zero exit instead of throwing), `quiet` (its output events are marked `quiet`: frontends hide them unless verbose or the command fails; the log
-keeps them), `secretStdout` (stdout never reaches events),
+non-zero exit instead of throwing), `quiet` (its output events are marked `quiet`: frontends hide them unless in
+verbose mode or the command fails; the log keeps them), `secretStdout` (stdout never reaches events),
 `input` (stdin), `env`, `creates`/`removes`/`unless`, `timeout`, `ignoreErrors`, `name` (the step name). `timeout` is a
 `Duration`; without it the run's `mode.timeoutMs` applies, and without that there is no timeout; `0` disables it. A failed
 command throws `CommandFailedError` with the command, the exit code and the tail of stderr.
@@ -48,13 +48,13 @@ process list; that is why it can't be combined with `input`. Remote secrets in `
 
 ### `defineCommand`
 
-A command of the shell layer — built-in or your own, defined anywhere in your project
+A shell-layer command — built-in or your own, defined anywhere in your project
 ([overview.md](overview.md#your-own-commands-and-operations)) — is a `defineCommand` run with `invoke` (not to be
 confused with the CLI's own `defineCommand` for `taskop` subcommands). Its fields
 ([`commands/command.types.ts`](../packages/taskop-shell/src/commands/command.types.ts)): `name`, `readOnly` (runs in
 check mode and preflight), `build(args)` → `RawShell`, `parse(output, args)` → a typed result, `programs` (third-party
-programs it needs, checked before the first run), `exitCodes` (codes that are an answer, not a failure), and `quiet`,
-`secretStdout`, `signature`.
+programs it needs, checked before the first run), `exitCodes` (exit codes that count as a valid result, not a
+failure), and `quiet`, `secretStdout`, `signature`.
 
 ## Transports
 
@@ -87,13 +87,13 @@ that knows both connections of a `mode.bootstrap` run. It starts on the bootstra
 switches to the regular one once a task has set it up (waiting until it answers), and a bootstrap connection that
 can't be established falls back to the regular one. Both switches are reported as `host.reconnected`.
 
-"Can't be established" means exit 255 with one of ssh's own messages of a connection that never opened (connect or DNS
-failure, a reset during the key exchange, `Permission denied (`): a command cut in the middle may already have run and
-must not run again over the other connection.
+"Can't be established" means exit 255 with one of the messages ssh prints when a connection never opened (connect or
+DNS failure, a reset during the key exchange, `Permission denied (`): a command cut in the middle may already have run
+and must not run again over the other connection.
 
 ## SSH options
 
-taskop calls the system `ssh`, so `~/.ssh/config`, agents and keys work as usual. The options it adds
+taskop calls the system `ssh`, so `~/.ssh/config`, agents and keys work as usual. These are the options it adds
 ([`services/transport/ssh/ssh-args.ts`](../packages/taskop-core/src/services/transport/ssh/ssh-args.ts)):
 
 - `BatchMode=yes` (never a password prompt); `StrictHostKeyChecking=accept-new` (new hosts are remembered, a changed key
@@ -112,9 +112,10 @@ Host names, users and jump hosts are checked before they reach the command line 
 Every host gets one master connection (`ControlMaster=auto`) whose socket lives in `.taskop/cm` in the config
 directory, named `<host>-<hash>`; when the path would be longer than Unix sockets allow, a short directory in the system
 temp directory is used. Commands share the master, at most 4 at a time per host: sshd refuses channels over
-`MaxSessions` (10 by default), and the rest stays for forwarded jump connections and for other runs sharing a kept
-master. `ControlPersist` is `60s` within a run; `defaults.keepConnections` (`'10m'`) keeps masters after the run, so the
-next run starts without a handshake. `taskop.connections()` lists kept connections, `taskop.disconnect(query)` closes
+`MaxSessions` (10 by default), and the remaining sessions are left for forwarded jump connections and for other runs
+sharing the master. `ControlPersist` is `60s` within a run; with `defaults.keepConnections` set to a duration
+(`'10m'`), the masters stay open that long after the run — these are the **kept connections** — so the next run
+starts without a handshake. `taskop.connections()` lists kept connections, `taskop.disconnect(query)` closes
 them (`ssh -O exit`, jump hosts' masters too). A command with `multiplex: false` (a reboot probe) bypasses the master.
 
 ## File transfer

@@ -8,7 +8,7 @@ import type { UserAccount, UseraddOptions, UsermodOptions } from './user.types.t
 
 const words = (text: string | undefined): string[] => (text ?? '').split(' ').filter((word) => word !== '');
 
-/** The account of a user and its groups; `null` — no such user. */
+/** A user's account and groups; `null` — no such user. */
 export const userState = defineCommand({
 	name: 'user state',
 	readOnly: true,

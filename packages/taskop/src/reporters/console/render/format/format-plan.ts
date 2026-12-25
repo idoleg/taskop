@@ -7,7 +7,7 @@ import { MaxVarValueLength } from '../../console-reporter.constants.ts';
 
 import type { Colors, ConsoleTheme, VarRow } from '../../../../format/index.ts';
 
-/** The lines of `run.rejected`: the warnings of the plan and the errors that stopped it. */
+/** Lines for `run.rejected`: the plan's warnings and the errors that stopped it. */
 export const formatRejectedRun = ({ errors, warnings }: RunRejectedEvent, colors: Colors): string[] => [
 	...warnings.map((warning) => colors.yellow(`⚠ ${renderText(warning)}`)),
 	colors.red(cliText('cli.plan.rejected')),

@@ -9,7 +9,7 @@ import type { OnePasswordTemplate } from './one-password.types.ts';
 // `{{ op://vault/item/field }}`; vault and item names may contain spaces, a reference never spans lines
 const ReferencePattern = /\{\{[ \t]*(op:\/\/[^\n]+?)[ \t]*\}\}/g;
 
-/** The `{{ op://vault/item/field }}` references of a template text: unique, in the order of the first occurrence. */
+/** Finds the `{{ op://vault/item/field }}` references in a template text: unique, in order of first occurrence. */
 export const findTemplateReferences = (content: string): string[] => [
 	...new Set([...content.matchAll(ReferencePattern)].map(([, reference]) => reference)),
 ];

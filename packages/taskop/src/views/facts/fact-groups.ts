@@ -65,7 +65,7 @@ const formatInterfaces = ({ network }: HostFacts): string[] => {
 	return rows.length > 0 ? [...header, ...lines] : [];
 };
 
-/** The facts of a host by the groups of `taskop facts`. */
+/** Groups a host's facts the way `taskop facts` shows them. */
 export const factGroups = (hostFacts: HostFacts): FactGroup[] => {
 	const {
 		model,

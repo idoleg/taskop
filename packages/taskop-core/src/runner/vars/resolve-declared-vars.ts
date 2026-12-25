@@ -8,7 +8,7 @@ import type { VarsRecord } from '../../context/index.ts';
 import type { VarProblem } from '../../shared/index.ts';
 import type { HostDeclaredVars, RunSession } from '../session/index.ts';
 
-/** The declared vars of a host don't fit their schemas once its var functions are called. */
+/** A host's declared vars don't fit their schemas once its var functions are called. */
 export class VarsValidationError extends TaskopError<'core.vars.validation', { readonly errors: readonly VarProblem[] }> {
 	readonly errors: readonly VarProblem[];
 

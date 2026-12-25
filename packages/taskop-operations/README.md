@@ -26,10 +26,11 @@ for real operations, and a guarantee that the core works without this package. `
 [`taskop-shell`](../taskop-shell/README.md) are peer dependencies, so there is one copy of each per process (a
 second core fails on load; `RawShell` is recognized by `instanceof`).
 
-**You don't need to change this package to have your own operations.** `defineOperation` works the same in your
+**You don't need to change this package to write your own operations.** `defineOperation` works the same in your
 project, over primitives, your own commands and these operations, and the rules below (layout, codes, the generated
-reference) don't apply there: [your own commands and operations](../../docs/overview.md#your-own-commands-and-operations).
-The first part of this README is for changing the package itself; the second lists what it has.
+reference) don't apply there
+([your own commands and operations](../../docs/overview.md#your-own-commands-and-operations)). The first part of this
+README is for changing the package itself; the second lists what it provides.
 
 Contents: [How it's built and how to extend it](#how-its-built-and-how-to-extend-it) ·
 [What's included](#whats-included) · [the operations reference](./REFERENCE.md).
@@ -38,9 +39,10 @@ Contents: [How it's built and how to extend it](#how-its-built-and-how-to-extend
 
 ### The contract: `defineOperation` and methods
 
-An operation is `defineOperation((ctx) => api)`: a function of a context that returns an object of methods. The API is
-memoized per context (`file(ctx)` is the same object within a task), and a call with the context of a finished task
-throws `ContextExpiredError` ([context-and-primitives.md](../../docs/context-and-primitives.md#operations)).
+An operation is `defineOperation((ctx) => api)`: a function that takes a context and returns an object of methods.
+The API is memoized per context (`file(ctx)` is the same object within a task), and a call with the context of a
+finished task throws `ContextExpiredError`
+([context-and-primitives.md](../../docs/context-and-primitives.md#operations)).
 
 ```ts
 import { defineOperation } from 'taskop-core';
@@ -48,7 +50,7 @@ import { defineOperation } from 'taskop-core';
 import type { HostnameApi } from './hostname.types.ts';
 import { hostnameSet } from './set/set.method.ts';
 
-/** The hostname of the host. */
+/** Sets the host's hostname. */
 export const hostname = defineOperation((ctx): HostnameApi => ({
 	set: async (name) => hostnameSet(ctx, name),
 }));
@@ -71,7 +73,7 @@ file tree.
 src/
   <operation>/
     index.ts                     the public API of the operation
-    <operation>.operation.ts     the entry: defineOperation assembles the API from the methods, no logic of its own
+    <operation>.operation.ts     the entry point: defineOperation assembles the API from the methods, no logic of its own
     <operation>.types.ts         the <Name>Api interface with JSDoc, types shared by several methods
     <operation>.utils.ts / .steps.ts / .errors.ts, <operation>-state.fake.ts   shared by several methods
     <method>/                    kebab-case of the method: content/, failed-units/, compose-plan/
@@ -85,7 +87,7 @@ src/
 
 | Kind | What it holds |
 |---|---|
-| `.operation.ts` | the entry of the operation: `defineOperation` and the calls of the methods |
+| `.operation.ts` | the operation's entry point: `defineOperation` and the calls of the methods |
 | `.method.ts` | a method: its steps, everything that calls `ensure`/`invoke` |
 | `.steps.ts` | steps shared by several methods that aren't methods themselves (`file.steps.ts`: read → change → write) |
 | `.utils.ts` | pure functions: decisions, command args from options (`composeUpArgs`, `allowRuleArguments`), paths, hashes, diffs |
@@ -106,7 +108,7 @@ src/
 **Boundaries** (ESLint, checked on samples by `src/layer-boundaries.test.ts`):
 
 - Imports: `taskop-core` and `taskop-shell` (the commands, their types, the parsers), in tests also their
-  `/testing` entries. No deep imports into the core (`taskop-core/src/…`), no `zx`, no UI libraries, no
+  `/testing` entry points. No deep imports into the core (`taskop-core/src/…`), no `zx`, no UI libraries, no
   `console`, no `process.stdout`/`stderr`/`stdin`/`exit`: operations report through `log` and ask through `ask`.
 - **Commands come only from the catalog of `taskop-shell`** and run through `invoke`. `rawShell`, `raw` and
   `joinCommands` are forbidden outside tests: a new command goes into the shell catalog with its fixture
@@ -124,16 +126,18 @@ guaranteed. A third-party program (`curl`, `openssl`, `ss`) is declared in `prog
 it before the first run (`MissingProgramsError`), and the method's JSDoc says it is needed. Installing it is the
 config's business, not the operation's.
 
-**Errors and texts.** The package writes no text for people ([texts as codes](../../AGENTS.md#texts-as-codes)): the
-English words of its codes live in `OperationsMessages` of [`taskop`](../taskop/README.md#messages).
+**Errors and user-facing text.** The package writes no user-facing text
+([user-facing text as codes](../../AGENTS.md#user-facing-text-as-codes)): the English words of its codes live in
+`OperationsMessages` of [`taskop`](../taskop/README.md#messages).
 
 - All codes are in [`src/shared/operations-codes.types.ts`](./src/shared/operations-codes.types.ts), shaped
   `operations.<operation>.<what>` (`<operation>` is the folder name): `OperationsErrorDetails` — errors and their
   `details`; `OperationsTextParams` — `log` messages, warnings, table labels, choice items. Both are exported
   (`OperationsCodes`) for the CLI's catalog.
 - **A new error:** its code and `details` in `OperationsErrorDetails`, thrown as
-  `throw new OperationError('operations.file.not-directory', { path })` with a literal code. A class of its own only
-  for an error users tell apart with `instanceof` (`WaitTimeoutError`), extending `TaskopError` with the same code.
+  `throw new OperationError('operations.file.not-directory', { path })` with a literal code. Give an error its own class
+  only when users need to tell it apart with `instanceof` (`WaitTimeoutError`); it extends `TaskopError` with the same
+  code.
 - **A new `log` message:** its code and params in `OperationsTextParams`, written with
   `` log(ctx).info({ code: 'operations.archive.size', params: { path, bytes } } satisfies OperationsText) ``. Without
   `satisfies` the literal is checked only as a `CodedText`, and a typo in a param passes. Strings from user code
@@ -144,7 +148,7 @@ English words of its codes live in `OperationsMessages` of [`taskop`](../taskop/
 - No secret values in `details` or `params`: names of variables, `op://…` references and key numbers only (tests of
   `docker`, `user`, `one-password` check it).
 
-**Tests** ([testing.md](../../docs/testing.md#scenarios-for-an-operation); the rules for every package:
+**Tests** ([testing.md](../../docs/testing.md#scenarios-for-an-operation); for the rules of every package, see
 [tests](../../AGENTS.md#tests)):
 
 - A test sits next to what it tests: `<method>/<method>.test.ts`, or one `<operation>.test.ts` for a small operation.
@@ -199,25 +203,26 @@ A new method of an existing operation follows the same steps inside its folder.
 
 ## What's included
 
-Every method with its call, types, errors and examples: [REFERENCE.md](./REFERENCE.md). Each operation takes a task or
-deferred action context unless noted.
+Every method with its call, types, errors and examples is in [REFERENCE.md](./REFERENCE.md). Each operation takes a
+task or deferred action context unless noted.
 
 | Operation | What it is for |
 |---|---|
 | [`file`](./REFERENCE.md#file) | Files and directories: content, single lines, marked blocks, directories, removal, rsync, whole trees with a manifest, and picking a file or folder interactively (on the host or locally). Changes only what differs; shows diffs in diff mode (`mode.diff`). |
-| [`apt`](./REFERENCE.md#apt) | Debian/Ubuntu packages: installing only what is missing, updating lists by age, upgrades, third-party repositories in deb822. |
+| [`apt`](./REFERENCE.md#apt) | Debian/Ubuntu packages: installing only what is missing, refreshing package lists when they are older than a given age, upgrades, third-party repositories in deb822. |
 | [`systemd`](./REFERENCE.md#systemd) | Unit state, enabling, starting, masking and restarting units. |
 | [`sysctl`](./REFERENCE.md#sysctl) | Kernel parameters as a file in `/etc/sysctl.d`, reloaded only on change. |
 | [`probe`](./REFERENCE.md#probe) | Read-only checks for health tasks and preflight (any host context): ports, units, failed units, disk, uptime, load and memory, TLS certificate expiry. |
 | [`archive`](./REFERENCE.md#archive) | A directory or file from the host into a local `tar.gz`, streamed, checked before it replaces the old one. |
 | [`docker`](./REFERENCE.md#docker) | Docker Compose with a logged plan of what changes and why, restarts, `ps`, inspect, published ports, one-off containers, exec, registry login. |
-| [`ufw`](./REFERENCE.md#ufw) | Firewall rules as a described state, default policies, enabling, and a drift report for health tasks. |
-| [`timezone`](./REFERENCE.md#timezone) | The time zone of the host. |
-| [`hostname`](./REFERENCE.md#hostname) | The hostname of the host. |
+| [`ufw`](./REFERENCE.md#ufw) | Firewall rules as declared state, default policies, enabling, and a drift report for health tasks. |
+| [`timezone`](./REFERENCE.md#timezone) | Sets the time zone (`timedatectl`). |
+| [`hostname`](./REFERENCE.md#hostname) | Sets the hostname (running and `/etc/hostname`). |
 | [`user`](./REFERENCE.md#user) | A user with exactly the given groups, shell and `authorized_keys`. |
 | [`wait`](./REFERENCE.md#wait) | Waiting for a port, an HTTP status or any condition, with a timeout and cancellation (`WaitTimeoutError`). |
 | [`createEnvSecrets`](./REFERENCE.md#env-secrets) | Secrets from environment variables (any context); a preflight check that all of them are set. |
 | [`createOnePassword`](./REFERENCE.md#one-password) | Secrets from 1Password through `op`: locally (any context; read on the client, masked, preloaded in one pass) or on the host (values never reach `taskop`). |
 
 Next to them: `composeEnvFile` (an env file for compose), `renderTemplate` and `findTemplateReferences` (1Password
-templates), `OperationError` and the code maps. Choosing and using a secret source: [secrets.md](../../docs/secrets.md).
+templates), `OperationError` and the code maps. Choosing and using a secret source is covered in
+[secrets.md](../../docs/secrets.md).

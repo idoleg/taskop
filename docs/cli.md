@@ -1,16 +1,16 @@
 # CLI
 
-`taskop` is the `taskop` binary: one frontend over the core. It parses arguments into a `Selection` and a
-`RunMode`, opens a session with `createTaskop`, asks questions in the terminal, prints the run and maps the result to
-an exit code. Everything it does goes through `taskop-core/client`, so the same runs can be driven from code
+The `taskop` package provides the `taskop` binary: one frontend over the core. It parses arguments into a `Selection`
+and a `RunMode`, opens a session with `createTaskop`, asks questions in the terminal, prints the run and maps the
+result to an exit code. Everything it does goes through `taskop-core/client`, so the same runs can be driven from code
 ([overview.md](overview.md#lifecycle-of-a-run)); the other docs describe the core in its own terms (`mode.check`,
 `selection.hosts`), and the table [below](#options-and-the-core) maps them to the flags.
 
 ## Config file
 
-Without `--config <path>`, `taskop.config.ts` is searched from the current directory up to the one with `.git`;
-`--config` resolves against the current directory. `--loader node|tsx` picks how the file is loaded
-([config.md](config.md#loading)); a failed `node` load suggests `--loader tsx`.
+Without `--config <path>`, taskop looks for `taskop.config.ts` from the current directory up to the repository root (the
+directory containing `.git`); `--config` resolves against the current directory. `--loader node|tsx` picks how the
+file is loaded ([config.md](config.md#loading)); a failed `node` load suggests `--loader tsx`.
 
 ## Commands
 
@@ -29,7 +29,7 @@ Without `--config <path>`, `taskop.config.ts` is searched from the current direc
 | `list` | kept connections, hosts and groups, tasks, flows | `--tree` (tasks under their modules; modules are shown only then), `--hosts` (only tasks allowed there) |
 | `facts` | host facts (`taskop.facts`, [context-and-primitives.md](context-and-primitives.md#facts)) | `--hosts`, `--bootstrap` |
 | `vars [selectors…]` | resolved vars (`taskop.vars`, [config.md](config.md#vars)) | `--hosts`, `--var` |
-| `disconnect` | closes kept ssh masters (`taskop.disconnect`, [execution-and-transports.md](execution-and-transports.md#controlmaster)) | `--hosts` |
+| `disconnect` | closes kept connections (`taskop.disconnect`, [execution-and-transports.md](execution-and-transports.md#controlmaster)) | `--hosts` |
 
 Selectors are passed to the core as they are: `base`, `base:sshd`, `base:*`, `*:health`, `@setup`, a trailing `!`
 ([runner.md](runner.md#the-plan)). Commands live in [`taskop/src/cli/commands/`](../packages/taskop/src/cli/commands).
@@ -52,7 +52,8 @@ comma-separated list and may be repeated; a singular one is repeated, since its 
 (`--var tables=users,orders`); there are no one-letter aliases. A secret given with `--var` stays in the shell history:
 read it in a var function instead ([secrets.md](secrets.md#how-secrets-leak)).
 
-What each mode does: [runner.md](runner.md#modes); what a selection selects: [runner.md](runner.md#the-plan). Fields
+What each mode does is described in [runner.md](runner.md#modes), and what a selection selects in
+[runner.md](runner.md#the-plan). Fields
 not set by a flag are off (`resolveRunMode`). The mapping is in
 [`taskop/src/cli/session/`](../packages/taskop/src/cli/session) (`to-selection.ts`, `run-mode.ts`).
 
@@ -74,7 +75,7 @@ Ctrl+C outside of one, and so does cancelling the choice of hosts (exit code 130
 
 ## Output
 
-A `run` or `exec` subscribes two reporters to the `RunHandle` (how reporters work:
+A `run` or `exec` subscribes two reporters to the `RunHandle` (for how reporters work, see
 [events-and-reporting.md](events-and-reporting.md#reporters)):
 
 - **console** — `--verbose` adds read-only check commands, command output and debug messages; `--slowest` adds the
@@ -82,8 +83,8 @@ A `run` or `exec` subscribes two reporters to the `RunHandle` (how reporters wor
 - **log file** — one NDJSON file per run, `<ISO time>-<label>.ndjson` (the label is the selectors joined with `+`, or
   `exec`), in `defaults.logDirectory` (`.taskop/logs` by default, relative to the config directory), complete even
   after a second Ctrl+C. The newest 50 logs are kept, older ones are deleted. After the run the CLI prints the log's
-  path (`Log: .taskop/logs/…`). A log that can't be written doesn't stop the run. What it holds and how to use it:
-  [below](#the-run-log).
+  path (`Log: .taskop/logs/…`). A log that can't be written doesn't stop the run. What it holds and how to use it is
+  described [below](#the-run-log).
 
 Queries (`list`, `facts`, `vars`, `disconnect`) print their result without reporters or a log file.
 
@@ -103,8 +104,8 @@ console hides without `--verbose`:
 ([`taskop/src/reporters/log-file/`](../packages/taskop/src/reporters/log-file)) appends every event of the run as one JSON
 line, exactly as it came from the event bus — so secrets registered with `maskSecret` are already `***`
 ([secrets.md](secrets.md#how-secrets-leak)). Writes are synchronous: a log is complete even when the process is killed
-by a second Ctrl+C. The file is opened at `run.started` (or `run.rejected`), so a rejected plan gets a log too. Texts
-stay coded (`{ "code": "core.plan.unmatched-selector", "params": { … } }`), user strings stay as they were, and
+by a second Ctrl+C. The file is opened at `run.started` (or `run.rejected`), so a rejected plan gets a log too. Text
+stays coded (`{ "code": "core.plan.unmatched-selector", "params": { … } }`), user strings stay as they were, and
 `timestamp` is milliseconds since the epoch.
 
 ```
@@ -147,7 +148,7 @@ stay coded (`{ "code": "core.plan.unmatched-selector", "params": { … } }`), us
 
 The newest 50 logs are kept in `defaults.logDirectory`; a log you want to keep longer has to be copied out. They are
 masked, but they still say what ran where — keep the whole `.taskop/` folder out of git (it also holds the ssh
-sockets in `.taskop/cm`), and a `defaults.logDirectory` moved elsewhere too.
+sockets in `.taskop/cm`), and do the same for a custom `defaults.logDirectory`.
 
 ## What the console shows
 
@@ -230,7 +231,7 @@ The blocks, top to bottom:
    `--slowest`, the 5 slowest steps of the run. Every command is a step there, read-only ones included even when
    the body hides them without `--verbose` (`dpkg-query -W ufw` above).
 
-Symbols and colors of a status: `✓` ok (green), `✓` changed (yellow), `~` would-change (cyan), `-` skipped (dim),
+Status symbols and colors: `✓` ok (green), `✓` changed (yellow), `~` would-change (cyan), `-` skipped (dim),
 `✗` failed (red); durations above `defaults.slowThresholdMs` are highlighted.
 
 **In a terminal** the bottom line is a live spinner: what runs right now on the current host — hosts run one after
@@ -249,7 +250,7 @@ against the packages' code maps, so a new code without a message fails to compil
 ## Ctrl+C
 
 The first Ctrl+C (or SIGTERM) aborts the run's `signal` ([`taskop/src/cli/signals.ts`](../packages/taskop/src/cli/signals.ts));
-what the core does then: [runner.md](runner.md#cancellation). A second signal exits at once with 130.
+what the core does then is described in [runner.md](runner.md#cancellation). A second signal exits at once with 130.
 
 ## Exit codes
 
@@ -267,5 +268,5 @@ that task code left open — it prints the list to stderr and exits with the run
 
 ## Code layout
 
-`src/` of the CLI has its own ladder, checked by ESLint: `messages` < `format` < `reporters`, `views` < `cli`. The
+The CLI's `src/` has its own layer order, checked by ESLint: `messages` < `format` < `reporters`, `views` < `cli`. The
 process entry is [`taskop/src/cli/main.ts`](../packages/taskop/src/cli/main.ts).

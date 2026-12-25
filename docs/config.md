@@ -31,7 +31,7 @@ export default defineConfig({
 | `flows` | Ordered jobs over tasks from several modules. |
 | `preflight` | Checks before the first task of every run. |
 | `vars` | Config vars. |
-| `defaults` | `logDirectory` (`.taskop/logs`) — where a frontend writes run logs; `slowThresholdMs` (`10000`) — durations above it are highlighted by a frontend; `keepConnections` (absent). The core only validates and hands over the first two (`taskop.defaults`); the CLI's use: [cli.md](cli.md#output). |
+| `defaults` | `logDirectory` (`.taskop/logs`) — where a frontend writes run logs; `slowThresholdMs` (`10000`) — durations above it are highlighted by a frontend; `keepConnections` (unset by default) — how long ssh connections are kept open after a run ([kept connections](execution-and-transports.md#controlmaster)). The core only validates and hands over the first two (`taskop.defaults`); how the CLI uses them is described in [cli.md](cli.md#output). |
 
 Run paths resolve against the config directory, not the current one: the log directory, the ssh control sockets
 (`.taskop/cm`) and `localPath(ctx, value)`.
@@ -40,12 +40,13 @@ Run paths resolve against the config directory, not the current one: the log dir
 
 `defineHost({ name, description?, connection, bootstrapConnection?, vars? })`:
 
-- `connection.host`, `port` and `user` are `Resolvable`: a value, or a function of `RunContext` called lazily, only for
-  hosts in the run, before connecting (e.g. an address read from a local secret). `port` defaults to 22.
+- `connection.host`, `port` and `user` are `Resolvable`: a value, or a function that takes a `RunContext`, called
+  lazily, only for hosts in the run, before connecting (e.g. an address read from a local secret). `port` defaults to
+  22.
 - `jumpHost` is another host; taskop reaches the target through it with a nested `ProxyCommand`
   ([execution-and-transports.md](execution-and-transports.md#ssh-options)).
 - `become: true` runs every command through `sudo -n`. `connectTimeout` (a `Duration`, `10s` by default; `0` means no
-  limit of its own) bounds the ssh connect.
+  limit of its own) bounds the ssh connection attempt.
 - `bootstrapConnection` is laid over `connection` in a `mode.bootstrap` run: the first connection to a fresh server
   (another port, no `become`) ([runner.md](runner.md#modes)).
 
@@ -53,11 +54,11 @@ Run paths resolve against the config directory, not the current one: the log dir
 
 - **`allHosts`** (name `all`) — every host in `defineConfig({ hosts })`. It is never declared or registered, and
   `all` in `selection.hosts` always works.
-- **`localHost`** (name `local`) — the machine running `taskop`, for tasks without a server (keys, local
-  preparation). It is never listed in `hosts` or in groups and is not part of `allHosts`: the config registers it itself
-  when a task, module, flow or check names it, and a task runs there only when `localHost` is in its own hosts or its
-  module's. Commands go to local processes, without ssh, `bootstrap` or `become`; `ctx.host.connection` shows
-  `localhost:22`.
+- **`localHost`** (name `local`) — the machine running `taskop`, for tasks that don't need a server (generating
+  keys, local preparation). It is never listed in `hosts` or in groups and is not part of `allHosts`: the config
+  registers it itself when a task, module, flow or check names it, and a task runs there only when `localHost` is in
+  its own hosts or its module's. Commands go to local processes, without ssh, `bootstrap` or `become`;
+  `ctx.host.connection` shows `localhost:22`.
 
 Names of hosts, groups, modules, tasks and flows match `^[A-Za-z0-9][A-Za-z0-9._-]*$` (`:`, `,`, `*`, `!`, `@` and `#`
 mean something in selectors); `all` and `local` are reserved. An empty host list is an error wherever it would mean
@@ -99,7 +100,7 @@ export const baseModule = defineModule({ name: 'base', hosts: allHosts, tasks: [
   had a chance to install it.
 - **Task hosts** are the task's own, else its module's:
   - a host selector: the task runs on all of those hosts unless `selection.hosts` narrows them;
-  - `chooseFrom(selector)`: the hosts are chosen among these at run time — `selection.hosts`, or the frontend asks
+  - `chooseFrom(selector)`: the hosts are chosen from these at run time — `selection.hosts`, or the frontend asks
     (`Plan.hostChoice`);
   - none at all: the task needs `selection.hosts` on every run.
 - **Root tasks** (`defineConfig({ tasks })`) are put into an implicit module with an empty name, so their id and
@@ -218,7 +219,7 @@ errors are `ConfigLoadError` (`core.config.not-found`, `core.config.load-failed`
   module, whose classes the core doesn't recognize, so import packages by name. A second copy of the core in the
   process fails with `DuplicateCoreError`.
 
-How the CLI finds the file and picks the loader: [cli.md](cli.md#config-file).
+How the CLI finds the file and picks the loader is described in [cli.md](cli.md#config-file).
 
 ## Validation
 

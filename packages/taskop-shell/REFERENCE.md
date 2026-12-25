@@ -122,7 +122,7 @@ Result on `apt/upgrade-simulation.nothing`:
 
 ### `dpkgQueryInstalled`
 
-The installed ones of the packages, without the architecture (`curl:amd64` → `curl`). An unknown package is not
+Which of the packages are installed, without the architecture (`curl:amd64` → `curl`). An unknown package is not
 an error: it is simply not installed. `config-files` (removed, the config kept) is not installed either.
 
 ```ts
@@ -141,7 +141,7 @@ Result on `dpkg-query/installed-and-absent` (exit 1):
 
 ### `duSize`
 
-The size of a file or a directory in bytes, as `du -sb` counts it (apparent size).
+Size of a file or directory in bytes, as `du -sb` counts it (apparent size).
 
 ```ts
 const result = await invoke(ctx, duSize, target); // target: string → number
@@ -157,8 +157,8 @@ Result on `du/size.directory`:
 
 ### `fileContentHash`
 
-The sha256 of the manifest `sha256sum` prints for the regular files, sorted by path in the C locale, the paths as
-in the archive (`app/data/file`); symlinks are not followed. The same on the laptop over the unpacked archive:
+SHA-256 of the manifest `sha256sum` prints for the regular files, sorted by path in the C locale, the paths as
+in the archive (`app/data/file`); symlinks are not followed. The same on a laptop over the unpacked archive:
 `find app -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 | shasum -a 256`.
 
 ```ts
@@ -233,7 +233,7 @@ Runs `install`, `curl`, `chmod`, `mv` ([script](src/commands/curl/curl-download.
 
 ### `curlHttpStatus`
 
-The HTTP status of a URL from the host; `null` — no answer within 5 s. A redirect is not followed.
+HTTP status of a URL, requested from the host; `null` — no answer within 5 s. A redirect is not followed.
 
 ```ts
 const result = await invoke(ctx, curlHttpStatus, url); // url: string → number | null
@@ -251,12 +251,12 @@ Result on `curl/http-status.ok`:
 
 ### `df`
 
-The space of the filesystem a path is on.
+Total, used and available space of the filesystem containing a path.
 
 ```ts
 const result = await invoke(ctx, df, path); // path: string → DiskSpace
 
-/** The space of the filesystem of a path, in bytes. */
+/** Total, used and available space of the filesystem containing a path, in bytes. */
 interface DiskSpace {
 	readonly totalBytes: number;
 	readonly usedBytes: number;
@@ -281,7 +281,7 @@ Result on `df/root`:
 
 ### `dockerComposeVersion`
 
-The version of compose: `5.6.0`, without `v`; `null` without docker or its compose plugin.
+Compose version: `5.6.0`, without `v`; `null` without docker or its compose plugin.
 
 ```ts
 const result = await invoke(ctx, dockerComposeVersion); // → string | null
@@ -297,12 +297,12 @@ Result on `docker-compose/version.desktop`:
 
 ### `dockerInfo`
 
-The daemon of docker; `null` without docker, without a running daemon or without access to it.
+Docker daemon info; `null` without docker, without a running daemon or without access to it.
 
 ```ts
 const result = await invoke(ctx, dockerInfo); // → DockerDaemon | null
 
-/** The daemon of docker from `docker info`. */
+/** Docker daemon info from `docker info`. */
 interface DockerDaemon {
 	readonly version: string;
 	// `json-file`, `local`, `journald`
@@ -328,13 +328,13 @@ Result on `docker/info.json-desktop`:
 
 ### `dockerInspect`
 
-The state of the containers. A missing container is left out: `docker inspect` fails with code 1,
+State of the given containers. A missing container is left out: `docker inspect` fails with code 1,
 but still prints the others.
 
 ```ts
 const result = await invoke(ctx, dockerInspect, names); // names: readonly string[] → ContainerState[]
 
-/** The state of a container from `docker inspect`. */
+/** Container state from `docker inspect`. */
 interface ContainerState {
 	// without the leading `/`
 	readonly name: string;
@@ -426,7 +426,7 @@ Result on `docker/ps.mixed-health`:
 
 ### `dockerPublishedPorts`
 
-The host ports of running containers, one per port of a published range.
+Host ports published by running containers, one per port of a published range.
 
 ```ts
 const result = await invoke(ctx, dockerPublishedPorts); // → PublishedPort[]
@@ -587,7 +587,7 @@ interface ComposeUpArgs extends ComposeProject {
 /** `--pull`; without it — the default of compose, `missing`. */
 type ComposePull = 'always' | 'missing' | 'never';
 
-/** The plan of a dry run, or the last line of its error (no compose file, an invalid one). */
+/** A dry run's plan, or the last line of its error (no compose file, an invalid one). */
 type DryRun = { readonly changes: DryRunChange[] } | { readonly error: string };
 
 /** What `docker compose up --dry-run` would do to a resource. */
@@ -702,7 +702,7 @@ Result on `docker/image-ids.present-and-missing`:
 
 ### `dockerRegistryImages`
 
-The digest of every image of the project in its registry, without pulling (`imagetools` of buildx: one request for
+Registry digest of every image in the project, without pulling (buildx's `imagetools`: one request for
 the manifest), next to `RepoDigests` — the digests the local image was pulled with. For a multi-platform image both
 are the digest of the index, with the classic image store and with containerd alike.
 
@@ -740,7 +740,7 @@ Result on `docker/registry-images.current-and-outdated`:
 
 ### `dpkgArchitecture`
 
-The architecture as dpkg names it (`arm64`, `amd64`), the one of apt repositories; `null` without dpkg.
+The architecture as dpkg names it (`arm64`, `amd64`), as apt repositories use it; `null` without dpkg.
 
 ```ts
 const result = await invoke(ctx, dpkgArchitecture); // → string | null
@@ -789,7 +789,7 @@ interface DirectoryState extends PathAttributes {
 	readonly isDirectory: boolean;
 }
 
-/** The mode and the owner of a path, as `stat` prints them. */
+/** A path's mode and owner, as `stat` prints them. */
 interface PathAttributes {
 	// octal without leading zeros, as `stat -c %a` prints it: `600`
 	readonly mode: string;
@@ -906,7 +906,7 @@ Runs `cp`, `mv` ([script](src/commands/file/file-change.ts)) · changes the host
 
 ### `fileState`
 
-The hash and the attributes of a file; `null` — nothing at the path.
+A file's hash and attributes; `null` — nothing at the path.
 A directory at the path fails the command: `sha256sum` can't read it.
 
 ```ts
@@ -1026,7 +1026,7 @@ Runs `rm -rf -- /srv/old` · changes the host · errors: exit code ≠ 0
 
 ### `findListing`
 
-The entries of a directory, not recursive; a symlink is never followed, but a `directory` that is a symlink is listed.
+A directory's entries, not recursive; a symlink is never followed, but a `directory` that is a symlink is listed.
 A directory `find` can't read gives its error instead. GNU find: three NUL-ended fields per entry — `type size mtime`,
 the symlink target, the name — since a name or a target may hold a newline or a tab, never a NUL.
 
@@ -1100,7 +1100,7 @@ Result on `findmnt/overlay`:
 
 ### `hostname`
 
-The running hostname and the one of /etc/hostname: after a change both must be the new one.
+The running hostname and the one in `/etc/hostname`: after a change both must be the new one.
 
 ```ts
 const result = await invoke(ctx, hostname); // → HostnameState
@@ -1138,7 +1138,7 @@ Runs `hostnamectl set-hostname node-1` · changes the host · errors: exit code 
 
 ### `invokingUser`
 
-The account of the user who runs the command; through sudo — of the one who called sudo (`SUDO_USER`),
+Account of the user who runs the command; under sudo, of the user who called sudo (`SUDO_USER`),
 not root. `null` — the user is not in passwd, or no getent (not glibc).
 
 ```ts
@@ -1172,12 +1172,12 @@ Result on `invoking-user/deploy`:
 
 ### `ipAddresses`
 
-The interfaces with an address, in the order of `ip`; `null` without iproute2.
+Interfaces that have an address, in the order `ip` lists them; `null` without iproute2.
 
 ```ts
 const result = await invoke(ctx, ipAddresses); // → InterfaceAddresses[] | null
 
-/** The addresses of an interface. */
+/** A network interface and its addresses. */
 interface InterfaceAddresses {
 	// without the `@if5` of a veth pair
 	readonly name: string;
@@ -1205,7 +1205,7 @@ Result on `ip/addresses/container-with-docker`:
 
 ### `ipDefaultRoutes`
 
-The default routes of IPv4 in the order of `ip`: the first one is used; `null` without iproute2.
+IPv4 default routes in the order `ip` lists them: the first one is used; `null` without iproute2.
 
 ```ts
 const result = await invoke(ctx, ipDefaultRoutes); // → Route[] | null
@@ -1526,7 +1526,7 @@ Result on `os-release/debian`:
 
 ### `procBootId`
 
-The id of the current boot of the kernel: another one — the host has rebooted.
+ID of the current kernel boot: a different one means the host has rebooted.
 
 ```ts
 const result = await invoke(ctx, procBootId); // → string
@@ -1542,7 +1542,7 @@ Result on `proc/boot-id.after-reboot`:
 
 ### `procDeviceTreeModel`
 
-The model of the board from the device tree: `Raspberry Pi 4 Model B Rev 1.1`; `null` without one (a VPS).
+Board model from the device tree: `Raspberry Pi 4 Model B Rev 1.1`; `null` without one (a VPS).
 
 ```ts
 const result = await invoke(ctx, procDeviceTreeModel); // → string | null
@@ -1598,7 +1598,7 @@ Result on `proc/load.default`:
 
 ### `procMeminfo`
 
-The memory of the host and its swap, in bytes.
+Host memory and swap, in bytes.
 
 ```ts
 const result = await invoke(ctx, procMeminfo); // → Meminfo
@@ -1652,8 +1652,8 @@ Result on `proc/uptime.days`:
 
 ### `readFile`
 
-The text of a file as it is, the last line break included; `null` — no regular file at the path.
-Unlike an empty file. A file it can't read (no rights) is a failure, not `null`.
+A file's text as it is, the last line break included; `null` — no regular file at the path
+(an empty file gives `''`). A file it can't read (no rights) is a failure, not `null`.
 
 ```ts
 const result = await invoke(ctx, readFile, path); // path: string → string | null
@@ -1677,8 +1677,8 @@ Marks the host for a reboot the way packages do; a `reason` is appended to the r
 const outcome = await invoke(ctx, rebootMark, args); // args: RebootMarkArgs → InvokeOutcome<CommandOutput>
 
 /**
- * The mark of Debian and, with a `reason`, a line of it in `reasonsPath`: a file of the caller, next to the mark, so that
- * it goes away with the reboot too.
+ * Debian's reboot-required mark and, with a `reason`, a line for it in `reasonsPath`: the caller's file, next to the
+ * mark, so that it goes away with the reboot too.
  */
 interface RebootMarkArgs {
 	readonly reasonsPath: string;
@@ -1709,7 +1709,7 @@ true
 
 ### `rebootRequiredFile`
 
-The mark of Debian that the host needs a reboot and the packages that set it.
+Debian's reboot-required mark and the packages that set it.
 
 ```ts
 const result = await invoke(ctx, rebootRequiredFile); // → RebootRequiredFile
@@ -1817,7 +1817,7 @@ Runs `systemctl enable ufw && systemctl start ufw` · changes the host · errors
 
 ### `systemctlFailed`
 
-The names of the units in the `failed` state: `zabbix-agent.service`.
+Names of the units in the `failed` state: `zabbix-agent.service`.
 
 ```ts
 const result = await invoke(ctx, systemctlFailed); // → string[]
@@ -1833,7 +1833,7 @@ Result on `systemctl/failed.one-failed`:
 
 ### `systemctlShow`
 
-The state of units, in the order of the names. An unknown unit is not an error: systemd gives it a block too,
+Unit states, in the order of the names. An unknown unit is not an error: systemd gives it a block too,
 `inactive` without a unit file (`none`). Without systemd on the host the command fails.
 
 ```ts
@@ -1902,12 +1902,12 @@ Result on `systemctl/show/units-mixed`:
 
 ### `systemctlSystemRunning`
 
-The state of the system once it has booted (`--wait`): `degraded` — up, but a unit failed.
+System state once booting has finished (`--wait`): `degraded` — up, but a unit failed.
 
 ```ts
 const result = await invoke(ctx, systemctlSystemRunning); // → SystemState
 
-/** The state of `systemctl is-system-running`; `unknown` — a value of a newer systemd, or no answer. */
+/** What `systemctl is-system-running` reports; `unknown` — a value of a newer systemd, or no answer. */
 type SystemState = 'degraded' | 'initializing' | 'maintenance' | 'offline' | 'running' | 'starting' | 'stopping' | 'unknown';
 ```
 
@@ -2124,7 +2124,7 @@ true
 
 ### `uname`
 
-The hostname, the kernel and the architecture of the machine; uname prints them in this order whatever the flags.
+The machine's hostname, kernel and architecture; uname prints them in this order whatever the flags.
 
 ```ts
 const result = await invoke(ctx, uname); // → Uname
@@ -2156,7 +2156,7 @@ Result on `uname/container`:
 
 ### `userState`
 
-The account of a user and its groups; `null` — no such user.
+A user's account and groups; `null` — no such user.
 
 ```ts
 const result = await invoke(ctx, userState, name); // name: string → UserAccount | null

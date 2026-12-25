@@ -10,7 +10,7 @@ import type { AptUpgradeVerb } from './apt.types.ts';
 const UnknownPackage = 1;
 
 /**
- * The installed ones of the packages, without the architecture (`curl:amd64` → `curl`). An unknown package is not
+ * Which of the packages are installed, without the architecture (`curl:amd64` → `curl`). An unknown package is not
  * an error: it is simply not installed. `config-files` (removed, the config kept) is not installed either.
  */
 export const dpkgQueryInstalled = defineCommand({

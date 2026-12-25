@@ -21,7 +21,7 @@ export type ShellValueType
 		| 'undefined';
 
 /**
- * The codes of `taskop-shell` and the details of each. None of them quotes the output of a command: it may hold
+ * Error codes of `taskop-shell`, with the details of each. None of them quotes the output of a command: it may hold
  * secrets, so the details carry only paths, field names, counts and line numbers.
  */
 export type ShellErrorDetails = {

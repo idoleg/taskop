@@ -192,7 +192,7 @@ const formatTasksTree = ({ tasks, modules }: TaskListData, view: ViewOptions): s
 ////
 
 /**
- * The lines of `taskop list`: open connections, hosts and groups, tasks (flat or by modules with `tree`), then flows.
+ * Lines of `taskop list`: open connections, hosts and groups, tasks (flat or by modules with `tree`), then flows.
  * `columns` — the width of the terminal: lines are wrapped to it; without it (a file, a pipe) nothing is wrapped.
  */
 export const formatTaskList = (list: TaskListData, options: TaskListOptions, view: ViewOptions): string[] => {

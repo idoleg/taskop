@@ -4,8 +4,9 @@ The `taskop` command: runs tasks from `taskop.config.ts` on hosts over SSH, show
 log of it. It is one frontend over [`taskop-core`](../taskop-core/README.md) and talks to it only through
 `taskop-core/client`.
 
-How taskop works inside, all four packages: [the architecture docs](../../docs/README.md). The CLI in detail — every
-command and option, the terminal, the run log, what the console shows, exit codes: [docs/cli.md](../../docs/cli.md).
+How taskop works internally, across all four packages, is described in [the architecture docs](../../docs/README.md).
+The CLI in detail — every command and option, the terminal, the run log, what the console shows, exit codes — is in
+[docs/cli.md](../../docs/cli.md).
 
 ## Using it
 
@@ -15,21 +16,22 @@ command and option, the terminal, the run log, what the console shows, exit code
 npm install --save-dev taskop taskop-core taskop-operations taskop-shell
 ```
 
-`taskop-shell` is a peer of `taskop-operations` (one copy per project), so it is listed explicitly. Add `typebox`
-when tasks declare typed vars (`Type.String()`): it comes with `taskop-core`, but your code imports it, so it belongs
-in your `package.json` too. ESM only, Node `>=22.18.0`. Nothing is installed on the hosts: commands go through the system `ssh`, so
-`~/.ssh/config`, ssh-agent and jump hosts work as usual. Requirements: hosts run scripts with `bash`
-(`set -euo pipefail`), and `become` uses `sudo -n`, so the user needs passwordless sudo; the client needs OpenSSH `ssh`,
-and `rsync(ctx)` needs `rsync` on both sides ([execution-and-transports.md](../../docs/execution-and-transports.md)).
+`taskop-shell` is a peer dependency of `taskop-operations` (one copy per project), so it is listed explicitly. Add
+`typebox` when tasks declare typed vars (`Type.String()`): it comes with `taskop-core`, but your code imports it, so it
+belongs in your `package.json` too. ESM only, Node `>=22.18.0`. Nothing is installed on the hosts: commands go
+through the system `ssh`, so `~/.ssh/config`, ssh-agent and jump hosts work as usual. Requirements: hosts run
+scripts with `bash` (`set -euo pipefail`), and `become` uses `sudo -n`, so the user needs passwordless sudo; the client
+needs OpenSSH `ssh`, and `rsync(ctx)` needs `rsync` on both sides
+([execution-and-transports.md](../../docs/execution-and-transports.md)).
 
 ### The config
 
 `taskop.config.ts` default-exports `defineConfig({ … })` from `taskop-core`: hosts, groups, modules of tasks,
-flows, preflight checks, vars. A minimal one is in the [core README](../taskop-core/README.md#a-minimal-config); every
-field in [config.md](../../docs/config.md).
+flows, preflight checks, vars. A minimal one is in the [core README](../taskop-core/README.md#a-minimal-config), and
+every field is described in [config.md](../../docs/config.md).
 
-- **Lookup.** Without `--config <path>`, `taskop.config.ts` is searched from the current directory up to the one with
-  `.git`.
+- **Lookup.** Without `--config <path>`, taskop looks for `taskop.config.ts` from the current directory up to the
+  repository root (the directory containing `.git`).
 - **`--loader node|tsx`.** `node` (the default) lets Node strip the types: imports name the `.ts` file and the syntax
   must be erasable. `tsx` loads code Node can't (`.js` imports of `.ts` files, enums); a failed `node` load suggests it.
 
@@ -41,9 +43,9 @@ taskop run base --check --diff             # what the base module would change, 
 taskop run base:sshd 'web:*' --hosts web1  # selected tasks on one host
 taskop run @setup --hosts web2 --yes       # a flow, confirmations answered
 taskop exec 'uptime' --hosts web           # one shell command on hosts
-taskop facts --hosts web1                  # what the host is
+taskop facts --hosts web1                  # facts about the host
 taskop vars base --hosts web1              # resolved vars and where each came from
-taskop disconnect                          # close kept ssh connections
+taskop disconnect                          # close kept connections (defaults.keepConnections)
 ```
 
 Selectors: `base` (a module), `base:sshd` (a task), `base:*`, `*:health`, `@setup` (a flow), a trailing `!` confirms a
@@ -61,7 +63,7 @@ dangerous task ([runner.md](../../docs/runner.md#the-plan)). Main options of `ru
 | `--timeout 2m` | A timeout for every command. |
 | `--verbose`, `--slowest` | Also show read-only commands, output and debug messages; list the slowest steps. |
 
-The full table and how each flag maps to the core: [cli.md](../../docs/cli.md#commands).
+The full table and how each flag maps to the core are in [cli.md](../../docs/cli.md#commands).
 
 ### In a terminal and without one
 
@@ -75,14 +77,15 @@ is a live spinner. Without one (a pipe, CI) the output is plain text without col
 Every `run` and `exec` writes the full record of its events — commands and their output, steps, diffs, errors with
 codes — as NDJSON to `.taskop/logs/<time>-<selectors>.ndjson` next to the config (`defaults.logDirectory`); the newest
 50 are kept, secrets are masked. Keep the whole `.taskop/` folder out of git: it holds the logs and the ssh
-sockets in `.taskop/cm`. What it is good for and how to read it:
+sockets in `.taskop/cm`. What it is good for and how to read it is described in
 [cli.md](../../docs/cli.md#the-run-log).
 
 ### Exit codes
 
 `0` every host succeeded; `1` a host or a preflight check failed; `2` wrong arguments, a config that can't be loaded,
 a rejected plan; `130` aborted (Ctrl+C, a cancelled prompt). The first Ctrl+C aborts the run cleanly, a second one exits
-at once. Details and the check for timers or sockets left open by task code: [cli.md](../../docs/cli.md#exit-codes).
+at once. The details and the check for timers or sockets left open by task code are in
+[cli.md](../../docs/cli.md#exit-codes).
 
 ## Extending the code
 
@@ -100,9 +103,10 @@ src/
 A command is a run or a query. A run gives a stream of events, so a subscriber — a reporter — shows it; a query returns
 one value, and a view shows it.
 
-The folders form a ladder: `messages` < `format` < `reporters`, `views` < `cli`. A folder imports only the ones below
-it (`reporters` and `views` not each other), another folder only through its `index.ts`; tests are free of the rule.
-ESLint checks it (`boundaries/dependencies`), with samples in `src/layer-boundaries.test.ts`. Outside the package:
+The folders follow a layer order: `messages` < `format` < `reporters`, `views` < `cli`. A folder imports only the
+ones below it (`reporters` and `views` not each other), another folder only through its `index.ts`; tests are free of
+the rule. ESLint checks it (`boundaries/dependencies`), with samples in `src/layer-boundaries.test.ts`. Outside the
+package:
 
 - the core only through `taskop-core/client` (tests may also use `taskop-core` and `/testing`);
 - the shell layer only through `taskop-shell/quote` and `/errors`;
@@ -111,9 +115,9 @@ ESLint checks it (`boundaries/dependencies`), with samples in `src/layer-boundar
 
 ### Messages
 
-All text for people lives here, in English. Errors of the shell layer, the core and the operations are `TaskopError`s
+All user-facing text lives here, in English. Errors of the shell layer, the core and the operations are `TaskopError`s
 with a code and `details`; `log`/`ask` messages, plan warnings and errors are `TaskopText` (a string, or
-`{ code, params }`). The contract: [events-and-reporting.md](../../docs/events-and-reporting.md#the-text-contract).
+`{ code, params }`). The contract is in [events-and-reporting.md](../../docs/events-and-reporting.md#the-text-contract).
 
 | Catalog | Codes | Typed by |
 |---|---|---|
@@ -129,7 +133,7 @@ with a code and `details`; `log`/`ask` messages, plan warnings and errors are `T
 - `renderError(error)` renders a coded error, thrown or serialized, by its catalog; an error without a code by its
   `message`; then the `cause` chain, one `caused by …` line per cause. So user code wrapping an error passes it as
   `cause` instead of pasting its `message` (which is only the code).
-- The CLI's own texts — help, legend, lines of reporters and views, prompts, option errors — are codes too:
+- The CLI's own strings — help, legend, lines of reporters and views, prompts, option errors — are codes too:
   `cliText(code, params?)` checks the params against `CliCodes` and returns the string. An enumeration (options,
   commands, skip reasons, var levels, fact fields) is one code with a union param (`cli.help.option { option }`), not a
   code per value; `labelOf(labels, value)` shows a value the catalog doesn't know yet as it is.
@@ -182,11 +186,11 @@ with 2, `run` is not called), runs the command and closes the session.
   query come from `src/views`.
 - Only `index.ts`/`main.ts` touch the process; the rest gets everything through `CliEnvironment`, so tests call
   `runCli` directly.
-- stdout is what the command prints; service messages and errors go to stderr. A query that waits for hosts goes through
+- stdout is what the command prints; status messages and errors go to stderr. A query that waits for hosts goes through
   `withQueryOutput`: a spinner in a terminal, result blocks printed above it as they come, errors after it.
 
 Adding one: create the command folder, add it to `Commands` in `src/cli/commands/index.ts` (the order of the help), add a
-view for a query, add its texts to `CliTextParams`/`CliMessages`, test its behavior in `run-cli.test.ts` and its output
+view for a query, add its text to `CliTextParams`/`CliMessages`, test its behavior in `run-cli.test.ts` and its output
 next to the view, and describe it in [docs/cli.md](../../docs/cli.md).
 
 ### Views
@@ -199,14 +203,14 @@ A view turns the value of a query into lines: `formatTaskList` (`list`), `format
 - It builds everything the user of the command sees from data (even the "Open connections" line of `list`); messages
   about the command itself (time, errors) stay in the CLI. Words come from the catalog through `cliText`.
 - A view with hosts calls `theme.registerHosts` and prints a host with `theme.hostName`, so it has the color it has in
-  runs (by name, stable from run to run, distinct within a run up to 8 hosts).
+  runs (by name, stable from run to run, distinct for up to 8 hosts in a run).
 - When another frontend needs structure rather than lines, split data and text, as `factGroups` and `formatFacts` do.
 
 ### Reporters
 
 A reporter subscribes to the events of a run (`RunHandle`) or of a whole session and turns them into output. The core
 knows nothing of reporters; the CLI attaches both in `src/cli/session/execute-run.ts`. They are not exported: another
-frontend subscribes to the `RunHandle` itself. How reporters fit the events and `RunState`:
+frontend subscribes to the `RunHandle` itself. How reporters fit the events and `RunState` is described in
 [events-and-reporting.md](../../docs/events-and-reporting.md#reporters).
 
 Every reporter is made with `defineReporter(setup)`, which returns a factory `(source, options) => reporter`:
@@ -226,8 +230,8 @@ reporter.dispose();
 `setup` runs once per reporter, before subscribing; its closure holds the state. It returns `onEvent` (a thrown error
 doesn't stop the run: the event bus reports it as a warning), optional `onDispose` (after unsubscribing, no events after
 it) and optional `api` (what the reporter gives besides `dispose`, like `filePathOf` of the log; then the generics are
-explicit: `defineReporter<Options, Api>(…)`). **Whoever creates a reporter calls `dispose`**, in `finally`: the end of
-a run doesn't replace it.
+explicit: `defineReporter<Options, Api>(…)`). **Whoever creates a reporter calls `dispose`**, in `finally`: the run
+ending doesn't do it for you.
 
 **`createConsoleReporter(run, options)`** — one run in the terminal: lines with a `[web1]` prefix, a spinner showing
 what runs now, the plan and the summary from `RunState`. One run per reporter: an event of another `runId` throws
@@ -248,7 +252,7 @@ Ctrl+C.
 **`createLogFileReporter(source, options)`** — NDJSON of the events, one file per run of the source (a run or a
 session), already masked. The file opens at `run.started` or `run.rejected` (earlier events wait in memory), writes
 are synchronous, a write failure closes the file and is reported once, the run goes on. `filePathOf(runId)` gives the
-path, `undefined` before the run said what it runs.
+path, or `undefined` until the run has announced what it will run.
 
 | Option | Default | What it does |
 |---|---|---|
@@ -256,7 +260,7 @@ path, `undefined` before the run said what it runs.
 | `maxFiles` | `50` | How many newest files to keep. |
 | `now` | `new Date()` | The time for the file name. |
 
-Rules of reporter code:
+Rules for reporter code:
 
 - A folder per reporter, `src/reporters/<name>/`, its main file `<name>-reporter.ts` exporting a factory made with
   `defineReporter` (no direct `source.subscribe`); `index.ts` exports only what is needed outside, and
@@ -270,7 +274,7 @@ Rules of reporter code:
 - A reporter writes only to what its options gave it: no `process.*`, no `console`. It computes nothing itself:
   totals and state come from `RunState` via `reduceRunState`, so every frontend reports the same. An event of an
   unknown type is ignored: new core events must not break it.
-- A write error doesn't spam: after the first failure the reporter closes the resource and reports it once.
+- A write error is reported only once: after the first failure the reporter closes the resource.
 
 Adding a reporter: a folder with `<name>-reporter.ts` on `defineReporter`, its options and constants files, an
 `index.ts` wired into `src/reporters/index.ts`, tests next to the code (a run without a host: `createTaskop` with an

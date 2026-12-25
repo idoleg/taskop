@@ -1,6 +1,6 @@
 /**
- * The mark of Debian that the host needs a reboot. `/run` is a tmpfs: the mark goes away with the reboot itself.
- * Packages set it, and `reboot(ctx).require` of the core too.
+ * Debian's mark that the host needs a reboot. `/run` is a tmpfs: the mark goes away with the reboot itself.
+ * Packages set it, and so does the core's `reboot(ctx).require`.
  */
 export const RebootRequiredPath = '/run/reboot-required';
 

@@ -5,8 +5,8 @@ import { defineCommand } from '../define-command.ts';
 const NotRegularFile = 2;
 
 /**
- * The text of a file as it is, the last line break included; `null` — no regular file at the path.
- * Unlike an empty file. A file it can't read (no rights) is a failure, not `null`.
+ * A file's text as it is, the last line break included; `null` — no regular file at the path
+ * (an empty file gives `''`). A file it can't read (no rights) is a failure, not `null`.
  */
 export const readFile = defineCommand({
 	name: 'read file',

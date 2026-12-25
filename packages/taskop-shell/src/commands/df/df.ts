@@ -6,7 +6,7 @@ import { defineCommand } from '../define-command.ts';
 
 import type { DiskSpace } from './df.types.ts';
 
-/** The space of the filesystem a path is on. */
+/** Total, used and available space of the filesystem containing a path. */
 export const df = defineCommand({
 	name: 'df',
 	readOnly: true,

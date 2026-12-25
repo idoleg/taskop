@@ -12,7 +12,7 @@ Test **your decisions**, not taskop's:
 - the branches of a task or an operation: what it does on a host where the thing is missing, already right, different,
   broken;
 - idempotency: on a host already in the target state nothing is `changed`;
-- check mode: nothing changing runs, nothing is asked (`mode: { check: true }`);
+- check mode: no changing command runs, nothing is asked (`mode: { check: true }`);
 - secrets: never in a command line, in events or in a snapshot; passed through stdin or `env` where you meant it;
 - questions: what is asked, in which order, and what happens when nobody can answer: `interaction: nonInteractive()`
   (from `taskop-core`) makes a question fail with `InteractionRequiredError` and its hint, as a run without a
@@ -26,7 +26,7 @@ Test **your decisions**, not taskop's:
 - built-in operations and commands from the inside — the exact scripts `file(ctx).content` or `apt(ctx).packages` run,
   or the parsing of `systemctl show`. Assert on your call and its result, or snapshot your task as a whole and let the
   snapshot change when a built-in one changes;
-- the core: task order, masking, the queue of questions, how ssh is called;
+- the core: task order, masking, the question queue, how ssh is called;
 - real servers in unit tests: a test that needs sshd is an integration test ([below](#integration-tests)).
 
 ## Which tool
@@ -34,20 +34,20 @@ Test **your decisions**, not taskop's:
 | What | Tool |
 |---|---|
 | A pure helper (rendering a config file, computing a value) | a plain unit test |
-| An own command: parsing, building | `command.parse(output, args)` on a fixture, `command.build(args).text` |
+| Your own command: parsing, building | `command.parse(output, args)` on a fixture, `command.build(args).text` |
 | A task or an operation: what it runs, asks and reports | `runTestTask` / `createTestContext` with a fake transport; assert on `transport.scripts()`, `events`, `interaction.requests` |
 | What code does to a host, as a whole, in several host states | `snapshotSteps` + `toMatchFileSnapshot` |
 | A preflight check | `runTestCheck` |
 | The config | `validateConfig(config)`, `validateConfigVars(config)`, `createPlan(validated, selection)` |
 
-## Test entries
+## Test entry points
 
 - **`taskop-core/testing`** ([`src/testing.ts`](../packages/taskop-core/src/testing.ts)) — core fakes:
   - `createFakeTransport()` — answers commands by rules: `.on(matcher, response)` where a matcher is a substring, a
-    `RegExp` or a function of the script text, and a response is `{ stdout, stderr, exitCode, stopReason }` (or a
-    function of the script); the **first** matching rule wins, in the order of `.on` calls; commands without a rule
-    succeed with empty output; `calls`, `scripts()`, `isClosed()` show what ran;
-    `setSyncChanges`, `setKeptConnections` fake rsync and kept masters
+    `RegExp` or a function that takes the script text, and a response is `{ stdout, stderr, exitCode, stopReason }`
+    (or a function that takes the script); the **first** matching rule wins, in the order of `.on` calls; commands
+    without a rule succeed with empty output; `calls`, `scripts()`, `isClosed()` show what ran;
+    `setSyncChanges`, `setKeptConnections` fake rsync and kept connections
     ([`services/transport/transport.fake.ts`](../packages/taskop-core/src/services/transport/transport.fake.ts));
   - `createFakeRuntime({ remote, local, runProcess })` — a runtime for `startRun`/`createTaskop` without ssh or local
     processes; `createLocalTransport` — the real local one;
@@ -70,7 +70,7 @@ Test **your decisions**, not taskop's:
   text for `args`), `fixture(name)` and `readFixture(name)` (the package's fixtures), `parseFixture(text)` (a fixture
   file of your own in the same format).
 
-The fakes are exported only through these entries; production code can't import a `*.fake.ts` (an ESLint rule), and
+The fakes are exported only through these entry points; production code can't import a `*.fake.ts` (an ESLint rule), and
 the fakes follow the core layers ([overview.md](overview.md#core-layers)).
 
 ## Testing a task
@@ -161,7 +161,7 @@ it.each<UpdateAge>(['fresh', 'two-hours', 'missing-stamp'])('%s', async (age) =>
   = changed
 ```
 
-A changed snapshot shows in review exactly what a change of code does to a server. Update snapshots with `vitest -u`
+A changed snapshot shows in review exactly what a code change does to a server. Update snapshots with `vitest -u`
 and read the diff before committing it.
 
 ## Scenarios for an operation
@@ -189,7 +189,7 @@ Real output of commands lives in [`taskop-shell/fixtures/`](../packages/taskop-s
 file has a header (`command`, `date`, `os`, optional `description`, `exit`, `stream`) and then the output byte for byte —
 parsers are tested on exact whitespace. A response reused by several tests is a fixture, not a string in a test.
 
-- **Ready fixtures.** `fixture('systemctl/show/masked')` gives the output of a built-in command in a known state; use
+- **Built-in fixtures.** `fixture('systemctl/show/masked')` gives the output of a built-in command in a known state; use
   them to describe hosts for your own tasks too — the same output the built-in parser is tested on.
 - **Your own.** For your own commands keep fixtures in your project in the same format and read them with
   `parseFixture(readFileSync(path, 'utf8'))`.
@@ -202,7 +202,7 @@ parsers are tested on exact whitespace. A response reused by several tests is a 
 | Do | Don't |
 |---|---|
 | Describe a host state with one named helper and reuse it | Copy the same `.on(…)` rules into every test |
-| Match with `matches(command)` | Match on a long substring of the script, which breaks on any change of quoting |
+| Match with `matches(command)` | Match on a long substring of the script, which breaks on any change in quoting |
 | Answer with fixtures of real output | Type output into the test by hand; parsers then pass on output no host prints |
 | Assert on outcomes: statuses, events, questions, `transport.scripts().some(matches(command))` | Assert on private helpers or internal call order, or on the exact `transport.scripts()` of code that calls built-in operations |
 | Snapshot what reaches the host, one file per state | One giant snapshot of everything, or a snapshot nobody reads in review |

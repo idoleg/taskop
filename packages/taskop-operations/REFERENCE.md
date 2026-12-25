@@ -186,7 +186,7 @@ composeEnvFile(values: Readonly<Record<string, string>>): string
 type DockerEnvOwner = 'composeEnvFile' | 'docker compose exec' | 'docker run';
 ```
 
-The text of an env file for compose, `NAME='value'` per line: compose takes a single-quoted value as is — no `${…}`
+Builds an env file for compose, `NAME='value'` per line: compose takes a single-quoted value as is — no `${…}`
 interpolation, escapes or `#` comments. A value with a `'` or a line break is an error that names only the variable:
 the values are often secrets.
 
@@ -742,7 +742,7 @@ const dump = await file(ctx).pick({
 hostname(ctx: ChangeContext): HostnameApi
 ```
 
-The hostname of the host.
+Sets the host's hostname.
 
 ### `hostname(ctx).set`
 
@@ -822,7 +822,7 @@ export const hostSecrets = createOnePassword({
 findTemplateReferences(content: string): string[]
 ```
 
-The `{{ op://vault/item/field }}` references of a template text: unique, in the order of the first occurrence.
+Finds the `{{ op://vault/item/field }}` references in a template text: unique, in order of first occurrence.
 
 Errors: none of its own.
 
@@ -1084,7 +1084,7 @@ Errors: none of its own.
 
 ### `probe(ctx).units`
 
-The activity of units, in the order of `names`; an unknown unit is `inactive`.
+Whether each unit is active, in the order of `names`; an unknown unit is `inactive`.
 
 ```ts
 await probe(ctx).units(names: readonly string[]): Promise<UnitActivity[]>
@@ -1111,7 +1111,7 @@ Errors: none of its own.
 
 ### `probe(ctx).disk`
 
-The space of the filesystem a path is on, `/` by default.
+Total, used and free space of the filesystem containing a path, `/` by default.
 
 ```ts
 await probe(ctx).disk(path?: string): Promise<DiskUsage>
@@ -1161,7 +1161,7 @@ Errors: none of its own.
 
 ### `probe(ctx).certificate`
 
-The expiry of the TLS certificate on a port; `undefined` — no TLS on the port (or no answer). Needs `openssl` on
+When the TLS certificate on a port expires; `undefined` — no TLS on the port (or no answer). Needs `openssl` on
 the host.
 
 ```ts
@@ -1294,7 +1294,7 @@ Errors: none of its own.
 timezone(ctx: ChangeContext): TimezoneApi
 ```
 
-The time zone of the host.
+Sets the host's time zone.
 
 ### `timezone(ctx).set`
 
@@ -1319,7 +1319,7 @@ await timezone(ctx).set('UTC');
 ufw(ctx: ChangeContext): UfwApi
 ```
 
-The firewall of the host, ufw: `allow` rules, default policies, enabling, drift checks.
+Manages the host's ufw firewall: `allow` rules, default policies, enabling, drift checks.
 
 ### `ufw(ctx).allow`
 

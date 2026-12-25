@@ -8,7 +8,7 @@ import { defineCommand } from '../define-command.ts';
 
 import type { OnePasswordAuth, OpInjectArgs, OpMissingReferencesArgs, OpRunArgs } from './op.types.ts';
 
-/** The file of the token of `auth` on the host. */
+/** Path of the token file of `auth` on the host. */
 export const opTokenFile = (auth: OnePasswordAuth): string => (
 	auth.kind === 'connect' ? auth.connect.tokenFile : auth.serviceAccount.tokenFile
 );

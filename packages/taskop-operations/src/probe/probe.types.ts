@@ -8,12 +8,12 @@ import type { UptimeState } from './uptime/uptime.types.ts';
 export interface ProbeApi {
 	/** TCP ports in LISTEN (`ss -ltn`). */
 	ports: () => Promise<ListeningPort[]>;
-	/** The activity of units, in the order of `names`; an unknown unit is `inactive`. */
+	/** Whether each unit is active, in the order of `names`; an unknown unit is `inactive`. */
 	units: (names: readonly string[]) => Promise<UnitActivity[]>;
 	/** Names of the units in the `failed` state. */
 	failedUnits: () => Promise<string[]>;
 	/**
-	 * The space of the filesystem a path is on, `/` by default.
+	 * Total, used and free space of the filesystem containing a path, `/` by default.
 	 * @example
 	 * const { freePercent } = await probe(ctx).disk();
 	 *
@@ -27,7 +27,7 @@ export interface ProbeApi {
 	/** `/proc/loadavg` and `MemAvailable` of `/proc/meminfo`. */
 	load: () => Promise<LoadState>;
 	/**
-	 * The expiry of the TLS certificate on a port; `undefined` — no TLS on the port (or no answer). Needs `openssl` on
+	 * When the TLS certificate on a port expires; `undefined` — no TLS on the port (or no answer). Needs `openssl` on
 	 * the host.
 	 * @example
 	 * const certificate = await probe(ctx).certificate({ port: 443, serverName: 'app.example.com' });

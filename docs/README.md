@@ -1,10 +1,10 @@
 # taskop architecture
 
-How taskop works inside: what each part does, how the parts fit together and where to look next. The docs describe the
-current code; the exact signatures live in the code and in the generated references
+How taskop works internally: what each part does, how the parts fit together and where to look next. The docs describe
+the current code; the exact signatures live in the code and in the generated references
 ([commands](../packages/taskop-shell/REFERENCE.md), [operations](../packages/taskop-operations/REFERENCE.md)).
-Installing taskop and a first config: the [repository README](../README.md) and [`examples/basic`](../examples/basic/README.md);
-changing taskop itself: [CONTRIBUTING.md](../CONTRIBUTING.md).
+For installing taskop and writing your first config, see the [repository README](../README.md) and
+[`examples/basic`](../examples/basic/README.md); for changing taskop itself, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Reading order
 
@@ -25,16 +25,17 @@ changing taskop itself: [CONTRIBUTING.md](../CONTRIBUTING.md).
    runs and other frontends.
 9. [secrets.md](secrets.md) — choosing where secrets come from, keys and templates, preload, masking, how secrets leak,
    local and remote sources.
-10. [testing.md](testing.md) — what to test and what not, which tool for what, the `/testing` entries, testing a task,
-    describing a host, step snapshots and scenarios for an operation, fixtures, good and bad practices.
+10. [testing.md](testing.md) — what to test and what not, which tool for what, the `/testing` entry points, testing a
+    task, describing a host, step snapshots and scenarios for an operation, fixtures, good and bad practices.
 11. [cli.md](cli.md) — the `taskop` binary: commands and options and how they map to the core, the terminal, reporters
     and the log file, message catalogs, Ctrl+C, exit codes.
 
-Docs 2–10 describe the core in its own terms (`mode.check`, `selection.hosts`); only cli.md speaks in flags.
+Docs 2–10 describe the core in its own terms (`mode.check`, `selection.hosts`); only cli.md talks in terms of
+CLI flags.
 
 ## References
 
-The exact API, for writing tasks (its overall shape: [api.md](api.md); `ensure`, check mode and diffs:
+The exact API for writing tasks (its overall shape is in [api.md](api.md); `ensure`, check mode and diffs are in
 [context-and-primitives.md](context-and-primitives.md#idempotency-and-ensure)):
 
 - [operations reference](../packages/taskop-operations/REFERENCE.md) — every built-in operation (`file`, `apt`,
@@ -51,4 +52,4 @@ The exact API, for writing tasks (its overall shape: [api.md](api.md); `ensure`,
 - Code is linked, not copied: a doc names the file to read next instead of repeating its types. Examples use generic
   names (`web1`, `app`, `deploy`, `app.example.com`) and follow the real signatures.
 - **Keep the docs true.** A change that affects what a doc says — a name, an option, a default, a behavior — updates
-  the doc in the same change.
+  the doc in the same commit or pull request.

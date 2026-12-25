@@ -9,7 +9,7 @@ const listOption = (flag: string, values: readonly string[] | undefined): string
 
 const flag = (name: string, enabled: boolean): string[] => (enabled ? [name] : []);
 
-/** The arguments of the equivalent non-interactive command: the reverse of `toSelection` and `toRunMode`. */
+/** Builds the arguments of the equivalent non-interactive command: the reverse of `toSelection` and `toRunMode`. */
 export const selectionToArgs = (selection: Selection, mode: RunMode): string[] => [
 	'run',
 	...selection.selectors,

@@ -9,7 +9,7 @@ import type { PasswdEntry } from './invoking-user.types.ts';
 const NoSuchUser = 2;
 
 /**
- * The account of the user who runs the command; through sudo — of the one who called sudo (`SUDO_USER`),
+ * Account of the user who runs the command; under sudo, of the user who called sudo (`SUDO_USER`),
  * not root. `null` — the user is not in passwd, or no getent (not glibc).
  */
 export const invokingUser = defineCommand({

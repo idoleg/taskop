@@ -35,7 +35,7 @@ const UnitFileStates: readonly Exclude<UnitFileState, 'none' | 'unknown'>[] = [
 const readUnitFileState = (value: string): UnitFileState => (value === '' ? 'none' : knownValue(value, UnitFileStates));
 
 /**
- * The state of units, in the order of the names. An unknown unit is not an error: systemd gives it a block too,
+ * Unit states, in the order of the names. An unknown unit is not an error: systemd gives it a block too,
  * `inactive` without a unit file (`none`). Without systemd on the host the command fails.
  */
 export const systemctlShow = defineCommand({

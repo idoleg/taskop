@@ -152,5 +152,5 @@ export const readFixture = (name: string): Fixture => {
 	}
 };
 
-/** The output of a command saved in a fixture: `fixture('systemctl/show/masked')`. */
+/** Returns the command output saved in a fixture: `fixture('systemctl/show/masked')`. */
 export const fixture = (name: string): string => readFixture(name).output;

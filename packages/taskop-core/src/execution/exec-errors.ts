@@ -69,7 +69,7 @@ export class CommandFailedError extends TaskopError<'core.command.failed', Comma
 }
 
 /**
- * The `cause` of a command stopped by its signal: the reason of the abort — `ContextExpiredError` when its task ended,
+ * The `cause` for a command stopped by its signal: the abort reason — `ContextExpiredError` when its task ended,
  * so an un-awaited command can be told from a real failure. `undefined` for a signal that didn't fire.
  */
 export const abortCause = (signal: AbortSignal): ErrorOptions | undefined => (

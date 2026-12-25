@@ -9,12 +9,13 @@ packages:
 
 | Package | What it is |
 |---------|------------|
-| [`packages/taskop-shell`](packages/taskop-shell/README.md) | Commands and the parsing of their output; runs nothing itself |
+| [`packages/taskop-shell`](packages/taskop-shell/README.md) | Commands and their output parsers; runs nothing itself |
 | [`packages/taskop-core`](packages/taskop-core/README.md) | Config, contexts and primitives, transports, the runner, events |
 | [`packages/taskop-operations`](packages/taskop-operations/README.md) | Built-in idempotent operations (`file`, `apt`, `systemd`, …) |
 | [`packages/taskop`](packages/taskop/README.md) | The `taskop` CLI: commands, reporters, messages |
 
-Dependencies go one way: shell < core < operations, and the CLI over the core. How it works inside: [`docs/`](docs/README.md).
+Dependencies go one way: shell < core < operations, and the CLI sits on top of the core; [`docs/`](docs/README.md)
+describes how it works internally.
 Each package has its own `AGENTS.md` with its rules: read it before changing the package.
 
 [`examples/basic`](examples/basic/README.md) is a small working config, a workspace project too (`typecheck` and `lint`,
@@ -22,10 +23,10 @@ no tests): keep it working when the config API changes.
 
 Tooling lives in the root: [`tsconfig.base.json`](tsconfig.base.json) (every package's `tsconfig.json` extends it),
 [`eslint.base.js`](eslint.base.js) (each package's `eslint.config.js` starts from `createBaseConfig` and adds its own
-boundaries), and the versions of the tools in the `catalog` of [`pnpm-workspace.yaml`](pnpm-workspace.yaml). A
+boundaries), and the tool versions in the `catalog` of [`pnpm-workspace.yaml`](pnpm-workspace.yaml). A
 package's `package.json` lists the tools its own scripts and files use (`eslint`, `tsc`, `vitest`,
-`eslint-plugin-boundaries`); the ESLint plugins of `eslint.base.js` are dev dependencies of the root. So install from the
-root (`pnpm install`): a package alone doesn't lint.
+`eslint-plugin-boundaries`); the ESLint plugins that `eslint.base.js` uses are dev dependencies of the root. So install
+from the root (`pnpm install`): a package can't be linted on its own.
 
 ## Commands
 
@@ -96,7 +97,7 @@ pnpm vitest run src/reference -u   # regenerate REFERENCE.md (taskop-shell, task
 | Code | `kebab-case.ts` | `load-config.ts` |
 | Shared types / constants | `kebab-case.types.ts` / `kebab-case.constants.ts` | `output.types.ts` |
 | Tests | `<file>.test.ts` next to the file | `load-config.test.ts` |
-| Tests that spawn a real `node` process (what vitest's own loader hides) | `<file>.node.test.ts` | `load-config.node.test.ts` |
+| Tests that spawn a real `node` process (for behavior vitest's loader would mask) | `<file>.node.test.ts` | `load-config.node.test.ts` |
 | Snapshot tests of steps and their files | `<file>.snapshot.test.ts`, `__snapshots__/<method>.<state>.snap.txt` | `reboot.require.snap.txt` |
 | Fakes of services and host states; production code never imports them (ESLint), core exports its own from `/testing` | `<scope>.fake.ts` | `transport.fake.ts`, `apt-state.fake.ts` |
 | Helpers only tests import, out of the build (`tsconfig.build.json`) | `<scope>.test-utils.ts` | `markdown.test-utils.ts` |
@@ -116,21 +117,21 @@ pnpm vitest run src/reference -u   # regenerate REFERENCE.md (taskop-shell, task
   who may import what.
 - **Relative imports name the `.ts` file** — `./hosts.ts`, never `./hosts.js` (not in tests, not in dynamic
   `import()`): `allowImportingTsExtensions` and `rewriteRelativeImportExtensions` make `tsc` write `.js` into `dist`.
-- A package imports another one by its name and entries (`taskop-core/client`), never by a relative path into
+- A package imports another one by its name and entry points (`taskop-core/client`), never by a relative path into
   its `src/`. It type-checks against the dependency's built `dist/*.d.ts`. Dependencies and peer dependencies between
   the packages are `workspace:^` (published as `^<version>`), dev dependencies `workspace:*`.
 - **What a package publishes** — `files` of its `package.json`: `dist`, `README.md`, `LICENSE` and, in the libraries,
   `src/` without what `tsconfig.build.json` leaves out (tests, test-utils, unexported fakes, snapshots): the declaration
-  and source maps lead there. A new kind of test-only file goes into both lists.
+  and source maps point there. A new kind of test-only file goes into both lists.
 - **Import order** (ESLint `perfectionist`, blank line between groups): built-ins, external packages, then relative
   imports from the farthest parent to the nearest, siblings, `index`; `import type` sits next to the value import from
   the same group.
 
-## Texts as codes
+## User-facing text as codes
 
-All text for people lives in the CLI, in English. The shell layer, the core and the operations write none: an error is
+All user-facing text lives in the CLI, in English. The shell layer, the core and the operations write none: an error is
 a `TaskopError` (`taskop-shell/errors`) whose `message` is a code and whose `details` hold the data; a `log`/`ask`
-message, a plan warning or an error list is a `TaskopText` (a string, or `{ code, params }`). The contract:
+message, a plan warning or an error list is a `TaskopText` (a string, or `{ code, params }`). The contract is in
 [events-and-reporting.md](docs/events-and-reporting.md#the-text-contract).
 
 - Each package has one map of its codes: `ShellErrorDetails` (`taskop-shell/src/errors/shell-errors.types.ts`),
@@ -138,9 +139,9 @@ message, a plan warning or an error list is a `TaskopText` (a string, or `{ code
   `OperationsTextParams` (`taskop-operations/src/shared/operations-codes.types.ts`), the CLI's own `CliCodes`
   (`taskop/src/messages/cli-codes.types.ts`). Codes start with the package: `shell.*`, `core.*`, `operations.*`, `cli.*`.
 - **A new code** goes into the map of its package, a message into the catalog of that package in `taskop/src/messages`
-  and a sample into its `render-text.test.ts`: a code without a message or a sample doesn't compile. The catalog rules:
-  [the CLI README](packages/taskop/README.md#messages). What else a package asks of its codes and `details` (shapes of
-  codes, error classes, what may go into the data) is in its README.
+  and a sample into its `render-text.test.ts`: a code without a message or a sample doesn't compile. The catalog rules
+  are in [the CLI README](packages/taskop/README.md#messages). What else a package asks of its codes and `details`
+  (shapes of codes, error classes, what may go into the data) is in its README.
 
 ## Tests
 
@@ -157,9 +158,9 @@ How to test taskop code and which tool to use: [docs/testing.md](docs/testing.md
 ## Docs
 
 - **Keep the docs true.** A change that affects what a doc says — a name, an option, a default, a behavior, a layer
-  rule — updates the doc in [`docs/`](docs/README.md) in the same change ([its conventions](docs/README.md#conventions)),
-  and the package README when it touches what the README describes. The root [`README.md`](README.md) and
-  [`examples/basic`](examples/basic/README.md) follow the real API too.
+  rule — updates the doc in [`docs/`](docs/README.md) in the same commit or pull request
+  ([its conventions](docs/README.md#conventions)), and the package README when it touches what the README describes.
+  The root [`README.md`](README.md) and [`examples/basic`](examples/basic/README.md) follow the real API too.
 - `REFERENCE.md` of `taskop-shell` and `taskop-operations` is generated from JSDoc: never edit it by hand (see the
   package's `AGENTS.md`).
 - Examples in docs and READMEs follow the real signatures and use generic names (`web1`, `deploy`, `203.0.113.10`,

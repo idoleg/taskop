@@ -1,4 +1,4 @@
-/** The space of the filesystem of a path, in bytes. */
+/** Total, used and available space of the filesystem containing a path, in bytes. */
 export interface DiskSpace {
 	readonly totalBytes: number;
 	readonly usedBytes: number;

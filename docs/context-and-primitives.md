@@ -49,13 +49,13 @@ Without the facade (`runTestTask`, `startRun` directly) both are plain unhandled
 
 ## Primitives
 
-A primitive is a function of a context. Inside the core, `definePrimitive` (memoized per context: `log(ctx)` returns
-the same object every time) and `definePrimitiveFunction` (an action with arguments) bind the context's services
+A primitive is a function that takes a context. Inside the core, `definePrimitive` (memoized per context: `log(ctx)`
+returns the same object every time) and `definePrimitiveFunction` (an action with arguments) bind the context's services
 ([`primitives/define-primitive.ts`](../packages/taskop-core/src/primitives/define-primitive.ts)). They are not exported: user
 code calls the primitives directly or builds its own operations over them
 ([overview.md](overview.md#your-own-commands-and-operations)).
 
-Why the line between primitives and everything else: only primitives reach the services (the transport, the event bus,
+Why primitives are separate: only primitives reach the services (the transport, the event bus,
 the masker), so masking, check mode and step events hold for any code built on top of them, whoever wrote it. The
 built-in operations live in a separate package to prove that the public API is enough. A context carries data, and
 actions are imported functions: there is no dependency injection container, and one operation using another is a plain
@@ -64,10 +64,10 @@ call.
 | Primitive | Context | What it does |
 |---|---|---|
 | `` remote(ctx, options?)`…` `` | host | A command on the host. |
-| `` local(ctx, options?)`…` `` | any (changing: task/deferred) | A command on the machine running `taskop`. |
+| `` local(ctx, options?)`…` `` | any (changing commands: task/deferred only) | A command on the machine running `taskop`. |
 | `invoke(ctx, command, args, options?)` | host / change | Runs a shell-layer command: builds, runs, parses. |
 | `ensure(ctx, { name, check, apply, diff? })` | change | The base of idempotent steps. |
-| `facts(ctx)` | host | What the host is: OS, arch, memory, network, docker, … |
+| `facts(ctx)` | host | Facts about the host: OS, arch, memory, network, docker, … |
 | `defer(ctx, action, payload?)` | task | Requests a deferred action. |
 | `runMemo(ctx)`, `hostMemo(ctx)` | any / host | Caches for the run, and for one host in the run. |
 | `log(ctx)` | any | Messages, tables, dumps, values. |
@@ -150,7 +150,7 @@ An error thrown by `check`, `diff` or `apply` fails the step and the task; with 
 The whole `ensure` is one step named `name`. Commands inside `check` and `apply` are steps nested under it, but a task's
 status counts only top-level steps: the result of `ensure` is what counts (`apply` returning `false` makes it `ok`
 whatever its commands did). The CLI's console shows changing nested commands under the step, and read-only ones only
-when verbose ([cli.md](cli.md)).
+in verbose mode ([cli.md](cli.md)).
 
 Variables set in `check` are there for `diff` and `apply`, since they run after it: read the state once in `check` and
 reuse it, as the example does with `current`.
@@ -165,14 +165,14 @@ reuse it, as the example does with `current`.
 - a command without `readOnly` does not run anywhere in check mode, inside `ensure` or outside it: it is reported as
   `would-change`, `remote` returns `executed: false` with empty output, `invoke` returns `{ executed: false }` without a
   `result`;
-- other primitives (`download`, `rsync`, `reboot`) have their own rules: [runner.md](runner.md#modes).
+- other primitives (`download`, `rsync`, `reboot`) have their own rules, described in [runner.md](runner.md#modes).
 
 So a task's code runs as usual in check mode, and only the changes are cut off. A result is `would-change` with
 `changed: false`, so `if (result.changed) defer(…)` requests nothing for a change that didn't happen.
 
 ### Diffs
 
-A diff is a `StructuredPatch` of the [`diff`](https://www.npmjs.com/package/diff) package, computed only with
+A diff is a `StructuredPatch` from the [`diff`](https://www.npmjs.com/package/diff) package, computed only with
 `mode.diff`: it is on the `StepResult` and on `step.finished`, and the CLI prints it under its step. It exists only where
 a step can say what it changes:
 
@@ -204,9 +204,9 @@ when the state is already there; such a skipped command is `ok` with `executed: 
 
 ### Common mistakes
 
-- **An `apply` that isn't safe to repeat.** `apply` runs whenever `check` says no, also after a run that failed half
-  way. `echo 'line' >> file` appends again every time `check` misses it; write the whole value (`file(ctx).content`, a
-  `set` command) or make `check` look at exactly what `apply` writes.
+- **An `apply` that isn't safe to repeat.** `apply` runs whenever `check` says no, also after a run that failed
+  halfway. `echo 'line' >> file` appends again every time `check` misses it; write the whole value
+  (`file(ctx).content`, a `set` command) or make `check` look at exactly what `apply` writes.
 - **A `check` that changes something.** `check` runs in check mode and on every run. Changing commands inside it don't
   run in check mode, but anything else it does (local files, an API call) happens in a dry run too. Keep `check` to
   reading.
@@ -220,8 +220,8 @@ when the state is already there; such a skipped command is `ok` with `executed: 
 
 ## Operations
 
-An operation is a reusable API over primitives: `defineOperation(factory)` gives a function of a context, memoized per
-context (`file(ctx)` is the same object within a task).
+An operation is a reusable API over primitives: `defineOperation(factory)` returns a function that takes a context,
+memoized per context (`file(ctx)` is the same object within a task).
 
 ```ts
 import { defineOperation } from 'taskop-core';
@@ -270,7 +270,7 @@ if (result.changed) {
 
 `defer` works only in a task; repeated requests collect payloads, and the first one emits `deferred.requested`
 ([`context/deferred-queue.ts`](../packages/taskop-core/src/context/deferred-queue.ts)). When actions run, in which order and
-when they are skipped: [runner.md](runner.md#deferred-actions).
+when they are skipped is described in [runner.md](runner.md#deferred-actions).
 
 ## Caches
 

@@ -1,6 +1,6 @@
 # Interaction
 
-`Interaction` is the only way a run reaches a person: every question and every value to show goes through it. The
+`Interaction` is the only way a run reaches the user: every question and every value to show goes through it. The
 caller passes one to `taskop.run(target, { interaction })`; the core never reads stdin or opens a prompt itself, so the same
 run works in a terminal, without one, in a test or behind another frontend.
 
@@ -49,8 +49,8 @@ if (await ask(ctx).confirm({ message: 'Drop the old database?', nonInteractiveHi
 are fine for `message`; the packages pass coded texts
 ([events-and-reporting.md](events-and-reporting.md#the-text-contract)). When nobody can answer, a question fails the
 task with `InteractionRequiredError` and its `nonInteractiveHint` — what to do instead (confirm in advance, set a var);
-check `ask(ctx).isInteractive` first to fall back to a default or a var instead. `log(ctx)`, which shows values through
-the same port: [context-and-primitives.md](context-and-primitives.md#log-and-ask).
+check `ask(ctx).isInteractive` first to fall back to a default or a var instead. For `log(ctx)`, which shows values
+through the same port, see [context-and-primitives.md](context-and-primitives.md#log-and-ask).
 
 ## The port
 
@@ -88,7 +88,7 @@ The runner wraps the port in a queue
   `interaction.resolved`; `RunState.pendingInteraction` holds the open one, so a reporter can pause its live view
   while a prompt is on screen;
 - a question whose `signal` aborted while waiting (the run was aborted, its task ended) is dropped; an open one should
-  close, rejecting with the signal's reason — `ask` passes `ctx.signal`, the core's own questions the run's signal.
+  close, rejecting with the signal's reason. `ask` passes `ctx.signal`; the core's own questions pass the run's signal.
 
 ## Implementations
 
@@ -98,5 +98,6 @@ The runner wraps the port in a queue
   would outlive the run. `log(ctx).values` calls it without a terminal only when there are secret values, so plain values
   are shown through the `log.values` event and secret ones fail the task.
 - `scriptedInteraction(answers)` (`/testing`) — answers from a list ([testing.md](testing.md)).
-- A frontend's own: the CLI's terminal prompts ([cli.md](cli.md#the-terminal)). Another frontend — a web UI, a chat
-  bot — implements the same seven members, renders `message` like any other text and should honor `signal`.
+- A frontend's own implementation: the CLI's terminal prompts ([cli.md](cli.md#the-terminal)). Another frontend — a
+  web UI, a chat bot — implements the same seven members, renders `message` like any other text and should honor
+  `signal`.

@@ -5,7 +5,7 @@ import { defineCommand } from '../define-command.ts';
 // every failure of curl (no connection, a timeout, a TLS error) is an answer here: «not ready yet»
 const CurlExitCodes = Array.from({ length: 100 }, (_, code) => code);
 
-/** The HTTP status of a URL from the host; `null` — no answer within 5 s. A redirect is not followed. */
+/** HTTP status of a URL, requested from the host; `null` — no answer within 5 s. A redirect is not followed. */
 export const curlHttpStatus = defineCommand({
 	name: 'curl http status',
 	readOnly: true,

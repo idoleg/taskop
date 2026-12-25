@@ -33,10 +33,10 @@ quotes. A `|` block stays as written.
 a file. A fixture without a header can't be read; `src/fixtures.test.ts` checks that every file has one.
 
 When a command and its answer are reused — in snapshot scenarios, in the tests of several tasks or operations — the
-answer is a fixture, not a string in the test. A string is only for a one-off answer of a single test about an edge
+answer is a fixture, not a string in the test. A string is only for a one-off answer in a single test about an edge
 case.
 
-The output must not be reformatted: parsing is checked on whitespace and blank lines too. The only liberty is
+The output must not be reformatted: parsing is checked on whitespace and blank lines too. The only exception is
 `stream: both`, where stdout and stderr are joined as the operation joins them.
 
 ## Names
@@ -57,7 +57,7 @@ Rules:
 2. **A case is named after what the output shows**, not after the machine: `df/sd-card.txt`, not `df/<host>.txt`. A
    fixture depends on the system and the program version, which the header records. Host names appear neither in paths
    nor in files.
-3. **Another format of the same command lies next to it**, with a prefix: `docker/info.json-desktop.txt`. When the
+3. **Another format of the same command goes next to it**, with a prefix: `docker/info.json-desktop.txt`. When the
    command moves to the new format, the fixtures of the old one are deleted and the prefix is dropped.
 4. **`docker compose` is a program of its own:** `docker-compose/containers.many-services.txt`; `docker` holds only the
    commands of Docker itself.
@@ -90,7 +90,7 @@ and `description`:
   the core does; the header is written from the same command text. The container is `debian:12-slim` with
   `systemd systemd-sysv dbus ufw iptables sudo curl …`, `--privileged --cgroupns=host`, `CMD /sbin/init`; for compose,
   `docker:29-cli` with the Docker Desktop socket and a demo project (redis and alpine).
-- **Generated** — only when the output can be had neither in the container nor on a host: from the program's
+- **Generated** — only when the output can't be obtained from either the container or a host: from the program's
   documentation, marked in `description` (`proc/boot-id.after-reboot` — the second boot of the kernel; `op/*` —
   1Password CLI 2; `hostnamectl/set-hostname.same-name`, `timedatectl/set-ntp.enabled` — success without output;
   `docker/image-ids.new-image` — `image-ids.many-services` after `docker pull` of one image).
@@ -107,8 +107,9 @@ No real data may get into files taken from hosts. Before adding such output, rep
   MACs with `02:00:00:00:00:01`. Ranges (`192.168.0.0/24` in `ufw` rules) and Docker's default addresses
   (`172.17.0.1/16`) stay;
 - non-standard ports with others of the same length, so alignment and format are kept. `22`, `53`, `80` and `443` stay;
-- `sha256` digests, container IDs, `br-…` and `veth…` with hashes. Replace one value the same way everywhere: an image
-  being equal in the registry and on the host is part of what is checked;
+- `sha256` digests, container IDs, `br-…` and `veth…` with hashes. Replace one value the same way everywhere:
+  whether an image's digest matches between the registry and the host is part of what the parsers and operations
+  compare;
 - `Labels` and `Command` in `docker ps --format json` are shortened: they hold foreign metadata and paths.
 
 Secrets never get into fixtures. That is why `docker inspect` is captured only with the fields needed: the full

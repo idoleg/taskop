@@ -4,7 +4,7 @@ export type ContainerStatus = 'created' | 'dead' | 'exited' | 'paused' | 'removi
 /** `State.Health.Status`; `none` — the container has no healthcheck, `unknown` — a value of a newer Docker. */
 export type ContainerHealth = 'healthy' | 'none' | 'starting' | 'unhealthy' | 'unknown';
 
-/** The state of a container from `docker inspect`. */
+/** Container state from `docker inspect`. */
 export interface ContainerState {
 	// without the leading `/`
 	readonly name: string;
@@ -12,7 +12,7 @@ export interface ContainerState {
 	readonly health: ContainerHealth;
 }
 
-/** The daemon of docker from `docker info`. */
+/** Docker daemon info from `docker info`. */
 export interface DockerDaemon {
 	readonly version: string;
 	// `json-file`, `local`, `journald`

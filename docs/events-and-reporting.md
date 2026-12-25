@@ -48,7 +48,7 @@ instead of counting events itself; the CLI's console reporter takes its spinner 
 
 Everything that needs an answer goes through the `Interaction` port, and each question is reported as
 `interaction.requested` / `interaction.resolved` (never with the answer); `RunState.pendingInteraction` holds the
-open one. Who asks, the port, the queue and its implementations: [interaction.md](interaction.md).
+open one. Who asks, the port, the queue and its implementations are described in [interaction.md](interaction.md).
 
 ## Reporters
 
@@ -74,17 +74,18 @@ try {
 
 The CLI wraps the same in its own `defineReporter`
 ([`taskop/src/reporters/define-reporter.ts`](../packages/taskop/src/reporters/define-reporter.ts)): a `setup` closure that
-holds the reporter's state, `onEvent`, and `dispose` that whoever creates the reporter calls when done, even after a
-failed run. It is internal to the CLI — `taskop` exports only the binary. The CLI has two reporters:
+holds the reporter's state, `onEvent`, and a `dispose` function, which the code that created the reporter must call
+when done, even after a failed run. It is internal to the CLI — `taskop` exports only the binary. The CLI has two
+reporters:
 
 - **console** — the live view and a summary per host. It turns each event into lines and keeps its own small state for
   that (started commands, step depths); only the spinner and the summary are read from `RunState`;
 - **log file** — NDJSON of the events as they came from the bus (already masked), one file per run, written
-  synchronously so it is complete even if the process is killed. Texts stay coded, so a log can be rendered later or in
+  synchronously so it is complete even if the process is killed. Text stays coded, so a log can be rendered later or in
   another language.
 
-Their flags, the log directory and what the console shows: [cli.md](cli.md#output). Options, layout and the rules of
-reporter code: [CLI README](../packages/taskop/README.md).
+Their flags, the log directory and what the console shows are described in [cli.md](cli.md#output); their options,
+layout and the rules for reporter code in the [CLI README](../packages/taskop/README.md).
 
 ## The text contract
 

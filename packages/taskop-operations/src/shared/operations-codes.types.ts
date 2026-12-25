@@ -35,7 +35,7 @@ export type OnePasswordReadFailureParams = {
 export type OnePasswordReadFailure = CodedTextFrom<OnePasswordReadFailureParams>;
 
 /**
- * The codes of the errors the operations throw and the details of each. `detail` is foreign text as is: the stderr
+ * Error codes the operations throw, with the details of each. `detail` is foreign text as is: the stderr
  * of `op`, of `find`, of `docker compose`.
  */
 export type OperationsErrorDetails = {

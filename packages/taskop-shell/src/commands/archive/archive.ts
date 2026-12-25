@@ -21,7 +21,7 @@ const splitArchivePath = (remotePath: string): { directory: string; basename: st
 	return { directory, basename };
 };
 
-/** The size of a file or a directory in bytes, as `du -sb` counts it (apparent size). */
+/** Size of a file or directory in bytes, as `du -sb` counts it (apparent size). */
 export const duSize = defineCommand({
 	name: 'du',
 	readOnly: true,
@@ -46,8 +46,8 @@ const findExcludeArguments = (exclude: readonly string[]): RawShell[] =>
 const Sha256Pattern = /^[a-f0-9]{64}$/;
 
 /**
- * The sha256 of the manifest `sha256sum` prints for the regular files, sorted by path in the C locale, the paths as
- * in the archive (`app/data/file`); symlinks are not followed. The same on the laptop over the unpacked archive:
+ * SHA-256 of the manifest `sha256sum` prints for the regular files, sorted by path in the C locale, the paths as
+ * in the archive (`app/data/file`); symlinks are not followed. The same on a laptop over the unpacked archive:
  * `find app -type f -print0 | LC_ALL=C sort -z | xargs -0 shasum -a 256 | shasum -a 256`.
  */
 export const fileContentHash = defineCommand({

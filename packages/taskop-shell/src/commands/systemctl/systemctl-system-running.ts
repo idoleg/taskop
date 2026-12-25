@@ -18,7 +18,7 @@ const SystemStates: readonly Exclude<SystemState, 'unknown'>[] = [
 // every state but `running` exits with 1
 const NotRunning = 1;
 
-/** The state of the system once it has booted (`--wait`): `degraded` — up, but a unit failed. */
+/** System state once booting has finished (`--wait`): `degraded` — up, but a unit failed. */
 export const systemctlSystemRunning = defineCommand({
 	name: 'systemctl is-system-running',
 	readOnly: true,

@@ -34,10 +34,10 @@ const formatHost = ({ hostName, value, error }: CollectedHost<HostFacts>, theme:
 	];
 };
 
-/** The block of one host of `taskop facts`, to show a host as soon as it is done; register the hosts first for stable colors. */
+/** One host's block of `taskop facts`, to show a host as soon as it is done; register the hosts first for stable colors. */
 export const formatFactsHost = (host: CollectedHost<HostFacts>, { theme }: ViewOptions): string[] => formatHost(host, theme);
 
-/** The lines of `taskop facts`: a block per host. */
+/** Lines of `taskop facts`: a block per host. */
 export const formatFacts = (collected: CollectedFromHosts<HostFacts>, { theme }: ViewOptions): string[] => {
 	theme.registerHosts(collected.hosts.map((host) => host.hostName));
 

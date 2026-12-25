@@ -22,7 +22,7 @@ export const assertEnvNames = (names: readonly string[], owner: DockerEnvOwner):
 };
 
 /**
- * The text of an env file for compose, `NAME='value'` per line: compose takes a single-quoted value as is — no `${…}`
+ * Builds an env file for compose, `NAME='value'` per line: compose takes a single-quoted value as is — no `${…}`
  * interpolation, escapes or `#` comments. A value with a `'` or a line break is an error that names only the variable:
  * the values are often secrets.
  * @example

@@ -7,8 +7,9 @@ home lab. You describe the work as TypeScript functions, and taskop runs them ov
 configs, restarts services, deploys containers. There is nothing to install on the servers and no YAML to learn: if
 you can write a function, you can write a task.
 
-> **Pre-1.0.** taskop works and is used, but the API may still change between minor versions. The packages are not on
-> npm yet: until the first release, try it from a clone of this repository with [`examples/basic`](examples/basic/README.md).
+> **Pre-1.0.** taskop works and is in real use, but the API may still change between minor versions. The packages are
+> not on npm yet: until the first release, try it from a clone of this repository with
+> [`examples/basic`](examples/basic/README.md).
 
 ## Why taskop
 
@@ -224,7 +225,7 @@ Log: .taskop/logs/2026-12-25T00-42-31.804Z-base.ndjson
 
 Run it again and the check passes: `✓ timezone UTC  ok`, `apply` is not called. Give `ensure` a `diff` too and
 `--diff` prints it under the step, as `file(ctx).content` does above (the built-in `timezone(ctx).set('UTC')` is the
-same step over a typed command). The whole flow, check mode, diffs and the common mistakes:
+same step over a typed command). For the whole flow, check mode, diffs and common mistakes, see
 [docs/context-and-primitives.md](docs/context-and-primitives.md#idempotency-and-ensure).
 
 ## What you get
@@ -236,7 +237,7 @@ same step over a typed command). The whole flow, check mode, diffs and the commo
   between runs.
 - **Safe to run again.** The built-in operations — `file`, `apt`, `systemd`, `docker`, `ufw`, `sysctl` and
   [more](packages/taskop-operations/README.md#whats-included) — read the host first and change only what differs.
-  Your own steps get the same with `ensure(ctx, { name, check, apply })`.
+  You get the same for your own steps with `ensure(ctx, { name, check, apply })`.
 - **Look before you leap.** Every run starts with a plan you see before anything connects. `--check` shows what would
   change without changing it, `--diff` adds the diffs; a task marked `dangerous` asks for confirmation first.
 - **Many hosts, one command.** Hosts and groups, per-host vars, dependencies between tasks, and flows for recurring
@@ -251,7 +252,7 @@ same step over a typed command). The whole flow, check mode, diffs and the commo
 - **Testable.** Run a task or an operation in vitest against a fake host, and pin the commands it sends with step
   snapshots ([testing](docs/testing.md)).
 - **A log of every run.** Each run writes all of its events to `.taskop/logs/` — commands, output, diffs, timings —
-  to look into later (keep `.taskop/` out of git).
+  so you can look into them later (keep `.taskop/` out of git).
 - **Grows with you.** Start with plain `` remote(ctx)`…` `` commands; wrap a program in a typed command with
   `defineCommand` and your own reusable API with `defineOperation`, built the same way as the built-in ones.
 
@@ -267,13 +268,12 @@ After the first release (until then, use a clone of this repository and [`exampl
 npm install --save-dev taskop taskop-core taskop-operations taskop-shell
 ```
 
-Later, when tasks declare typed vars, add `typebox` too. You need Node
-`>=22.18.0` on macOS or Linux; the servers run Linux with `bash`. `become: true` runs commands through `sudo -n`, so
-that user needs passwordless sudo.
+If your tasks declare typed vars, also add `typebox`. You need Node `>=22.18.0` on macOS or Linux; the servers run
+Linux with `bash`. `become: true` runs commands through `sudo -n`, so the SSH user needs passwordless sudo.
 
 ## The CLI at a glance
 
-With the config of [A quick look](#a-quick-look) (hosts `web1` and `web2`, group `web`, module `nginx` with tasks
+With the config from [A quick look](#a-quick-look) (hosts `web1` and `web2`, group `web`, module `nginx` with tasks
 `packages` and `site`):
 
 ```bash
@@ -283,22 +283,22 @@ npx taskop run nginx                        # every task of the module on its ho
 npx taskop run nginx:site --hosts web2      # one task on one host
 npx taskop run '*:site'                     # the task named site in every module (also nginx:*, @flow for a flow)
 npx taskop exec 'uptime' --hosts web        # one shell command on a group; --hosts is required
-npx taskop facts --hosts web1               # what the host is: OS, memory, network, docker, …
-npx taskop vars nginx --hosts web2          # vars as the tasks of nginx would see them on web2
+npx taskop facts --hosts web1               # facts about the host: OS, memory, network, docker, …
+npx taskop vars nginx --hosts web2          # vars as nginx's tasks would see them on web2
 npx taskop disconnect                       # close the ssh connections kept between runs (defaults.keepConnections)
 ```
 
 Every command takes `--config` and `--verbose`; `run` also takes `--tags`, `--step`, `--var key=value` and more. All
-commands and options: [docs/cli.md](docs/cli.md#commands).
+commands and options are in [docs/cli.md](docs/cli.md#commands).
 
 ## Let your coding agent write the tasks
 
-taskop is plain TypeScript with typed APIs and detailed docs, which is exactly what coding agents are good with.
+taskop is plain TypeScript with typed APIs and detailed docs, which is exactly what coding agents work well with.
 Point yours (Claude Code, Codex, Cursor, …) at the docs and describe your servers:
 
 ```
 Read the taskop docs, starting from https://github.com/idoleg/taskop/tree/main/docs
-(the references of the operations and commands are linked from there).
+(the operation and command references are linked from there).
 Write a taskop.config.ts for my servers: <hosts and how you reach them>.
 Tasks: <what should be on them — packages, users, firewall, services, deployments>.
 Use the built-in operations where they fit, keep tasks idempotent, and read
@@ -317,10 +317,10 @@ Then read the plan and the diffs with `taskop run <module> --check --diff` befor
   | [`taskop`](packages/taskop/README.md) | The `taskop` CLI: commands, the console output, the run log. |
   | [`taskop-core`](packages/taskop-core/README.md) | The engine: `define*` for the config, the primitives tasks call, the plan, the runner, transports. |
   | [`taskop-operations`](packages/taskop-operations/README.md) | Built-in idempotent operations and secret sources ([reference](packages/taskop-operations/REFERENCE.md)). |
-  | [`taskop-shell`](packages/taskop-shell/README.md) | Shell commands from safe templates and the parsing of their output ([reference](packages/taskop-shell/REFERENCE.md)). |
+  | [`taskop-shell`](packages/taskop-shell/README.md) | Safe shell-command templates and output parsers ([reference](packages/taskop-shell/REFERENCE.md)). |
 
 - [examples/basic](examples/basic/README.md) — a small working config to start from.
-- [CONTRIBUTING.md](CONTRIBUTING.md) — setting up the repository and sending changes.
+- [CONTRIBUTING.md](CONTRIBUTING.md) — setting up the repository and submitting changes.
 
 ## License
 

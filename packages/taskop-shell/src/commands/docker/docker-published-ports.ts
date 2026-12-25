@@ -10,7 +10,7 @@ const PortsFormat = '{{.Names}}\t{{.Ports}}';
 // `0.0.0.0:8080->80/tcp, [::]:8080->80/tcp, 0.0.0.0:9000-9001->9000-9001/udp`; an exposed port without `->` is not published
 const PublishedPortPattern = /^(.+):(\d+)(?:-(\d+))?->\S+\/(tcp|udp|sctp)$/;
 
-/** The host ports of running containers, one per port of a published range. */
+/** Host ports published by running containers, one per port of a published range. */
 export const dockerPublishedPorts = defineCommand({
 	name: 'docker ps ports',
 	readOnly: true,

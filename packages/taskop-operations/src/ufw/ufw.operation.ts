@@ -7,7 +7,7 @@ import { ufwIsActive } from './is-active/is-active.method.ts';
 import { ufwRules } from './rules/rules.method.ts';
 import type { UfwApi } from './ufw.types.ts';
 
-/** The firewall of the host, ufw: `allow` rules, default policies, enabling, drift checks. */
+/** Manages the host's ufw firewall: `allow` rules, default policies, enabling, drift checks. */
 export const ufw = defineOperation((ctx): UfwApi => ({
 	allow: async (options) => ufwAllow(ctx, options),
 	rules: async (options) => ufwRules(ctx, options),

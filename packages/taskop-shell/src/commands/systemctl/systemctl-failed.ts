@@ -3,7 +3,7 @@ import { rawShell } from '../../shell/index.ts';
 
 import { defineCommand } from '../define-command.ts';
 
-/** The names of the units in the `failed` state: `zabbix-agent.service`. */
+/** Names of the units in the `failed` state: `zabbix-agent.service`. */
 export const systemctlFailed = defineCommand({
 	name: 'systemctl --failed',
 	readOnly: true,

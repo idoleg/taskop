@@ -143,7 +143,7 @@ const countResources = (resources: readonly string[]): string => {
 		.join(', ');
 };
 
-/** The texts of the CLI itself: the help, the reporters, the views, prompts and its own errors. */
+/** English messages of the CLI itself: help, reporters, views, prompts and its own errors. */
 export const CliMessages: MessageCatalog<CliCodes> = {
 	//// Help
 

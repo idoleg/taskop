@@ -5,7 +5,7 @@ import ts from 'typescript';
 // A copy of this file lives in `taskop-shell/src/reference/`: the packages share no test helpers at runtime,
 // and `typescript` must not reach a public entry.
 
-/** The text of a JSDoc block without its `*` margin: the description and the bodies of its `@example` tags. */
+/** A JSDoc block's text without its `*` margin: the description and the bodies of its `@example` tags. */
 export interface DocComment {
 	readonly text: string;
 	readonly examples: readonly string[];
@@ -90,7 +90,7 @@ export const createPackageProgram = (packageRoot: string, entry: string): ts.Pro
 	return program;
 };
 
-/** The symbols the entry of the package exports, aliases resolved to their declarations. */
+/** Symbols exported by the package's entry point, with aliases resolved to their declarations. */
 export const readEntryExports = (program: ts.Program, entryPath: string): ts.Symbol[] => {
 	const checker = program.getTypeChecker();
 	const entryFile = program.getSourceFile(toPosixPath(entryPath));
@@ -465,7 +465,7 @@ export class ThrownCodeCollector {
 		return this.codes.filter((code) => found.has(code));
 	}
 
-	/** The object literals' members typed with the interface member: what a call of it runs. */
+	/** Object literal members typed with the interface member: what calling it runs. */
 	public implementationsOf(member: InterfaceMember): readonly ts.Node[] {
 		this.implementations ??= this.findImplementations();
 

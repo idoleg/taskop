@@ -17,10 +17,10 @@ pnpm check
 ```
 
 Install from the root: the packages extend the root's TypeScript and ESLint configs, and the ESLint plugins are the
-root's dev dependencies, so a package on its own doesn't lint. `pnpm check` builds every package once, then runs
-`typecheck`, `lint` and `test:run` in all of them; the separate scripts and the commands for one package are in
+root's dev dependencies, so a package can't be linted on its own. `pnpm check` builds every package once, then
+runs `typecheck`, `lint` and `test:run` in all of them; the separate scripts and the commands for one package are in
 [AGENTS.md](AGENTS.md#commands). To try the CLI on your machine, run [`examples/basic`](examples/basic/README.md):
-its tasks only read.
+its tasks are read-only.
 
 ## Layout
 
@@ -30,18 +30,18 @@ packages/
   taskop-core/         config, contexts and primitives, transports, the runner, events
   taskop-operations/   built-in idempotent operations and secret sources
   taskop/              the taskop CLI
-docs/                  how taskop works inside, all four packages
+docs/                  how taskop works internally, across all four packages
 examples/basic/        a small working config, type-checked and linted with the packages
 eslint.base.js, tsconfig.base.json, pnpm-workspace.yaml   tooling shared by the packages; tool versions in the catalog
 ```
 
-Dependencies go one way: shell < core < operations, and the CLI over the core
+Dependencies go one way: shell < core < operations, and the CLI sits on top of the core
 ([overview.md](docs/overview.md#packages)).
 
 ## Where the rules live
 
-- **Code style, imports, texts, tests, docs** — common to all packages: [AGENTS.md](AGENTS.md). It is written for
-  coding agents, and it is the style guide for everyone; ESLint checks what it can.
+- **Code style, imports, user-facing text, tests, docs** — common to all packages: [AGENTS.md](AGENTS.md). It is
+  written for coding agents, and it is the style guide for everyone; ESLint checks what it can.
 - **How a package is built and how to extend it** — each package's README: the layout, the contract of its main
   `define*`, its own rules and boundaries, and a step-by-step guide:
   - a shell command: [adding a command](packages/taskop-shell/README.md#adding-a-command);
@@ -51,16 +51,19 @@ Dependencies go one way: shell < core < operations, and the CLI over the core
     [the core layers](docs/overview.md#core-layers).
 - **Testing** — what to test and with which tool: [docs/testing.md](docs/testing.md).
 
-Every package also has an `AGENTS.md` with its pointers and rules (the generated `REFERENCE.md` files, for one).
+Every package also has an `AGENTS.md` with its pointers and rules (for example, how the generated `REFERENCE.md`
+files are handled).
 
 ## Tests and fixtures
 
 - A test sits next to the file it tests; `pnpm test:run` runs vitest with `--typecheck`.
 - Assert outcomes — statuses, events, error codes and their `details` (`toMatchObject({ code, details })`) — not
   rendered English text or private helpers.
-- A host answers with real program output from [`taskop-shell/fixtures`](packages/taskop-shell/fixtures/README.md),
-  not output typed into the test. A new shell command comes with a fixture captured on a real host (or generated from
-  the program's documentation when no host can give that output), anonymized by the rules in that README (`web1`, `203.0.113.10`, no real names, addresses or keys).
+- Fake hosts in tests answer with real program output from
+  [`taskop-shell/fixtures`](packages/taskop-shell/fixtures/README.md), not output typed into the test. A new shell
+  command comes with a fixture captured on a real host (or generated from the program's documentation when no host
+  can give that output), anonymized by the rules in that README (`web1`, `203.0.113.10`, no real names, addresses or
+  keys).
 - What an operation sends to the host is pinned by step snapshots; review the snapshot diff like code.
 - `REFERENCE.md` of `taskop-shell` and `taskop-operations` is generated: change the JSDoc, then
   `pnpm vitest run src/reference -u` in the package.
@@ -70,10 +73,10 @@ Every package also has an `AGENTS.md` with its pointers and rules (the generated
 - Keep a pull request small and about one thing; open an issue first for a large change or a new package-level concept.
 - `pnpm check` is green.
 - Commit messages say what changed and why, in a short first line and a body when it needs one.
-- A change of behavior updates the docs in the same pull request: `docs/`, the package README, the generated
+- A behavior change must update the docs in the same pull request: `docs/`, the package README, the generated
   references, the root README and `examples/basic` when they describe what changed.
-- New user-facing text is a code with a message in the CLI's catalogs, not a string
-  ([texts as codes](AGENTS.md#texts-as-codes)).
+- New user-facing text is added as a code, with its message in the CLI's catalogs, not as a string
+  ([user-facing text as codes](AGENTS.md#user-facing-text-as-codes)).
 - No secrets, real hostnames or addresses in code, tests, fixtures or docs.
 
 By contributing you agree that your contribution is licensed under the [MIT License](LICENSE).

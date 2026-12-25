@@ -11,7 +11,7 @@ const bytesOf = (values: ReadonlyMap<string, string>, name: string): number => (
 	outputNumber(values.get(name)?.replace(/\s*kB$/, ''), name) * 1024
 );
 
-/** The memory of the host and its swap, in bytes. */
+/** Host memory and swap, in bytes. */
 export const procMeminfo = defineCommand({
 	name: 'meminfo',
 	readOnly: true,

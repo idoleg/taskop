@@ -1,4 +1,4 @@
-/** The mode and the owner of a path, as `stat` prints them. */
+/** A path's mode and owner, as `stat` prints them. */
 export interface PathAttributes {
 	// octal without leading zeros, as `stat -c %a` prints it: `600`
 	readonly mode: string;

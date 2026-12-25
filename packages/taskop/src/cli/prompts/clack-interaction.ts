@@ -80,7 +80,7 @@ const withPromptSignal = async <Answer>(
 };
 
 /**
- * The `Interaction` of a terminal: every question of a run is a prompt of @clack/prompts.
+ * A terminal `Interaction`: every question of a run is a @clack/prompts prompt.
  * A question cancelled with Ctrl+C or Esc calls `onCancel` and throws `InteractionCancelledError`; one withdrawn by
  * the signal of the request closes and rejects with the reason of the signal, without `onCancel`.
  */

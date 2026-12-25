@@ -1,6 +1,6 @@
 /**
- * The mark of Debian and, with a `reason`, a line of it in `reasonsPath`: a file of the caller, next to the mark, so that
- * it goes away with the reboot too.
+ * Debian's reboot-required mark and, with a `reason`, a line for it in `reasonsPath`: the caller's file, next to the
+ * mark, so that it goes away with the reboot too.
  */
 export interface RebootMarkArgs {
 	readonly reasonsPath: string;

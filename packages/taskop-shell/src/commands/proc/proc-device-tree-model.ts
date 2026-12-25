@@ -5,7 +5,7 @@ import { defineCommand } from '../define-command.ts';
 
 const NoDeviceTree = 1;
 
-/** The model of the board from the device tree: `Raspberry Pi 4 Model B Rev 1.1`; `null` without one (a VPS). */
+/** Board model from the device tree: `Raspberry Pi 4 Model B Rev 1.1`; `null` without one (a VPS). */
 export const procDeviceTreeModel = defineCommand({
 	name: 'device-tree model',
 	readOnly: true,

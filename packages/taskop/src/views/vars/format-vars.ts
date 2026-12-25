@@ -35,10 +35,10 @@ const formatHost = (host: InspectedHostVars, theme: ConsoleTheme): string[] => {
 	];
 };
 
-/** The block of one host of `taskop vars`, to show a host as soon as it is resolved; register the hosts first for stable colors. */
+/** One host's block of `taskop vars`, to show a host as soon as it is resolved; register the hosts first for stable colors. */
 export const formatVarsHost = (host: InspectedHostVars, { theme }: ViewOptions): string[] => formatHost(host, theme);
 
-/** The lines of `taskop vars`: a block per host. */
+/** Lines of `taskop vars`: a block per host. */
 export const formatInspectedVars = (inspected: InspectedVars, { theme }: ViewOptions): string[] => {
 	theme.registerHosts(inspected.hosts.map((host) => host.hostName));
 

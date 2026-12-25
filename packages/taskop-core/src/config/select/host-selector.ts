@@ -33,7 +33,7 @@ const isRegistered = (item: HostSelectorItem, registry: HostRegistry): boolean =
 	return item === allHosts || registry.groups.includes(item);
 };
 
-/** The items of the selector missing from the registry, in their order; `allHosts` is always registered. */
+/** Selector items missing from the registry, in their order; `allHosts` is always registered. */
 export const findUnregisteredItems = (selector: HostSelector | undefined, registry: HostRegistry): HostSelectorItem[] => {
 	if (selector === undefined) {
 		return [];

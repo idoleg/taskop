@@ -33,7 +33,7 @@ export const bindContext = <Context extends AnyContext>(
 	return ctx;
 };
 
-/** The own signal of a host context: the signal of the run, or the end of the context in `expireContext`. */
+/** Creates a host context with its own signal: aborted with the run, or when `expireContext` ends the context. */
 export const createContextSignal = <Context extends HostContext>(
 	runSignal: AbortSignal,
 	create: (signal: AbortSignal) => Context,

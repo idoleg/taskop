@@ -21,7 +21,7 @@ const DockerInfo = Type.Object({
 	DockerRootDir: Type.String(),
 });
 
-/** The daemon of docker; `null` without docker, without a running daemon or without access to it. */
+/** Docker daemon info; `null` without docker, without a running daemon or without access to it. */
 export const dockerInfo = defineCommand({
 	name: 'docker info',
 	readOnly: true,

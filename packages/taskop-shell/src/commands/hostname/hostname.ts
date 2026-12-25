@@ -10,7 +10,7 @@ export interface HostnameState {
 	readonly configured: string | null;
 }
 
-/** The running hostname and the one of /etc/hostname: after a change both must be the new one. */
+/** The running hostname and the one in `/etc/hostname`: after a change both must be the new one. */
 export const hostname = defineCommand({
 	name: 'hostname',
 	readOnly: true,

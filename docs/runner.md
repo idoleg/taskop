@@ -2,7 +2,8 @@
 
 A run has two halves: `createPlan` decides what will happen, without touching any host; `startRun` makes it happen and
 reports every step as an event. A frontend connects them through the facade (`taskop.plan`, `taskop.run`). This doc
-uses the core's names (`selection.hosts`, `mode.check`); their CLI flags: [cli.md](cli.md#options-and-the-core).
+uses the core's names (`selection.hosts`, `mode.check`); their CLI flags are listed in
+[cli.md](cli.md#options-and-the-core).
 
 ## The plan
 
@@ -46,8 +47,8 @@ under-described plan is worse than a clear error. A plan left without hosts afte
 **Order.** Selectors run in the order given, and each match is a task run of its own (`base base:health` runs `health`
 twice). `dependsOn` is the only thing that moves a task run: a dependency that hasn't run yet is moved right before the
 first task run that needs it (a `core.plan.dependency-moved` warning). An unselected dependency is a warning
-(`core.plan.missing-dependencies`); `withDeps` adds it to the plan, but not by default: the selection stays the whole
-truth about what runs. A dependency that already ran satisfies every later task run
+(`core.plan.missing-dependencies`); `withDeps` adds it to the plan, but not by default: the selection remains the single
+source of truth for what runs. A dependency that already ran satisfies every later task run
 ([`plan/order-tasks.ts`](../packages/taskop-core/src/plan/order-tasks.ts)).
 
 ## Phases of a run
@@ -82,8 +83,8 @@ deferred actions are [below](#deferred-actions).
 
 1. `run.created`, `config.loaded`; a plan with errors → `run.rejected` and a `PlanError`. Otherwise `run.started` with
    the plan and the mode.
-2. **Run vars.** Config var functions are called, as the preflight check named `vars`. If it fails, no host is even
-   tried, and every task run is skipped with `preflight-failed`.
+2. **Run vars.** Config var functions are called, as the preflight check named `vars`. If it fails, no connection is
+   even attempted, and every task run is skipped with `preflight-failed`.
 3. **Connect.** Hosts are connected one by one in plan order: connection functions, host vars, the transport and a
    first `true` command (`host.connecting` → `host.connected` / `host.failed`). A host that fails to connect is reported
    failed, and the others go on.
@@ -96,15 +97,15 @@ deferred actions are [below](#deferred-actions).
    task by task across hosts (as Ansible does): a host's log reads as one story, a failure leaves the other hosts
    untouched or finished, and an earlier host can prepare something the next one needs (a gateway before the hosts
    behind it).
-6. **End.** Transports are closed (kept masters stay when `keepConnections` is set), and the masked `RunResult` is sent
-   in `run.finished`.
+6. **End.** Transports are closed (kept connections stay open when `keepConnections` is set), and the masked
+   `RunResult` is sent in `run.finished`.
 
 ### Deferred actions
 
 After a host's task runs, each action requested by `defer` runs once with all its payloads, in the order of the first
 request ([`runner/phases/run-deferred.ts`](../packages/taskop-core/src/runner/phases/run-deferred.ts)). How to define and
-request one: [context-and-primitives.md](context-and-primitives.md#deferred-actions). An action is skipped
-(`deferred.finished` with `status: 'skipped'`, no reason) when:
+request one is described in [context-and-primitives.md](context-and-primitives.md#deferred-actions). An action is
+skipped (`deferred.finished` with `status: 'skipped'`, no reason) when:
 
 - a task on the host failed, unless `mode.forceDeferred`;
 - an earlier deferred action on the same host failed;
@@ -178,7 +179,7 @@ their plan internally and returns its errors as `planErrors`
 - `RunResult` ([`run-model/run-result.types.ts`](../packages/taskop-core/src/run-model/run-result.types.ts)), per host: its
   worst status, counters by tasks and deferred actions (not by steps), duration, requested and executed deferred
   actions, the first error. For the run: `aborted`, `preflightFailed`, `durationMs` and the slowest steps. How the CLI
-  prints it and maps it to an exit code: [cli.md](cli.md#exit-codes).
+  prints it and maps it to an exit code is described in [cli.md](cli.md#exit-codes).
 
 ## Cancellation
 

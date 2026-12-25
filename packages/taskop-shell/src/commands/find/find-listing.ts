@@ -38,7 +38,7 @@ const parseEntries = (stdout: string): DirectoryEntry[] => {
 const startingPoint = (directory: string): string => (directory.startsWith('/') ? directory : `./${directory}`);
 
 /**
- * The entries of a directory, not recursive; a symlink is never followed, but a `directory` that is a symlink is listed.
+ * A directory's entries, not recursive; a symlink is never followed, but a `directory` that is a symlink is listed.
  * A directory `find` can't read gives its error instead. GNU find: three NUL-ended fields per entry — `type size mtime`,
  * the symlink target, the name — since a name or a target may hold a newline or a tab, never a NUL.
  */

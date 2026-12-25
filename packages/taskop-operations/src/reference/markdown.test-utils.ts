@@ -10,7 +10,7 @@ export const codeBlock = (text: string, language = ''): string => {
 	return `${fence}${language}\n${text}\n${fence}`;
 };
 
-/** The lines of a long text cut to `maxLines` and each line to `maxWidth`, with a note of what was left out. */
+/** Cuts a long text to `maxLines` lines of at most `maxWidth` characters, with a note of what was left out. */
 export const truncateText = (text: string, maxLines: number, maxWidth: number): string => {
 	const lines = text.replace(/\n$/, '').split('\n');
 	const shown = lines

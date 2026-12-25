@@ -18,7 +18,8 @@ plain object with data only:
 A preflight check's `run` gets a `RunContext` — `mode`, `signal`, `vars`, no host; its `host` function gets a host
 context.
 
-The kinds of contexts and their fields: [the table in context-and-primitives.md](context-and-primitives.md#contexts).
+The kinds of contexts and their fields are listed in
+[the table in context-and-primitives.md](context-and-primitives.md#contexts).
 
 **Why everything takes `ctx` first.** Task code never holds a connection, a logger or a global "current host". The
 core binds its services to the context — the host's transport, the event scope of the task and its steps, the secret
@@ -34,8 +35,8 @@ masker, the signal, the mode — and every primitive looks them up from the `ctx
 
 **What a context allows is a type.** A function says which contexts it accepts: `AnyContext` (all four), `HostContext`
 (bound to a host: preflight, task, deferred), `ChangeContext` (may change the host: task, deferred). `ensure`, `ask` or
-`file(ctx)` in a preflight check is a compile error; a read-only command works there, and `facts(ctx)` in the
-check's `host` function.
+`file(ctx)` in a preflight check is a compile error; a read-only command works there, and so does `facts(ctx)` in
+the check's `host` function.
 
 ## How calls look
 
@@ -88,8 +89,8 @@ export const siteTask = defineTask({
 
 **Tagged templates are safe.** In `` remote(ctx)`…` `` and `` local(ctx)`…` `` every interpolated value is quoted as one
 shell argument, and an array becomes several; only `raw(…)` and a nested `RawShell` go in as they are. A path with
-spaces or a value with `;` can't break the command. A secret can't be interpolated at all (pass it through `env` or
-`input`): [execution-and-transports.md](execution-and-transports.md#commands), [secrets.md](secrets.md#masking).
+spaces or a value with `;` can't break the command. A secret can't be interpolated at all: pass it through `env` or
+`input` (see [execution-and-transports.md](execution-and-transports.md#commands) and [secrets.md](secrets.md#masking)).
 
 ## What calls return
 
@@ -97,7 +98,8 @@ spaces or a value with `;` can't break the command. A secret can't be interpolat
   returns a `StepResult`: `status` (`ok`, `changed`, `would-change`, `skipped`, `failed`), `changed` (`true` only for
   `changed`) and the `diff` when one was asked for. React to it with `if (result.changed)`; in check mode it is
   `would-change` with `changed: false`, so nothing downstream reacts to a change that didn't happen. A failed step
-  throws and fails the task, unless the call has `ignoreErrors: true`. Statuses: [context-and-primitives.md](context-and-primitives.md#steps).
+  throws and fails the task, unless the call has `ignoreErrors: true`. Statuses are described in
+  [context-and-primitives.md](context-and-primitives.md#steps).
 - **`remote` and `local`** add the command's output to it: `executed`, `exitCode`, `stdout`, `stderr` (`executed: false`
   when check mode or a `creates`/`removes`/`unless` guard skipped it).
 - **`invoke`** gives a read-only command's parsed answer as it is (`string | null` for `readFile`), and a changing
@@ -110,10 +112,10 @@ spaces or a value with `;` can't break the command. A secret can't be interpolat
 To remember something for the run or for a host, use `runMemo(ctx)` / `hostMemo(ctx)`
 ([context-and-primitives.md](context-and-primitives.md#caches)).
 
-## Your own look the same
+## Your own operations and commands look the same
 
 An operation of yours is `defineOperation((ctx) => ({ … }))` and is called as `name(ctx).method(…)`; a command of yours
 is `defineCommand({ name, readOnly, build, parse })` from `taskop-shell` and is run with `invoke(ctx, command, args)`.
 They get the same steps, check mode, masking and memoization as the built-in ones, because they are built from the same
-primitives: [overview.md](overview.md#your-own-commands-and-operations). The base of an idempotent step is `ensure`:
-[context-and-primitives.md](context-and-primitives.md#idempotency-and-ensure).
+primitives ([overview.md](overview.md#your-own-commands-and-operations)). The base of an idempotent step is `ensure`
+([context-and-primitives.md](context-and-primitives.md#idempotency-and-ensure)).

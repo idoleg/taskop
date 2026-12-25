@@ -7,7 +7,7 @@ const atLine = (line: number | undefined): string => (line === undefined ? '' : 
 
 const UnquoteHint = 'the value is quoted by itself — remove the quotes around ${}';
 
-/** The texts of the codes of `taskop-shell`. */
+/** English messages for the `taskop-shell` codes. */
 export const ShellMessages: MessageCatalog<ShellErrorDetails> = {
 	'shell.output.not-json': ({ command, hostName, line }) => `${formatOutputPlace(command, hostName)}${atLine(line)}not JSON`,
 	'shell.output.schema': ({ command, hostName, line, errors }) => (

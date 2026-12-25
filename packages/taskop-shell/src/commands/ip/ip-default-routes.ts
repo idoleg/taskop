@@ -23,7 +23,7 @@ const parseRoute = (line: string): Route[] => {
 	return [{ interface: device, gateway: valueAfter('via') ?? null }];
 };
 
-/** The default routes of IPv4 in the order of `ip`: the first one is used; `null` without iproute2. */
+/** IPv4 default routes in the order `ip` lists them: the first one is used; `null` without iproute2. */
 export const ipDefaultRoutes = defineCommand({
 	name: 'ip route',
 	readOnly: true,

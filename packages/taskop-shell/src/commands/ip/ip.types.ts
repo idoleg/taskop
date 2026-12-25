@@ -1,4 +1,4 @@
-/** The addresses of an interface. */
+/** A network interface and its addresses. */
 export interface InterfaceAddresses {
 	// without the `@if5` of a veth pair
 	readonly name: string;

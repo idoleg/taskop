@@ -11,7 +11,7 @@ Its place among the packages ([overview.md](../../docs/overview.md#packages)):
   `systemd`, `docker`, …) and secret sources, built only on this package's public API;
 - [`taskop`](../taskop/README.md) is the `taskop` binary, one frontend over the facade.
 
-How the whole thing works inside is described in [the architecture docs](../../docs/README.md); this README is the
+How the whole thing works internally is described in [the architecture docs](../../docs/README.md); this README is the
 map of the package.
 
 ## A minimal config
@@ -49,7 +49,7 @@ export default defineConfig({
 ```
 
 Saved as `taskop.config.ts`, it runs with `taskop run web --check --diff` ([CLI README](../taskop/README.md)). Every
-field of the config: [config.md](../../docs/config.md).
+field of the config is described in [config.md](../../docs/config.md).
 
 ## `define*` — what runs where
 
@@ -75,9 +75,9 @@ over them ([your own commands and operations](../../docs/overview.md#your-own-co
 
 ## Core primitives — what task code does
 
-A primitive is a function of a context: the only way code reaches a host, the run's events and the user. Tasks,
+A primitive is a function that takes a context: the only way code reaches a host, the run's events and the user. Tasks,
 preflight checks, deferred actions and operations call them; their types say which contexts they take (one that
-changes a host needs a task or a deferred action, not a preflight check). Details, contexts and options:
+changes a host needs a task or a deferred action, not a preflight check). Details, contexts and options are in
 [context-and-primitives.md](../../docs/context-and-primitives.md#primitives).
 
 | Primitive | What it does |
@@ -86,12 +86,12 @@ changes a host needs a task or a deferred action, not a preflight check). Detail
 | `` local(ctx, options?)`…` `` | Runs a command on the machine running `taskop`. |
 | `invoke(ctx, command, args, options?)` | Runs a `defineCommand` command: builds it, checks its programs, runs it, parses the output. |
 | `ensure(ctx, { name, check, apply, diff? })` | An idempotent step: `ok` when `check` holds, `would-change` in check mode, else `apply`. |
-| `facts(ctx)` | What the host is: OS, architecture, memory, network, docker, … gathered once per run. |
+| `facts(ctx)` | Facts about the host: OS, architecture, memory, network, docker, … gathered once per run. |
 | `programs(ctx)` | Whether programs are on the host: `has(name)`, `require(names, { by })`. |
 | `log(ctx)` | Messages, tables, dumps and values for the user. |
 | `ask(ctx)` | Questions through the `Interaction`: `confirm`, `select`, `multiselect`, `text`, `password` (hidden input, a masked `SecretValue`); `isInteractive` tells whether anyone can answer. |
 | `defer(ctx, action, payload?)` | Requests a deferred action from a task. |
-| `reboot(ctx)`, `rebootStatus(ctx)` | Mark a reboot as required (`require(reason)`), reboot now or if required and wait for the host; whether a reboot is required and why. |
+| `reboot(ctx)`, `rebootStatus(ctx)` | Mark a reboot as required (`require(reason)`), reboot now or only if required and wait for the host to return; check whether a reboot is required and why. |
 | `connection(ctx)` | The current connection; switches from the bootstrap connection to the regular one. |
 | `download(ctx, …)`, `rsync(ctx, …)` | File transfer: a command's stdout into a local file; a directory through rsync. |
 | `maskSecret(ctx, value)` | Registers a value as a secret: a `SecretValue`, masked in every event. |
@@ -106,9 +106,9 @@ built on these primitives; they are not part of the core.
 `createTaskop` opens a session over a config and gives `plan`, `run`, `exec`, the queries (`hosts`, `groups`,
 `modules`, `tasks`, `flows`, `vars`, `facts`, `connections`), `disconnect`, `reload`, `close` and `subscribe` for the
 events of the whole session ([`Taskop`](./src/facade/taskop.types.ts)); a run is a `RunHandle` to subscribe to. Frontends import it from
-`taskop-core/client`, an entry whose static imports never reach the runner, the transports or the config loaders.
-An example and the session API: [overview.md](../../docs/overview.md#cli-and-the-core); events, `RunState` and
-reporters: [events-and-reporting.md](../../docs/events-and-reporting.md).
+`taskop-core/client`, an entry point whose static imports never reach the runner, the transports or the config
+loaders. An example and the session API are in [overview.md](../../docs/overview.md#the-cli-and-the-core); events,
+`RunState` and reporters in [events-and-reporting.md](../../docs/events-and-reporting.md).
 
 The engine is public too, for tools of your own: `loadConfig`, `validateConfig`, `createPlan`, `startRun`.
 
@@ -119,13 +119,13 @@ Errors the core throws are `TaskopError`s (from `taskop-shell/errors`): `message
 `CommandFailedError`, `MissingProgramsError`, `ContextExpiredError`, `PreflightMutationError`,
 `InteractionRequiredError`, `ConfigLoadError`, `ConfigValidationError`, `PlanError`, `RebootTimeoutError`, … The code
 maps (`CoreErrorDetails`, `CoreTextParams`) are exported as types; the English words live in the CLI's catalogs.
-The contract: [events-and-reporting.md](../../docs/events-and-reporting.md#the-text-contract).
+The contract is in [events-and-reporting.md](../../docs/events-and-reporting.md#the-text-contract).
 
-## Entries
+## Entry points
 
-| Entry | For |
+| Entry point | For |
 |---|---|
-| `taskop-core` | Configs, tasks and own operations: `define*`, primitives, error classes, types; also the facade and the engine. |
+| `taskop-core` | Configs, tasks and your own operations: `define*`, primitives, error classes, types; also the facade and the engine. |
 | `taskop-core/client` | Frontends: `createTaskop`, `nonInteractive`, `createRunState`/`reduceRunState`, events and their types, errors. |
 | `taskop-core/testing` | Tests: `createFakeTransport`, `createTestContext`, `runTestTask`, `runTestCheck`, `snapshotSteps`, `scriptedInteraction`, `createFakeClock`, `answerFacts`, … — [testing.md](../../docs/testing.md). |
 
@@ -134,14 +134,16 @@ ESM only, Node `>=22.18.0`. One copy of the core per process: a second one fails
 
 ## Inside the package
 
-`src/` is a ladder of layers (`shared` < `services` < `context` < `execution` < `config` < `primitives` < `plan` <
-`run-model` < `runner` < `facade` < entries): a folder imports only the ones below it, another layer only through its
-`index.ts`. The layers, what lives in each and the exceptions: [overview.md](../../docs/overview.md#core-layers).
+`src/` follows a layer order (`shared` < `services` < `context` < `execution` < `config` < `primitives` < `plan` <
+`run-model` < `runner` < `facade` < entry points): a folder imports only the ones below it, another layer only through
+its `index.ts`. The layers, what lives in each and the exceptions are described in
+[overview.md](../../docs/overview.md#core-layers).
 
 - New code goes to the lowest layer that has everything it needs; ESLint and `src/layer-boundaries.test.ts` check the
-  ladder, `src/public-api-imports.test.ts` keeps `/client` free of the runner.
+  layer order, `src/public-api-imports.test.ts` keeps `/client` free of the runner.
 - The core never writes to stdout or calls `process.exit`: everything is an event. Only the transport uses `zx`.
-- No text for people ([texts as codes](../../AGENTS.md#texts-as-codes)): a new error or message is a code in
-  [`src/shared/core-codes.types.ts`](./src/shared/core-codes.types.ts) and a message in `CoreMessages` of the CLI.
+- No user-facing text ([user-facing text as codes](../../AGENTS.md#user-facing-text-as-codes)): a new error or
+  message is a code in [`src/shared/core-codes.types.ts`](./src/shared/core-codes.types.ts) and a message in
+  `CoreMessages` of the CLI.
 - The rest — code style, tests, keeping [`docs/`](../../docs/README.md) true — is common to all packages:
   [AGENTS.md](../../AGENTS.md).

@@ -190,7 +190,7 @@ done`,
 const digestOf = (repoDigest: string): string => repoDigest.slice(repoDigest.lastIndexOf('@') + 1);
 
 /**
- * The digest of every image of the project in its registry, without pulling (`imagetools` of buildx: one request for
+ * Registry digest of every image in the project, without pulling (buildx's `imagetools`: one request for
  * the manifest), next to `RepoDigests` — the digests the local image was pulled with. For a multi-platform image both
  * are the digest of the index, with the classic image store and with containerd alike.
  */

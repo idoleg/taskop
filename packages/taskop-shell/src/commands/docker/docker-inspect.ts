@@ -31,7 +31,7 @@ const Statuses: readonly Exclude<ContainerStatus, 'unknown'>[] = [
 const Healths: readonly Exclude<ContainerHealth, 'none' | 'unknown'>[] = ['healthy', 'starting', 'unhealthy'];
 
 /**
- * The state of the containers. A missing container is left out: `docker inspect` fails with code 1,
+ * State of the given containers. A missing container is left out: `docker inspect` fails with code 1,
  * but still prints the others.
  */
 export const dockerInspect = defineCommand({

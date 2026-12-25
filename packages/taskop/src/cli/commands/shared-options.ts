@@ -8,10 +8,10 @@ import { FileConfigLoaderNames } from '../cli.constants.ts';
 
 import { parseList, parseTimeout, parseVar } from './option-parsers.ts';
 
-/** The help of an option, from the catalog of the CLI. */
+/** Help text for an option, from the CLI's catalog. */
 export const optionHelp = (option: CliOptionName): string => cliText('cli.help.option', { option });
 
-/** The options of every command. */
+/** Adds the options every command takes. */
 export const addCommonOptions = (command: Command): Command =>
 	command
 		.option('--config <path>', optionHelp('config'))

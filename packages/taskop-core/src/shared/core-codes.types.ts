@@ -44,7 +44,7 @@ export type VarProblemParams = {
 
 type Empty = Record<string, never>;
 
-/** The texts of the declared vars that don't fit: `VarProblem`. */
+/** Codes for declared vars that don't fit, with their params: `VarProblem`. */
 export type VarProblemDetails = {
 	readonly 'core.vars.missing': VarProblemParams;
 	readonly 'core.vars.invalid': VarProblemParams;
@@ -54,7 +54,7 @@ export type VarProblemDetails = {
 
 export type VarProblem = CodedTextFrom<VarProblemDetails>;
 
-/** The issues of the config and the errors of the plan: what `ConfigValidationError` and `PlanError` list. */
+/** Config issues and plan errors: what `ConfigValidationError` and `PlanError` list. */
 export type CoreIssueDetails = VarProblemDetails & {
 	readonly 'core.config.invalid-name': { readonly subject: NameSubject; readonly name: string; readonly moduleName?: string };
 	readonly 'core.config.reserved-name': { readonly name: string; readonly kind: 'group' | 'host' };
@@ -124,7 +124,7 @@ export type CoreIssueDetails = VarProblemDetails & {
 
 export type CoreIssue = CodedTextFrom<CoreIssueDetails>;
 
-/** The codes of the errors the core throws and the details of each. */
+/** Error codes the core throws, with the details of each. */
 export type CoreThrownErrorDetails = {
 	readonly 'core.config.validation': { readonly issues: readonly CoreIssue[] };
 	readonly 'core.config.not-found': { readonly path: string };

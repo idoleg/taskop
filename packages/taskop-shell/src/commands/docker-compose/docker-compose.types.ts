@@ -32,7 +32,7 @@ export interface DryRunChange {
 	readonly action: ComposeChangeAction;
 }
 
-/** The plan of a dry run, or the last line of its error (no compose file, an invalid one). */
+/** A dry run's plan, or the last line of its error (no compose file, an invalid one). */
 export type DryRun = { readonly changes: DryRunChange[] } | { readonly error: string };
 
 /** A container of a compose project. */

@@ -6,7 +6,7 @@ import { defineCommand } from '../define-command.ts';
 
 const NoComposePlugin = 1;
 
-/** The version of compose: `5.6.0`, without `v`; `null` without docker or its compose plugin. */
+/** Compose version: `5.6.0`, without `v`; `null` without docker or its compose plugin. */
 export const dockerComposeVersion = defineCommand({
 	name: 'docker compose version',
 	readOnly: true,

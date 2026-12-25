@@ -37,7 +37,7 @@ const renderCoded = ({ code, params }: CodedText): string => {
 	return message(params, renderText);
 };
 
-/** The text to show: a string of user code as is, a coded text by its catalog. */
+/** Renders a text for display: a string from user code as it is, a coded text by its catalog. */
 export const renderText = (text: TaskopText): string => (isCodedText(text) ? renderCoded(text) : text);
 
 // a code without params takes none
@@ -99,7 +99,7 @@ const causeLines = (error: unknown, shown: string): string[] => {
 };
 
 /**
- * The text of an error, thrown or serialized: a coded one by its catalog, any other by its message,
+ * Renders an error, thrown or serialized: a coded one by its catalog, any other by its message,
  * followed by its `cause` chain, one `caused by` line each.
  */
 export const renderError = (error: unknown): string => {

@@ -31,7 +31,7 @@ const foreign = (detail: string): string => (detail === '' ? 'no error message' 
 
 const listed = (lines: readonly string[]): string => lines.map((line) => `- ${line}`).join('\n');
 
-/** The texts of the codes of `taskop-operations`: errors, log messages, the plan table of compose, options of `file.pick`. */
+/** English messages for the `taskop-operations` codes: errors, log messages, the compose plan table, `file.pick` options. */
 export const OperationsMessages: MessageCatalog<OperationsCodes> = {
 	//// apt, hostname, sysctl, user
 

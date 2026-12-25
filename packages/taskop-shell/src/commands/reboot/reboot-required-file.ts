@@ -6,7 +6,7 @@ import { defineCommand } from '../define-command.ts';
 import { RebootRequiredPackagesPath, RebootRequiredPath } from './reboot.constants.ts';
 import type { RebootRequiredFile } from './reboot.types.ts';
 
-/** The mark of Debian that the host needs a reboot and the packages that set it. */
+/** Debian's reboot-required mark and the packages that set it. */
 export const rebootRequiredFile = defineCommand({
 	name: 'reboot-required',
 	readOnly: true,

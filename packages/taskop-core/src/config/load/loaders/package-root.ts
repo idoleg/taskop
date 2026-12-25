@@ -5,7 +5,7 @@ export interface PackageRoots {
 	readonly of: (filePath: string) => string;
 }
 
-/** The directory of the nearest `package.json` above a file, cached by directory; the filesystem root when there is none. */
+/** Finds the directory of the nearest `package.json` above a file, cached by directory; the filesystem root when there is none. */
 export const createPackageRoots = (): PackageRoots => {
 	const roots = new Map<string, string>();
 

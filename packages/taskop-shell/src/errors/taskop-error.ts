@@ -1,7 +1,7 @@
 import type { CodedText, TaskopText, TextParams } from './coded-text.types.ts';
 
 /**
- * The base of the errors of the taskop libraries: `message` is the code, everything the text needs is in `details`.
+ * Base class for the errors of the taskop libraries: `message` is the code, everything the text needs is in `details`.
  * The text itself lives in `taskop`; `name` stays the name of the class, `instanceof` works as for any error.
  */
 export abstract class TaskopError<Code extends string = string, Details extends TextParams = TextParams> extends Error {
@@ -35,7 +35,7 @@ export const isTaskopError = (value: unknown): value is TaskopError => (
 	&& (value as { details?: unknown }).details !== null
 );
 
-/** The text of an error for a log message or a list: the code and details of an `TaskopError`, the message of any other. */
+/** Turns an error into text for a log message or a list: a `TaskopError`'s code and details, any other error's message. */
 export const errorText = (error: unknown): TaskopText => {
 	if (isTaskopError(error)) {
 		return { code: error.code, params: error.details };

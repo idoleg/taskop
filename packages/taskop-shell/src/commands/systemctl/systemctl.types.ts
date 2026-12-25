@@ -31,7 +31,7 @@ export type UnitFileState
 		| 'transient'
 		| 'unknown';
 
-/** The state of `systemctl is-system-running`; `unknown` — a value of a newer systemd, or no answer. */
+/** What `systemctl is-system-running` reports; `unknown` — a value of a newer systemd, or no answer. */
 export type SystemState = 'degraded' | 'initializing' | 'maintenance' | 'offline' | 'running' | 'starting' | 'stopping' | 'unknown';
 
 /** What `systemctl` does to a unit. */

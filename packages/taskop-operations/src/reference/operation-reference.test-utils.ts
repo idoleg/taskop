@@ -485,7 +485,7 @@ const thrownCodes = (operation: Omit<OperationSource, 'unattributedErrors'>): st
 	[...operation.values, ...operation.interfaces.flatMap(({ members }) => members)]
 		.flatMap(({ errors }) => (errors ?? []).map(({ code }) => code));
 
-/** The operations of the package by the folders of `src`, read from the exports of its entry; examples type-checked. */
+/** Reads the package's operations, one per `src` folder, from the exports of its entry point; examples type-checked. */
 export const readOperationSources = (packageRoot: string): OperationSources => {
 	const sourceDirectory = toPosixPath(path.join(packageRoot, 'src'));
 	const entryPath = `${sourceDirectory}/index.ts`;

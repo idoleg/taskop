@@ -22,7 +22,7 @@ const readAttributes = (values: ReadonlyMap<string, string>): PathAttributes => 
 });
 
 /**
- * The hash and the attributes of a file; `null` — nothing at the path.
+ * A file's hash and attributes; `null` — nothing at the path.
  * A directory at the path fails the command: `sha256sum` can't read it.
  */
 export const fileState = defineCommand({

@@ -34,7 +34,7 @@ const serializeAt = (error: unknown, depth: number): SerializedError => {
 
 export const serializeError = (error: unknown): SerializedError => serializeAt(error, 0);
 
-/** The text of a serialized error: its code and details, or the message of an error without a code. */
+/** Turns a serialized error into text: its code and details, or the message of an error without a code. */
 export const serializedErrorText = (error: SerializedError): TaskopText => {
 	if (error.code === undefined) {
 		return error.message;

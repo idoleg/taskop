@@ -23,7 +23,7 @@ const addAddress = (interfaces: Map<string, InterfaceAddresses>, line: string): 
 		: { ...known, ipv6: [...known.ipv6, address] });
 };
 
-/** The interfaces with an address, in the order of `ip`; `null` without iproute2. */
+/** Interfaces that have an address, in the order `ip` lists them; `null` without iproute2. */
 export const ipAddresses = defineCommand({
 	name: 'ip addr',
 	readOnly: true,

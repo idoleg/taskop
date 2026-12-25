@@ -5,7 +5,7 @@ const hashName = (name: string): number =>
 	[...name].reduce((hash, character) => (hash * 31 + character.charCodeAt(0)) >>> 0, 0);
 
 /**
- * The color of a host by its name, so that a host keeps it from run to run whatever the other hosts are.
+ * Picks a host's color by its name, so that a host keeps it from run to run whatever the other hosts are.
  * A hash alone would often give two hosts of a run one color, so a taken color gives way to the next free one.
  * When all of them are taken hosts share colors.
  */

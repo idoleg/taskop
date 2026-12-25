@@ -44,7 +44,7 @@ const createLogReporter = (taskop: Taskop, environment: CliEnvironment): LogFile
 	}
 };
 
-/** The exit code of a finished run: an abort comes first, then a failed preflight or host. */
+/** Picks the exit code for a finished run: an abort comes first, then a failed preflight or host. */
 export const exitCodeFor = (result: RunResult): number => {
 	if (result.aborted) {
 		return ExitCode.Interrupted;

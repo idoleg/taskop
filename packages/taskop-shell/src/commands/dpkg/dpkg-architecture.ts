@@ -4,7 +4,7 @@ import { ProgramNotFound } from '../command.constants.ts';
 import { singleValue } from '../command.utils.ts';
 import { defineCommand } from '../define-command.ts';
 
-/** The architecture as dpkg names it (`arm64`, `amd64`), the one of apt repositories; `null` without dpkg. */
+/** The architecture as dpkg names it (`arm64`, `amd64`), as apt repositories use it; `null` without dpkg. */
 export const dpkgArchitecture = defineCommand({
 	name: 'dpkg --print-architecture',
 	readOnly: true,
