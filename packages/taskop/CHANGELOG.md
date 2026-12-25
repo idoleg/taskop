@@ -1,5 +1,15 @@
 # taskop
 
+## 0.2.2
+
+### Patch Changes
+
+- 78ee4b5: The README installs the packages as regular dependencies, explains how to run the CLI without a global install, and
+  opens with a short recording of a run.
+- taskop-core@0.2.2
+  - taskop-operations@0.2.2
+  - taskop-shell@0.2.2
+
 ## 0.2.1
 
 ### Patch Changes

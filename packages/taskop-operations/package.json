@@ -1,6 +1,6 @@
 {
 	"name": "taskop-operations",
-	"version": "0.2.1",
+	"version": "0.2.2",
 	"description": "Built-in idempotent operations for taskop: files, apt, systemd, docker, ufw, waits, probes and secret sources",
 	"keywords": [
 		"taskop",
