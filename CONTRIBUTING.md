@@ -56,6 +56,10 @@ Every package also has an `AGENTS.md` with its pointers and rules (the generated
 ## Tests and fixtures
 
 - A test sits next to the file it tests; `pnpm test:run` runs vitest with `--typecheck`.
+- A change of the shell check (`taskop-shell/src/shell`) also passes `pnpm test:shells`: it runs the hostile and
+  legit templates of the tests in bash 4.4, 5.0, 5.2, 5.3, dash and busybox ash in Docker, one container each, and
+  says so and skips when Docker isn't running (`TASKOP_SHELL_GATE_REQUIRED=1` makes that a failure, for CI). It is
+  not part of `pnpm check`; the tests cover the installed bash and dash.
 - Assert outcomes — statuses, events, error codes and their `details` (`toMatchObject({ code, details })`) — not
   rendered English text or private helpers.
 - A host answers with real program output from [`taskop-shell/fixtures`](packages/taskop-shell/fixtures/README.md),

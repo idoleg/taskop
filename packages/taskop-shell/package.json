@@ -51,11 +51,12 @@
 		"start": "tsc --project tsconfig.build.json --watch",
 		"build": "tsc --project tsconfig.build.json",
 		"typecheck": "tsc --project tsconfig.json",
-		"lint": "eslint --no-error-on-unmatched-pattern src",
+		"lint": "eslint --no-error-on-unmatched-pattern src scripts",
 		"lint:fix": "npm run lint -- --fix",
 		"test": "vitest --typecheck",
 		"test:run": "vitest run --typecheck",
-		"test:coverage": "vitest run --typecheck --coverage"
+		"test:coverage": "vitest run --typecheck --coverage",
+		"test:shells": "node scripts/shell-gate.ts"
 	},
 	"devDependencies": {
 		"@types/node": "catalog:",
