@@ -6,6 +6,9 @@ on:
   pull_request:
   push:
     branches: [main]
+  # the Release workflow starts it on changeset-release/main: a pull request opened with GITHUB_TOKEN runs no
+  # workflows, so without it the "Version Packages" pull request would never get its required checks
+  workflow_dispatch:
 
 permissions:
   contents: read
