@@ -1,6 +1,6 @@
 {
 	"name": "taskop",
-	"version": "0.2.1",
+	"version": "0.2.2",
 	"description": "Run tasks on hosts over SSH, with the config and the tasks in TypeScript: the taskop CLI",
 	"keywords": [
 		"taskop",
