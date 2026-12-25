@@ -76,11 +76,6 @@ export default [
 	// fakes and test-utils are test helpers: excluded from the build like the tests
 	{
 		files: ['src/**/*.test.ts', 'src/**/*.fake.ts', 'src/**/*.test-utils.ts'],
-		languageOptions: {
-			parserOptions: {
-				project: ['./tsconfig.test.json'],
-			},
-		},
 		rules: {
 			'import-x/no-extraneous-dependencies': ['error', { devDependencies: true }],
 			'no-restricted-imports': ['error', { patterns: [coreInternalsRestriction, uiLibraryRestriction] }],

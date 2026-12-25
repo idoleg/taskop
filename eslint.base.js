@@ -13,11 +13,9 @@ const testFiles = ['src/**/*.test.ts', 'test/**/*.ts'];
 const stylisticRules = {
 	// the rule's defaults, not those of `customize`: a multi-line branch of a ternary goes one level deeper than `?`, not two
 	'@stylistic/indent': ['error', 'tab'],
-	// argv and word lists are packed several items to a line on purpose
-	'@stylistic/list-style': ['off'],
-	// @stylistic 6 moved these into `list-style` (off above), so `customize` no longer turns them on
-	'@stylistic/object-curly-spacing': ['error', 'always'],
-	'@stylistic/array-bracket-spacing': ['error', 'never'],
+	// off for array literals: a multi-line one would have to go one item per line, unpacking argv lists packed in pairs
+	// on purpose; their bracket spacing goes unchecked with it
+	'@stylistic/list-style': ['error', { overrides: { ArrayExpression: 'off' } }],
 	'@stylistic/arrow-parens': ['error', 'always'],
 	'@stylistic/brace-style': ['error', '1tbs', { allowSingleLine: true }],
 	'@stylistic/curly-newline': ['error', { minElements: 1 }],
@@ -100,15 +98,16 @@ const importRules = {
 
 /**
  * The ESLint config every package starts from: TypeScript with type information from the package's `tsconfig.json`
- * (`tsconfig.test.json` for tests), the code style and the import order. A package adds its own boundaries on top.
+ * (tests included), the code style and the import order. A package adds its own boundaries on top. `files` replaces
+ * `src/` and `test/` for a project laid out otherwise (an example with `taskop.config.ts` in its root).
  */
-export const createBaseConfig = (packageDirectory) => defineConfig([
+export const createBaseConfig = (packageDirectory, { files = sourceFiles } = {}) => defineConfig([
 	{
 		ignores: ['**/*.js', 'dist/**'],
 	},
 
 	{
-		files: sourceFiles,
+		files,
 		extends: [
 			javascript.configs.recommended,
 			typescript.configs.recommended,
@@ -142,11 +141,6 @@ export const createBaseConfig = (packageDirectory) => defineConfig([
 
 	{
 		files: testFiles,
-		languageOptions: {
-			parserOptions: {
-				project: ['./tsconfig.test.json'],
-			},
-		},
 		rules: {
 			'import-x/no-extraneous-dependencies': ['error', { devDependencies: true }],
 			// test stubs implement async signatures without awaiting anything

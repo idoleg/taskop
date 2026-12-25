@@ -42,8 +42,6 @@ What taskop deliberately is not:
 - **not for provisioning machines**: hosts already exist and are reachable over SSH;
 - **macOS and Linux only** on the client; the hosts are Linux with `bash`.
 
-If the needs outgrow this, a tool like Ansible or pyinfra is the way out rather than growing taskop into one.
-
 ## Concepts
 
 Two halves: the **config** says what runs where and in which order; the **code inside a task** says what happens on the

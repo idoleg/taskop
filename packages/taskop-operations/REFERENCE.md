@@ -758,7 +758,7 @@ Errors: `operations.hostname.invalid-name` `{ name: string }`.
 Example:
 
 ```ts
-await hostname(ctx).set('web-1');
+await hostname(ctx).set('web1');
 ```
 
 ## one-password

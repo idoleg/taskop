@@ -150,8 +150,7 @@ export const createLocalOnePassword = ({ name, account }: OnePasswordLocalOption
 		const settled = await Promise.allSettled(
 			wanted
 				.map(async (reference) =>
-					limit(async () => readReference(ctx, reference)),
-				),
+					limit(async () => readReference(ctx, reference))),
 		);
 		const rejected = settled.find((result) => result.status === 'rejected');
 

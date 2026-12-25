@@ -3,6 +3,8 @@
 How taskop works inside: what each part does, how the parts fit together and where to look next. The docs describe the
 current code; the exact signatures live in the code and in the generated references
 ([commands](../packages/taskop-shell/REFERENCE.md), [operations](../packages/taskop-operations/REFERENCE.md)).
+Installing taskop and a first config: the [repository README](../README.md) and [`examples/basic`](../examples/basic/README.md);
+changing taskop itself: [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ## Reading order
 
@@ -27,6 +29,17 @@ current code; the exact signatures live in the code and in the generated referen
     and the log file, message catalogs, Ctrl+C, exit codes.
 
 Docs 2–9 describe the core in its own terms (`mode.check`, `selection.hosts`); only cli.md speaks in flags.
+
+## References
+
+The exact API, for writing tasks:
+
+- [operations reference](../packages/taskop-operations/REFERENCE.md) — every built-in operation (`file`, `apt`,
+  `systemd`, `docker`, `ufw`, …) and secret source: signatures, options, results, examples;
+- [commands reference](../packages/taskop-shell/REFERENCE.md) — the command catalog for `invoke(ctx, command, args)`:
+  what each runs and what it returns;
+- the package READMEs — [`taskop`](../packages/taskop/README.md) (the CLI), [`taskop-core`](../packages/taskop-core/README.md),
+  [`taskop-operations`](../packages/taskop-operations/README.md), [`taskop-shell`](../packages/taskop-shell/README.md).
 
 ## Conventions
 

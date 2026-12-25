@@ -81,6 +81,28 @@ importers:
         specifier: 'catalog:'
         version: 8.77.0(eslint@10.17.0)(typescript@6.0.3)
 
+  examples/basic:
+    dependencies:
+      taskop:
+        specifier: workspace:*
+        version: link:../../packages/taskop
+      taskop-core:
+        specifier: workspace:*
+        version: link:../../packages/taskop-core
+      taskop-shell:
+        specifier: workspace:*
+        version: link:../../packages/taskop-shell
+    devDependencies:
+      '@types/node':
+        specifier: 'catalog:'
+        version: 22.20.8
+      eslint:
+        specifier: 'catalog:'
+        version: 10.17.0
+      typescript:
+        specifier: 'catalog:'
+        version: 6.0.3
+
   packages/taskop:
     dependencies:
       '@clack/prompts':

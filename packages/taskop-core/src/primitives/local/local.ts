@@ -18,5 +18,4 @@ export const local = definePrimitiveFunction((ctx: AnyContext, services: RunServ
 			options,
 			readOnlyPhase: ctx.kind === 'run' || ctx.kind === 'preflight' ? ctx.kind : undefined,
 		}, strings, values);
-	},
-);
+	});

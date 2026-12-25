@@ -12,10 +12,12 @@ command and option, the terminal, the run log, what the console shows, exit code
 ### Install
 
 ```bash
-npm install --save-dev taskop taskop-core taskop-operations taskop-shell typebox
+npm install --save-dev taskop taskop-core taskop-operations taskop-shell
 ```
 
-ESM only, Node `>=22.18.0`. Nothing is installed on the hosts: commands go through the system `ssh`, so
+`taskop-shell` is a peer of `taskop-operations` (one copy per project), so it is listed explicitly. Add `typebox`
+when tasks declare typed vars (`Type.String()`): it comes with `taskop-core`, but your code imports it, so it belongs
+in your `package.json` too. ESM only, Node `>=22.18.0`. Nothing is installed on the hosts: commands go through the system `ssh`, so
 `~/.ssh/config`, ssh-agent and jump hosts work as usual. Requirements: hosts run scripts with `bash`
 (`set -euo pipefail`), and `become` uses `sudo -n`, so the user needs passwordless sudo; the client needs OpenSSH `ssh`,
 and `rsync(ctx)` needs `rsync` on both sides ([execution-and-transports.md](../../docs/execution-and-transports.md)).

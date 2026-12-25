@@ -84,8 +84,7 @@ export const buildEnvScript = (
 	const environments = host === undefined ? [] : remoteSecrets.map((secret) => secret.environment(host));
 	// two keys of one source need its environment once
 	const uniqueEnvironments = environments.filter((environment, index) =>
-		environments.findIndex((other) => other.text === environment.text) === index,
-	);
+		environments.findIndex((other) => other.text === environment.text) === index);
 
 	return {
 		script: join([...uniqueEnvironments, ...lines.map((line) => line.script), command]),

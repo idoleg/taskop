@@ -1,0 +1,166 @@
+# AGENTS.md
+
+Guidance for coding agents (and people) working with code in this repository. `CLAUDE.md` imports this file.
+
+## The repository
+
+taskop runs tasks on hosts over SSH, with the config and the tasks in TypeScript. A pnpm workspace of four ESM
+packages:
+
+| Package | What it is |
+|---------|------------|
+| [`packages/taskop-shell`](packages/taskop-shell/README.md) | Commands and the parsing of their output; runs nothing itself |
+| [`packages/taskop-core`](packages/taskop-core/README.md) | Config, contexts and primitives, transports, the runner, events |
+| [`packages/taskop-operations`](packages/taskop-operations/README.md) | Built-in idempotent operations (`file`, `apt`, `systemd`, …) |
+| [`packages/taskop`](packages/taskop/README.md) | The `taskop` CLI: commands, reporters, messages |
+
+Dependencies go one way: shell < core < operations, and the CLI over the core. How it works inside: [`docs/`](docs/README.md).
+Each package has its own `AGENTS.md` with its rules: read it before changing the package.
+
+[`examples/basic`](examples/basic/README.md) is a small working config, a workspace project too (`typecheck` and `lint`,
+no tests): keep it working when the config API changes.
+
+Tooling lives in the root: [`tsconfig.base.json`](tsconfig.base.json) (every package's `tsconfig.json` extends it),
+[`eslint.base.js`](eslint.base.js) (each package's `eslint.config.js` starts from `createBaseConfig` and adds its own
+boundaries), and the versions of the tools in the `catalog` of [`pnpm-workspace.yaml`](pnpm-workspace.yaml). A
+package's `package.json` lists the tools its own scripts and files use (`eslint`, `tsc`, `vitest`,
+`eslint-plugin-boundaries`); the ESLint plugins of `eslint.base.js` are dev dependencies of the root. So install from the
+root (`pnpm install`): a package alone doesn't lint.
+
+## Commands
+
+```bash
+pnpm install
+pnpm build        # tsc of every package into its dist/, in dependency order
+pnpm typecheck    # builds once, then all packages in parallel: each type-checks against the dist/*.d.ts of its dependencies
+pnpm lint         # builds once, for the same reason, then all packages in parallel
+pnpm test:run     # builds once; vitest with --typecheck in all packages in parallel
+pnpm check        # builds once, then typecheck, lint and test:run one after another, each in all packages in parallel
+
+# one package, from its folder (its dependencies built)
+pnpm test:run
+pnpm vitest run src/reference -u   # regenerate REFERENCE.md (taskop-shell, taskop-operations)
+```
+
+## Code style
+
+### Style guide
+
+- No one-letter variables (except `_` for unused parameters).
+- Prefer `.map`/`.filter`/`.forEach` to `while`/`for` where possible.
+- Build objects plainly — no conditional spreads (`...cond && { key }`, `...(value ? { a } : { b })`): list every field
+  and let optional ones be `undefined`, compute tricky values into named variables first, move a large object's mapping
+  into its own function. Short uniform lists like `cond ? [x] : []` are fine.
+- Prefer arrow functions.
+- **Durations carry their unit in the name** — there is no `TimeMs`/`TimeSc` here. Milliseconds are plain numbers named
+  `…Ms` (`durationMs`, `connectTimeoutMs`, `DefaultConnectTimeoutMs = 10_000`), seconds `…Seconds` where a tool gives
+  or takes seconds (`totalSeconds`); literals with `_` separators (`60_000`), conversions in place (`/ 1000` for ssh's
+  whole seconds). Durations a user writes are `Duration` (`'30s'`, `'5m'` or milliseconds) read by `parseDuration`,
+  which tests use too: `const LongWaitMs = parseDuration('1h')`.
+- **No identifiers starting with `test` in test files** (nor ending with `Test`) — under `vitest --typecheck` a call
+  like `testRun.createContext('run')` is collected as a phantom test that asserts nothing: `fakeRun`, `remoteSecret`.
+- **Explicit, simple conditions** — a plain `if` over logic packed into `??`, `&&` or a nested ternary; write the check
+  in place instead of hiding it in a helper that returns `undefined`.
+- **Multi-line arrow bodies without `{}`** — break the line right after `=>` and indent the body; in a multi-line call
+  chain put every `.method(` on its own line. Bodies already wrapped in `(…)`, `({…})` or `[…]` stay as they are.
+- **Multi-line calls** — when a call has two or more arguments and one of them spans several lines (an object, an
+  array, a callback), every argument goes on its own line. A single argument stays as it is. Test declarations
+  (`it('…', () => {`, `describe`) are the exception.
+- **Destructuring with defaults** — three or more names (not counting `...rest`) with at least one default go one per
+  line, for variables and parameters alike.
+- **Sections in large files** — separate logical blocks of a large file with a `////` line surrounded by blank lines;
+  `//// <Title>` when the block needs a name.
+- **Comments** — only when the WHY is non-obvious (a hidden constraint, a workaround, surprising behavior): 1–2 lines
+  that answer "why", not a walkthrough of what the code does.
+- **JSDoc** — important exported functions, classes and types get a `/** … */`: what it does and what matters when
+  using it (edge cases, what it throws, why it works this way). 1–3 short lines; no `@param`/`@returns`, no retelling of
+  the signature.
+
+### Types
+
+- No `any`.
+- Return types on functions, except one-time callbacks.
+- Generic parameters are full words: `DefaultValue`, `OptionalFrom`, not `DV`, `OF`.
+- Avoid `Omit<SomeGeneric<T>, …>` where TypeScript must infer `T` from an object literal: `Omit` over a conditional
+  generic type breaks inference; use a flat object type.
+- **No `string` for a fixed set of values** — a named union of literals used everywhere the value goes
+  (`type ConfigLoaderName = 'node' | 'tsx'`). A union, not an `enum`: only erasable syntax is allowed
+  (`erasableSyntaxOnly`), since Node runs the sources as they are.
+- **Shared types and constants in their own files** — a type or constant used by several files or exported from a
+  package goes to `<scope>.types.ts` / `<scope>.constants.ts` next to the code. One used only in its file stays there.
+
+### File names
+
+| What | Pattern | Example |
+|------|---------|---------|
+| Code | `kebab-case.ts` | `load-config.ts` |
+| Shared types / constants | `kebab-case.types.ts` / `kebab-case.constants.ts` | `output.types.ts` |
+| Tests | `<file>.test.ts` next to the file | `load-config.test.ts` |
+| Tests that spawn a real `node` process (what vitest's own loader hides) | `<file>.node.test.ts` | `load-config.node.test.ts` |
+| Snapshot tests of steps and their files | `<file>.snapshot.test.ts`, `__snapshots__/<method>.<state>.snap.txt` | `reboot.require.snap.txt` |
+| Fakes of services and host states; production code never imports them (ESLint), core exports its own from `/testing` | `<scope>.fake.ts` | `transport.fake.ts`, `apt-state.fake.ts` |
+| Helpers only tests import, out of the build (`tsconfig.build.json`) | `<scope>.test-utils.ts` | `markdown.test-utils.ts` |
+| Folders | `kebab-case` | `run-model/` |
+
+### Naming
+
+- Variables and functions: `camelCase` — `findConfigFile`.
+- Classes: `PascalCase` with a role suffix where it has one — `ConfigLoadError`.
+- Types and interfaces: `PascalCase`, no `I`/`T` prefix — `RunState`.
+- Constants: `UpperCamelCase` for module-level constants (`ControlDirectoryName`), `camelCase` for objects of keys;
+  `UPPER_CASE` is not used.
+
+### Exports and imports
+
+- **Named exports only.** A folder exposes its public API through `index.ts`; the package's own ESLint config says
+  who may import what.
+- **Relative imports name the `.ts` file** — `./hosts.ts`, never `./hosts.js` (not in tests, not in dynamic
+  `import()`): `allowImportingTsExtensions` and `rewriteRelativeImportExtensions` make `tsc` write `.js` into `dist`.
+- A package imports another one by its name and entries (`taskop-core/client`), never by a relative path into
+  its `src/`. It type-checks against the dependency's built `dist/*.d.ts`. Dependencies and peer dependencies between
+  the packages are `workspace:^` (published as `^<version>`), dev dependencies `workspace:*`.
+- **What a package publishes** — `files` of its `package.json`: `dist`, `README.md`, `LICENSE` and, in the libraries,
+  `src/` without what `tsconfig.build.json` leaves out (tests, test-utils, unexported fakes, snapshots): the declaration
+  and source maps lead there. A new kind of test-only file goes into both lists.
+- **Import order** (ESLint `perfectionist`, blank line between groups): built-ins, external packages, then relative
+  imports from the farthest parent to the nearest, siblings, `index`; `import type` sits next to the value import from
+  the same group.
+
+## Texts as codes
+
+All text for people lives in the CLI, in English. The shell layer, the core and the operations write none: an error is
+a `TaskopError` (`taskop-shell/errors`) whose `message` is a code and whose `details` hold the data; a `log`/`ask`
+message, a plan warning or an error list is a `TaskopText` (a string, or `{ code, params }`). The contract:
+[events-and-reporting.md](docs/events-and-reporting.md#the-text-contract).
+
+- Each package has one map of its codes: `ShellErrorDetails` (`taskop-shell/src/errors/shell-errors.types.ts`),
+  `CoreErrorDetails`/`CoreTextParams` (`taskop-core/src/shared/core-codes.types.ts`), `OperationsErrorDetails`/
+  `OperationsTextParams` (`taskop-operations/src/shared/operations-codes.types.ts`), the CLI's own `CliCodes`
+  (`taskop/src/messages/cli-codes.types.ts`). Codes start with the package: `shell.*`, `core.*`, `operations.*`, `cli.*`.
+- **A new code** goes into the map of its package, a message into the catalog of that package in `taskop/src/messages`
+  and a sample into its `render-text.test.ts`: a code without a message or a sample doesn't compile. The catalog rules:
+  [the CLI README](packages/taskop/README.md#messages). What else a package asks of its codes and `details` (shapes of
+  codes, error classes, what may go into the data) is in its README.
+
+## Tests
+
+How to test taskop code and which tool to use: [docs/testing.md](docs/testing.md).
+
+- A test sits next to what it tests (file names above). Every package runs `vitest --typecheck`.
+- Errors are asserted by code and data, `toMatchObject({ code, details })`, never by rendered text.
+- A host answers with `matches(command)` rules and real output from the fixtures of
+  [`taskop-shell`](packages/taskop-shell/fixtures/README.md), not with substrings of a script and output typed into
+  the test.
+- Import rules are checked twice: by ESLint and by `layer-boundaries.test.ts` in each package on purpose-built
+  violations. A new boundary gets a sample there.
+
+## Docs
+
+- **Keep the docs true.** A change that affects what a doc says — a name, an option, a default, a behavior, a layer
+  rule — updates the doc in [`docs/`](docs/README.md) in the same change ([its conventions](docs/README.md#conventions)),
+  and the package README when it touches what the README describes. The root [`README.md`](README.md) and
+  [`examples/basic`](examples/basic/README.md) follow the real API too.
+- `REFERENCE.md` of `taskop-shell` and `taskop-operations` is generated from JSDoc: never edit it by hand (see the
+  package's `AGENTS.md`).
+- Examples in docs and READMEs follow the real signatures and use generic names (`web1`, `deploy`, `203.0.113.10`,
+  `app.example.com`).

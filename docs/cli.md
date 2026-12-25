@@ -224,8 +224,8 @@ The blocks, top to bottom:
      output appear only with `--verbose`;
    - the closing line of the task: symbol, id, status, duration, and the error under it when it failed;
    - `■ <status>  <duration>` closes the host.
-4. **Summary** — per host: its worst status, task counters (`ok`, `changed`, `would-change` in check mode, `skipped`,
-   `failed`), duration, deferred actions (`(not run)` when skipped) and the first error; then a note when preflight
+4. **Summary** — per host: its worst status, counters of tasks and deferred actions together (`ok`, `changed`,
+   `would-change` in check mode, `skipped`, `failed`), duration, deferred actions (`(not run)` when skipped) and the first error; then a note when preflight
    failed ("Preflight checks failed — no task ran") or the run was aborted ("Run aborted"), `Total time` and, with
    `--slowest`, the 5 slowest steps of the run. Every command is a step there, read-only ones included even when
    the body hides them without `--verbose` (`dpkg-query -W ufw` above).

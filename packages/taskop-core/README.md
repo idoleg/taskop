@@ -140,10 +140,7 @@ ESM only, Node `>=22.18.0`. One copy of the core per process: a second one fails
 - New code goes to the lowest layer that has everything it needs; ESLint and `src/layer-boundaries.test.ts` check the
   ladder, `src/public-api-imports.test.ts` keeps `/client` free of the runner.
 - The core never writes to stdout or calls `process.exit`: everything is an event. Only the transport uses `zx`.
-- No text for people: a new error or message is a code in
-  [`src/shared/core-codes.types.ts`](./src/shared/core-codes.types.ts), a message in `CoreMessages` of the CLI and a
-  sample in its `render-text.test.ts` ([the catalog rules](../taskop/README.md#messages)); tests assert
-  `toMatchObject({ code, details })`.
-- Fakes are `*.fake.ts`, exported only through `/testing`; production code never imports them.
-- A change that affects what a doc in [`docs/`](../../docs/README.md) says updates the doc in the same
-  change.
+- No text for people ([texts as codes](../../AGENTS.md#texts-as-codes)): a new error or message is a code in
+  [`src/shared/core-codes.types.ts`](./src/shared/core-codes.types.ts) and a message in `CoreMessages` of the CLI.
+- The rest — code style, tests, keeping [`docs/`](../../docs/README.md) true — is common to all packages:
+  [AGENTS.md](../../AGENTS.md).

@@ -124,9 +124,8 @@ guaranteed. A third-party program (`curl`, `openssl`, `ss`) is declared in `prog
 it before the first run (`MissingProgramsError`), and the method's JSDoc says it is needed. Installing it is the
 config's business, not the operation's.
 
-**Errors and texts.** The package writes no text for people: errors and `log` messages are codes with parameters
-([the text contract](../../docs/events-and-reporting.md#the-text-contract)), and the English words live in
-`OperationsMessages` of [`taskop`](../taskop/README.md#messages), where a code without a message doesn't compile.
+**Errors and texts.** The package writes no text for people ([texts as codes](../../AGENTS.md#texts-as-codes)): the
+English words of its codes live in `OperationsMessages` of [`taskop`](../taskop/README.md#messages).
 
 - All codes are in [`src/shared/operations-codes.types.ts`](./src/shared/operations-codes.types.ts), shaped
   `operations.<operation>.<what>` (`<operation>` is the folder name): `OperationsErrorDetails` — errors and their
@@ -145,15 +144,14 @@ config's business, not the operation's.
 - No secret values in `details` or `params`: names of variables, `op://…` references and key numbers only (tests of
   `docker`, `user`, `one-password` check it).
 
-**Tests** ([testing.md](../../docs/testing.md#scenarios-for-an-operation)):
+**Tests** ([testing.md](../../docs/testing.md#scenarios-for-an-operation); the rules for every package:
+[tests](../../AGENTS.md#tests)):
 
 - A test sits next to what it tests: `<method>/<method>.test.ts`, or one `<operation>.test.ts` for a small operation.
   Commands and their parsing are tested in `taskop-shell`; here — what the operation does with the answers.
-- The host answers with `matches(<command>)` rules from `taskop-shell/testing` and with its fixtures, not with
-  substrings of a script and typed-in output. A host state reused by several methods is a helper in
-  `<operation>-state.fake.ts` (`file/file-state.fake.ts` derives the state that must match what is written).
+- A host state reused by several methods is a helper in `<operation>-state.fake.ts` (`file/file-state.fake.ts` derives the state that must match what is written).
 - Tests call the operation on `createTestContext({ transport: createFakeTransport() })` and check events, statuses and
-  invariants ("content through stdin", "no change — one command"); errors by `toMatchObject({ code, details })`.
+  invariants ("content through stdin", "no change — one command").
 - What a method sends to the host is pinned by snapshots: `<method>/<method>.snapshot.test.ts` with `snapshotSteps`,
   one file per host state (`__snapshots__/<method>.<state>.snap.txt`: missing, matches, differs, check mode, …).
   Ordinary tests don't assert script text; the snapshot diff shows it. Snapshots show codes as they are
@@ -167,12 +165,19 @@ methods as calls from a task, the package's own types they take and give, and th
 
 - The export of an operation and every member of its `*Api` interface have a `/** */` JSDoc (not `//`): what it does,
   what matters when using it, what it needs on the host. The test fails without it.
-- An `@example` where the usage isn't obvious, at least one per operation, with generic names (`web-1`, `deploy`,
-  `app.example.com`). The test requires the JSDoc, not the examples; every example there is compiled as the body of an async function with the exports of this package and
-  of the core, `ctx: ChangeContext` and sample sources in scope (`ExampleDeclarations` in
-  `src/reference/operation-reference.test-utils.ts`): a wrong signature fails the test.
-- Every error code must be reachable from a method or a helper as a literal (`new OperationError('<code>', …)` or
-  `super('<code>', …)`), and a code `operations.<x>.*` needs a folder `<x>`.
+- An `@example` where the usage isn't obvious, at least one per operation, with generic names (`web1`, `deploy`,
+  `app.example.com`), checked against the signatures. The test requires the JSDoc, not the examples; every example
+  there is compiled as the body of an async function with the exports of this package and of the core,
+  `readFileSync`, `ctx: ChangeContext` and the sample sources `secrets`, `hostSecrets` and `nginxConfig` in scope
+  (`ExampleDeclarations` in `src/reference/operation-reference.test-utils.ts`): a wrong signature fails the test.
+  `export` before a declaration in an example is dropped.
+- An operation's API is the interface its call returns: an operation returning none fails the test. A method shows as
+  a call from a task (`await apt(ctx).update(…)`) with the package's own types it takes, gives and throws expanded
+  below (a type shown earlier in the operation is a link) and its errors.
+- The errors of a method are the codes found by walking the AST from its implementation (the object literal member
+  typed with the interface member) through the declarations of the package it reaches; a call of another operation's
+  method follows that method only. Every error code must be reachable from a method or a helper as a literal
+  (`new OperationError('<code>', …)` or `super('<code>', …)`), and a code `operations.<x>.*` needs a folder `<x>`.
 - After a change: `pnpm vitest run src/reference -u` in the package (there is no separate script), then read the diff
   of REFERENCE.md.
 

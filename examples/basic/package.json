@@ -1,0 +1,26 @@
+{
+	"name": "taskop-example-basic",
+	"version": "0.0.0",
+	"private": true,
+	"description": "A small taskop config: read-only tasks on the local machine and an SSH host to point them at",
+	"license": "MIT",
+	"type": "module",
+	"engines": {
+		"node": ">=22.18.0"
+	},
+	"scripts": {
+		"taskop": "taskop",
+		"typecheck": "tsc --project tsconfig.json",
+		"lint": "eslint taskop.config.ts"
+	},
+	"dependencies": {
+		"taskop": "workspace:*",
+		"taskop-core": "workspace:*",
+		"taskop-shell": "workspace:*"
+	},
+	"devDependencies": {
+		"@types/node": "catalog:",
+		"eslint": "catalog:",
+		"typescript": "catalog:"
+	}
+}

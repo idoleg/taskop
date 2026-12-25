@@ -126,11 +126,11 @@ Rules for what a command is:
 - Everything is pure: importing the package runs nothing.
 - `src/shell/shell-quote.ts` (the entry `/quote`) and `src/errors/` (the entry `/errors`) import nothing outside
   themselves.
-- **No text for people.** An error is a `TaskopError` with a code from `ShellErrorDetails`
-  ([`src/errors/shell-errors.types.ts`](./src/errors/shell-errors.types.ts)), `shell.<area>.<what>` in kebab-case; the
-  English text is a function in `ShellMessages` of [`taskop`](../taskop/README.md#messages), and a code without one
-  doesn't compile there. A thrown error class is kept only where user code tells it apart (`OutputFormatError`,
-  `UnsafeInterpolationError`, `ShellArgumentError`).
+- **No text for people** ([texts as codes](../../AGENTS.md#texts-as-codes)). An error is a `TaskopError` with a code
+  from `ShellErrorDetails` ([`src/errors/shell-errors.types.ts`](./src/errors/shell-errors.types.ts)),
+  `shell.<area>.<what>` in kebab-case; its English text is in `ShellMessages` of
+  [`taskop`](../taskop/README.md#messages). A thrown error class is kept only where user code tells it apart
+  (`OutputFormatError`, `UnsafeInterpolationError`, `ShellArgumentError`).
 - **Details never quote output**, which may hold secrets: only field names, schema paths, counts and line numbers —
   not even the text of a `SyntaxError`.
 - Secrets are unknown here except for the `NotAnArgument` brand; checking a script for secrets is the core's job.
@@ -148,7 +148,7 @@ Rules for what a command is:
   for byte; it is anonymized and tied to the system and program version, not to a machine. Output no container or real
   host can give is generated from the program's documentation and says so in `description`. Format, naming and
   anonymizing: [`fixtures/README.md`](./fixtures/README.md).
-- Errors are asserted by code and data, `toMatchObject({ code, details })`, never by text.
+- The rules for every package's tests: [tests](../../AGENTS.md#tests).
 
 ### JSDoc and the reference
 
@@ -158,8 +158,18 @@ first fixture. Never edit it by hand.
 
 - Every exported command has a JSDoc right before `defineCommand`, with no helper in between: the test fails without
   it. One or two lines: what it gives, what `null` means.
-- When `build` can run (no args, or args set in `ReferenceExamples` of the test), its text must match the `command` of
-  the fixture header, whitespace aside. A more telling fixture or the args `parse` needs go into `ReferenceExamples`.
+- The example of a command is its first fixture by name; a more telling fixture or the args `parse` needs go into
+  `ReferenceExamples` of the test. The exit code and the stream of the output come from the fixture header: optional
+  `exit:` (`0` by default) and `stream:` (`stdout` by default, `stderr`, or `both` — stdout and stderr together).
+- When `build` can run (no args, or args set in `ReferenceExamples`), its text must match the `command` of the fixture
+  header, whitespace aside: the test fails on drift.
+- A command shows as an `invoke` call (args from `ReferenceExamples`, else the name of `build`'s parameter, `args` when
+  destructured) with its own types expanded below; its script in full when it has up to 3 lines of up to 100
+  characters, otherwise its programs and a link to the source file.
+- Its errors are the `ShellErrorDetails` codes found by walking the AST of its `defineCommand` and the declarations of
+  the package it reaches (`new X('code', …)` / `super('code', …)`, the code a literal), `src/shell` aside (its codes
+  are told once in the intro), and the exit codes outside `exitCodes`. Every code must be thrown by some command or be
+  `shell.value.*` / `shell.interpolation.*`, or the test fails.
 - After changing a command: `pnpm vitest run src/reference -u` in the package (there is no separate script), then read
   the diff of REFERENCE.md.
 

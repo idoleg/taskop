@@ -31,11 +31,6 @@ export default [
 	// test-utils are helpers of tests, excluded from the build like them
 	{
 		files: ['src/**/*.test.ts', 'src/**/*.test-utils.ts'],
-		languageOptions: {
-			parserOptions: {
-				project: ['./tsconfig.test.json'],
-			},
-		},
 		rules: {
 			'import-x/no-extraneous-dependencies': ['error', { devDependencies: true }],
 			// a test runs a command through a real shell: that is how quoting and scripts are checked
