@@ -43,7 +43,11 @@ const lintImports = async (filePath: string, code: string): Promise<string[]> =>
 const layers = ['shared', 'services', 'context', 'execution', 'config', 'primitives', 'plan', 'run-model', 'runner', 'facade'];
 const adjacentLayers = layers.slice(1).map((upper, index) => [layers[index], upper]);
 
-describe('layer boundaries', () => {
+// The first case of a kind loads the ESLint config with its plugins and resolver, the fakes build a TypeScript program:
+// on a cold CI runner under a parallel `pnpm check` that takes 7–13 s, past vitest's 5 s.
+const EslintTestTimeoutMs = 60_000;
+
+describe('layer boundaries', { timeout: EslintTestTimeoutMs }, () => {
 	describe.each([
 		['core', 'src/runner/start/start-run.ts'],
 		['facade', 'src/facade/none/create-local-taskop.ts'],
@@ -252,8 +256,7 @@ describe('layer boundaries', () => {
 		});
 	});
 
-	// the full config builds a TypeScript program for the type-aware rules: ~4 s alone, more next to other test runs
-	describe('fakes', { timeout: 30_000 }, () => {
+	describe('fakes', () => {
 		const fakeImport = `import { createFakeClock } from '../../services/clock/clock.fake.ts';`;
 
 		// the full config: `import-x/no-restricted-paths` resolves the import to the fake on disk

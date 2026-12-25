@@ -1,0 +1,22 @@
+name: Feature idea
+description: A new operation, command, option or behavior
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to do on your hosts, and what makes it hard with taskop today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: The idea
+      description: How it could look, for example a task using the API you have in mind.
+      render: ts
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: What you do now
+      description: A workaround, your own operation, or another tool.

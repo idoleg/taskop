@@ -31,7 +31,8 @@ package's `package.json` lists the tools its own scripts and files use (`eslint`
 `jiti`, which ESLint loads the TypeScript configs with. So install from the root (`pnpm install`): a package can't be
 linted on its own. A package's `tsconfig.json` includes its `eslint.config.ts` and `vitest.config.ts`, so
 `pnpm typecheck` checks the configs and `eslint.base.ts` too, and `pnpm lint` lints them with the code. In the root,
-`tsconfig.json` includes `eslint.base.ts` and the root's `eslint.config.ts`, which lints `eslint.base.ts` and itself.
+`tsconfig.json` includes `eslint.base.ts`, the root's `eslint.config.ts` and [`scripts/`](scripts) (repository scripts
+Node runs as `.ts`), and the root's `eslint.config.ts` lints them and itself.
 
 `eslint.base.ts` takes typescript-eslint's `recommendedTypeChecked` (floating and misused promises, `unsafe` uses of
 `any`, `unbound-method`, …), `switch-exhaustiveness-check`, the naming rules below and the code style. Tests
@@ -46,10 +47,13 @@ one too. A disable is targeted, with a comment that says why.
 pnpm install
 pnpm build        # tsc of every package into its dist/, in dependency order
 pnpm typecheck    # builds once, then all packages in parallel: each type-checks against the dist/*.d.ts of its dependencies
-pnpm lint         # builds once, for the same reason, then all packages in parallel, then eslint.base.ts
+pnpm lint         # builds once, for the same reason, then all packages in parallel, then eslint.base.ts and scripts/
 pnpm lint:fast    # the same with ESLint's cache (node_modules/.cache/eslint): local only, type-aware results can go stale
 pnpm test:run     # builds once; vitest with --typecheck in all packages in parallel
 pnpm check        # builds once, then typecheck, lint and test:run one after another, each in all packages in parallel
+pnpm smoke:packages   # packs the packages, checks the tarballs (publint, attw), installs them with npm outside the
+                      # workspace and runs the CLI on a copy of examples/basic; --all adds pnpm and yarn, --help lists more
+pnpm changeset        # records a user-visible change: the packages, the bump, a line for the changelogs
 
 # one package, from its folder (its dependencies built)
 pnpm test:run
@@ -148,9 +152,11 @@ pnpm vitest run src/reference -u   # regenerate REFERENCE.md (taskop-shell, task
 - A package imports another one by its name and entry points (`taskop-core/client`), never by a relative path into
   its `src/`. It type-checks against the dependency's built `dist/*.d.ts`. Dependencies and peer dependencies between
   the packages are `workspace:^` (published as `^<version>`), dev dependencies `workspace:*`.
-- **What a package publishes** — `files` of its `package.json`: `dist`, `README.md`, `LICENSE` and, in the libraries,
-  `src/` without what `tsconfig.build.json` leaves out (tests, test-utils, unexported fakes, snapshots): the declaration
-  and source maps point there. A new kind of test-only file goes into both lists.
+- **What a package publishes** — `files` of its `package.json`: `dist`, `README.md`, `CHANGELOG.md`, `LICENSE` and, in
+  the libraries, `src/` without what `tsconfig.build.json` leaves out (tests, test-utils, unexported fakes, snapshots):
+  the declaration and source maps point there. A new kind of test-only file goes into both lists. What can be imported
+  is `exports` of its `package.json` (every package also exports `./package.json`); `pnpm smoke:packages` checks the
+  tarballs and installs them as a user would.
 - **Import order** (ESLint `perfectionist`, blank line between groups): built-ins, external packages, then relative
   imports from the farthest parent to the nearest, siblings, `index`; `import type` sits next to the value import from
   the same group.
@@ -193,3 +199,12 @@ How to test taskop code and which tool to use: [docs/testing.md](docs/testing.md
   package's `AGENTS.md`).
 - Examples in docs and READMEs follow the real signatures and use generic names (`web1`, `deploy`, `203.0.113.10`,
   `app.example.com`).
+
+## Changesets
+
+- **A user-visible change adds a changeset** in the same commit or pull request: `pnpm changeset`, pick the packages
+  it touches, the bump (pre-1.0: `minor` for a breaking change, `patch` otherwise) and one line for the changelog, in
+  the words of a user. Internal changes — tests, refactors, docs of the repository, tooling — need none.
+- The four packages are a `fixed` group (`.changeset/config.json`): they always get the same version, so their
+  `^<version>` ranges on each other hold. Never edit `version` or `CHANGELOG.md` by hand: the "Version Packages" pull
+  request of the release workflow does it ([CONTRIBUTING.md](CONTRIBUTING.md#releases)).

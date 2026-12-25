@@ -24,7 +24,8 @@ export const sshdTask = defineTask({
 The package is built **only on the public API of the core** and the shell layer: proof that the public API is enough
 for real operations, and a guarantee that the core works without this package. `taskop-core` and
 [`taskop-shell`](../taskop-shell/README.md) are peer dependencies, so there is one copy of each per process (a
-second core fails on load; `RawShell` is recognized by `instanceof`).
+second core fails on load; `RawShell` is recognized by `instanceof`). taskop is pre-1.0: the API may change between
+minor versions.
 
 **You don't need to change this package to write your own operations.** `defineOperation` works the same in your
 project, over primitives, your own commands and these operations, and the rules below (layout, codes, the generated

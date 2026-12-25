@@ -8,6 +8,8 @@ How taskop works internally, across all four packages, is described in [the arch
 The CLI in detail — every command and option, the terminal, the run log, what the console shows, exit codes — is in
 [docs/cli.md](../../docs/cli.md).
 
+taskop is pre-1.0: the API may change between minor versions.
+
 ## Using it
 
 ### Install
@@ -87,6 +89,30 @@ a rejected plan; `130` aborted (Ctrl+C, a cancelled prompt). The first Ctrl+C ab
 at once. The details and the check for timers or sockets left open by task code are in
 [cli.md](../../docs/cli.md#exit-codes).
 
+### Package entries
+
+Besides the binary, the package exports the reporters and the messages, for a tool of your own that drives runs
+through `taskop-core/client` and wants the same console output, run log or English texts:
+
+| Entry | What it gives |
+|---|---|
+| `taskop/reporters` | `createConsoleReporter`, `createLogFileReporter`, `defineReporter` for a reporter of your own, `ConsoleReporterRunError`, and their option and result types. |
+| `taskop/messages` | `renderText`, `renderError`, the catalogs `ShellMessages`, `CoreMessages`, `OperationsMessages`, `CliMessages`, and the `MessageCatalog`, `RenderText`, `ErrorData` types. |
+
+```ts
+import { createTaskop } from 'taskop-core/client';
+import { createConsoleReporter } from 'taskop/reporters';
+import { renderError } from 'taskop/messages';
+```
+
+The types of `taskop/messages` need `taskop-operations` installed: `OperationsMessages` is typed by its
+`OperationsCodes`, so the CLI fails to compile when an operations code has no message. At run time it isn't needed
+(it is an optional peer dependency); without it, a project with `skipLibCheck: false` gets an error for the missing
+module, and with `skipLibCheck: true` the params of that catalog are untyped.
+
+There is no `taskop` root entry, and nothing else of the package can be imported: the commands, views and the rest
+of `dist/` are internal. The [reporters](#reporters) section describes the options and what each reporter does.
+
 ## Extending the code
 
 ### Layout
@@ -98,6 +124,7 @@ src/
   views/       the value of a query → lines (`list`, `facts`, `vars`), the help legend
   format/      shared by reporters and views: theme, host colors, tables, durations, truncation
   messages/    the catalogs: codes of the shell layer, the core, the operations and the CLI → English text
+  reporters.ts, messages.ts   the package entries `taskop/reporters` and `taskop/messages`
 ```
 
 A command is a run or a query. A run gives a stream of events, so a subscriber — a reporter — shows it; a query returns
@@ -105,8 +132,11 @@ one value, and a view shows it.
 
 The folders follow a layer order: `messages` < `format` < `reporters`, `views` < `cli`. A folder imports only the
 ones below it (`reporters` and `views` not each other), another folder only through its `index.ts`; tests are free of
-the rule. ESLint checks it (`boundaries/dependencies`), with samples in `src/layer-boundaries.test.ts`. Outside the
-package:
+the rule. The files in the root of `src/` are the package entries, above every folder, and take them only through
+their `index.ts` too; an entry re-exports by name only what is public, and `exports` of `package.json` lists it, so
+the folders' `index.ts` can serve the CLI without becoming API. `src/package-entries.node.test.ts` checks what each
+entry gives and that nothing else resolves. ESLint checks it (`boundaries/dependencies`), with samples in
+`src/layer-boundaries.test.ts`. Outside the package:
 
 - the core only through `taskop-core/client` (tests may also use `taskop-core` and `/testing`);
 - the shell layer only through `taskop-shell/quote` and `/errors`;
@@ -149,7 +179,8 @@ into the samples of the test; a new CLI text into `CliTextParams` (`CliErrorDeta
 
 ### Commands
 
-The commands, views and reporters below are internal to the CLI: `taskop` exports only the `taskop` binary.
+The commands and views below are internal to the CLI; of the code, only the reporters and the messages are exported
+([package entries](#package-entries)).
 
 ```
 src/cli/
@@ -209,8 +240,8 @@ A view turns the value of a query into lines: `formatTaskList` (`list`), `format
 ### Reporters
 
 A reporter subscribes to the events of a run (`RunHandle`) or of a whole session and turns them into output. The core
-knows nothing of reporters; the CLI attaches both in `src/cli/session/execute-run.ts`. They are not exported: another
-frontend subscribes to the `RunHandle` itself. How reporters fit the events and `RunState` is described in
+knows nothing of reporters; the CLI attaches both in `src/cli/session/execute-run.ts`. Another frontend subscribes to
+the `RunHandle` itself, or takes these from `taskop/reporters` ([package entries](#package-entries)). How reporters fit the events and `RunState` is described in
 [events-and-reporting.md](../../docs/events-and-reporting.md#reporters).
 
 Every reporter is made with `defineReporter(setup)`, which returns a factory `(source, options) => reporter`:

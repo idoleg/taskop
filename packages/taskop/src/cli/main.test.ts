@@ -51,6 +51,9 @@ const ChildScript = [
 
 // a process the check didn't end would hang on its `setInterval`: killed after this
 const ChildTimeoutMs = 20_000;
+// A case starts a `node` process that loads the CLI from the sources: 3–4.5 s on a CI runner, near vitest's 5 s; above
+// the child's timeout so that a hung child is reported by its exit, not by vitest.
+const ProcessTestTimeoutMs = 30_000;
 
 interface ProcessResult {
 	readonly exitCode: number | null;
@@ -58,7 +61,7 @@ interface ProcessResult {
 	readonly stderr: string;
 }
 
-describe('main: the taskop process', () => {
+describe('main: the taskop process', { timeout: ProcessTestTimeoutMs }, () => {
 	let directory: string;
 
 	beforeEach(() => {

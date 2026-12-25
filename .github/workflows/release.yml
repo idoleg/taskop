@@ -1,0 +1,119 @@
+name: Release
+
+# On push, not on a closed pull request: the ref must stay refs/heads/main for the `npm` environment's branch policy
+# and npm's trusted publisher. The first step of select-mode lets only the push of a merged pull request through.
+on:
+  push:
+    branches: [main]
+
+# every job asks for what it needs
+permissions: {}
+
+# one release run at a time, none cancelled halfway
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  # A direct push: nothing. A merged pull request: pending changesets: version; none, and a package version that isn't
+  # on npm yet: publish; otherwise nothing.
+  select-mode:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      mode: ${{ steps.merged.outputs.merged == 'true' && steps.select-mode.outputs.mode || 'none' }}
+      publish-plan-artifact-id: ${{ steps.select-mode.outputs.publish-plan-artifact-id }}
+    steps:
+      # The pushed commit is the merge of a pull request into main when the PR's merge_commit_sha is that commit: true
+      # for a merge commit, a squash and a rebase merge (there it is the last rebased commit, which main is updated to).
+      - id: merged
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          count=$(gh api "repos/$REPOSITORY/commits/$GITHUB_SHA/pulls" \
+            | jq --arg sha "$GITHUB_SHA" '[.[] | select(.merged_at != null and .base.ref == "main" and .merge_commit_sha == $sha)] | length')
+          if [ "$count" -gt 0 ]; then
+            echo "merged=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "merged=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::$GITHUB_SHA is not the merge of a pull request into main: nothing to version or publish"
+          fi
+      - if: steps.merged.outputs.merged == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - if: steps.merged.outputs.merged == 'true'
+        uses: ./.github/actions/setup
+      - id: select-mode
+        if: steps.merged.outputs.merged == 'true'
+        uses: changesets/action/select-mode@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+
+  # opens or updates the "Version Packages" pull request: versions, CHANGELOG.md, the changesets removed
+  version:
+    needs: select-mode
+    if: needs.select-mode.outputs.mode == 'version'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          cache: 'false'
+      - uses: changesets/action/version@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+
+  # tests and the full package smoke run here, without the OIDC token: code they run can't publish
+  verify:
+    needs: select-mode
+    if: needs.select-mode.outputs.mode == 'publish'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          cache: 'false'
+      - run: pnpm check
+      - run: pnpm smoke:packages --all --no-build
+
+  # waits for an approval in the `npm` environment, then only builds, packs and publishes with npm trusted publishing
+  publish:
+    needs: [select-mode, verify]
+    if: needs.select-mode.outputs.mode == 'publish' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: npm
+    permissions:
+      # git tags and GitHub releases of the published versions
+      contents: write
+      # the OIDC token npm exchanges for a one-time publish token; it also signs the provenance
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          cache: 'false'
+      - run: pnpm build
+      # trusted publishing needs npm >=11.5.1; pnpm 10 hands the publish of a tarball to this npm
+      - run: npm install --global npm@11.21.3
+      - id: pack
+        uses: changesets/action/pack@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+        with:
+          publish-plan-artifact-id: ${{ needs.select-mode.outputs.publish-plan-artifact-id }}
+      - uses: changesets/action/publish@8e7ff653316c02f4d48119ea3c54515d9625d65a # v2.2.0
+        with:
+          pack-dir-artifact-id: ${{ steps.pack.outputs.pack-dir-artifact-id }}

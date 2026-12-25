@@ -75,8 +75,8 @@ try {
 The CLI wraps the same in its own `defineReporter`
 ([`taskop/src/reporters/define-reporter.ts`](../packages/taskop/src/reporters/define-reporter.ts)): a `setup` closure that
 holds the reporter's state, `onEvent`, and a `dispose` function, which the code that created the reporter must call
-when done, even after a failed run. It is internal to the CLI — `taskop` exports only the binary. The CLI has two
-reporters:
+when done, even after a failed run. Another tool can reuse it and both reporters from `taskop/reporters`
+([the CLI README](../packages/taskop/README.md#package-entries)). The CLI has two reporters:
 
 - **console** — the live view and a summary per host. It turns each event into lines and keeps its own small state for
   that (started commands, step depths); only the spinner and the summary are read from `RunState`;

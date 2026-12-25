@@ -30,7 +30,11 @@ const lintBoundaries = async (filePath: string, code: string): Promise<string[]>
 		.map((message) => message.ruleId ?? message.message);
 };
 
-describe('the package', () => {
+// The first case loads the ESLint config with its plugins: on a cold CI runner under a parallel `pnpm check` that
+// takes about 5 s, vitest's default.
+const EslintTestTimeoutMs = 60_000;
+
+describe('the package', { timeout: EslintTestTimeoutMs }, () => {
 	it('depends only on typebox', () => {
 		const manifest = JSON.parse(readFileSync(path.join(packageRoot, 'package.json'), 'utf8')) as {
 			dependencies?: Record<string, string>;

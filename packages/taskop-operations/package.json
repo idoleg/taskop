@@ -1,6 +1,6 @@
 {
 	"name": "taskop-operations",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Built-in idempotent operations for taskop: files, apt, systemd, docker, ufw, waits, probes and secret sources",
 	"keywords": [
 		"taskop",
@@ -9,6 +9,13 @@
 		"provisioning",
 		"configuration-management"
 	],
+	"homepage": "https://github.com/idoleg/taskop/tree/main/packages/taskop-operations#readme",
+	"bugs": "https://github.com/idoleg/taskop/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/idoleg/taskop.git",
+		"directory": "packages/taskop-operations"
+	},
 	"license": "MIT",
 	"type": "module",
 	"engines": {
@@ -25,6 +32,7 @@
 		"!src/reference",
 		"README.md",
 		"REFERENCE.md",
+		"CHANGELOG.md",
 		"LICENSE"
 	],
 	"exports": {
@@ -32,7 +40,8 @@
 			"taskop-source":"./src/index.ts",
 			"types": "./dist/index.d.ts",
 			"default": "./dist/index.js"
-		}
+		},
+		"./package.json": "./package.json"
 	},
 	"scripts": {
 		"start": "tsc --project tsconfig.build.json --watch",

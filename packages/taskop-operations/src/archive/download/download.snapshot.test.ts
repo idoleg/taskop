@@ -75,9 +75,12 @@ describe('archive.download', () => {
 
 	it('not an archive', async () => {
 		const transport = host().on('tar --warning=no-file-changed', { stdoutBuffer: Buffer.from('not a tar archive') });
+		// GNU tar and bsdtar reject it with different codes and messages: the snapshot takes one recorded answer, and
+		// download.test.ts checks that the real local tar rejects it
+		const localTransport = createFakeTransport().on('tar -tzf', { exitCode: 2, stderr: fixture('tar/check.not-gzip') });
 		const snapshot = await snapshotSteps(
 			async (ctx) => archive(ctx).download({ path: '/srv/app', localPath: path.join(directory, 'broken.tar.gz') }),
-			{ transport, localTransport: createLocalTransport(), rootDirectory: directory },
+			{ transport, localTransport, rootDirectory: directory },
 		);
 
 		await expect(snapshot.text).toMatchFileSnapshot('__snapshots__/download.invalid.snap.txt');

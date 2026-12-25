@@ -1,9 +1,11 @@
+/** Where a console reporter writes: `process.stdout` fits, and so does any object with `write`. */
 export interface ConsoleOutput {
 	write: (text: string) => unknown;
 	readonly isTTY?: boolean;
 	readonly columns?: number;
 }
 
+/** Options of `createConsoleReporter`; only `output` is required, the rest follow from it. */
 export interface ConsoleReporterOptions {
 	readonly output: ConsoleOutput;
 	// where the errors of a rejected run go, with colors of its own; `output` by default

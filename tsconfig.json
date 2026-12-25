@@ -5,6 +5,7 @@
 	},
 	"include": [
 		"eslint.base.ts",
-		"eslint.config.ts"
+		"eslint.config.ts",
+		"scripts"
 	]
 }

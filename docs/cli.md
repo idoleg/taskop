@@ -246,6 +246,8 @@ the words live in the CLI's message catalogs ([`taskop/src/messages/`](../packag
 `CoreMessages`, `OperationsMessages`, `CliMessages` — a `MessageCatalog` per package, a function per code, checked
 against the packages' code maps, so a new code without a message fails to compile. `renderText(text)` renders a text,
 `renderError(error)` an error with its `caused by` chain; plain strings from user code pass through as they are.
+The catalogs and both functions are exported from `taskop/messages` for other tools
+([the CLI README](../packages/taskop/README.md#package-entries)).
 
 ## Ctrl+C
 

@@ -1,6 +1,6 @@
 {
 	"name": "taskop",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Run tasks on hosts over SSH, with the config and the tasks in TypeScript: the taskop CLI",
 	"keywords": [
 		"taskop",
@@ -9,6 +9,13 @@
 		"automation",
 		"deployment"
 	],
+	"homepage": "https://github.com/idoleg/taskop/tree/main/packages/taskop#readme",
+	"bugs": "https://github.com/idoleg/taskop/issues",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/idoleg/taskop.git",
+		"directory": "packages/taskop"
+	},
 	"license": "MIT",
 	"type": "module",
 	"engines": {
@@ -17,9 +24,21 @@
 	"bin": {
 		"taskop": "./dist/cli/index.js"
 	},
+	"exports": {
+		"./reporters": {
+			"types": "./dist/reporters.d.ts",
+			"default": "./dist/reporters.js"
+		},
+		"./messages": {
+			"types": "./dist/messages.d.ts",
+			"default": "./dist/messages.js"
+		},
+		"./package.json": "./package.json"
+	},
 	"files": [
 		"dist",
 		"README.md",
+		"CHANGELOG.md",
 		"LICENSE"
 	],
 	"scripts": {

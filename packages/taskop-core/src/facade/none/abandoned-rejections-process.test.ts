@@ -42,6 +42,9 @@ const ChildScript = [
 
 // a child that never ends is killed after this
 const ChildTimeoutMs = 20_000;
+// A case starts a `node` process: under a parallel `pnpm check` that can take longer than vitest's 5 s; above the
+// child's timeout so that a hung child is reported by its exit, not by vitest.
+const ProcessTestTimeoutMs = 30_000;
 
 interface ProcessResult {
 	readonly exitCode: number | null;
@@ -49,7 +52,7 @@ interface ProcessResult {
 	readonly stderr: string;
 }
 
-describe('unhandled rejections with two sessions on process (isolation: none)', () => {
+describe('unhandled rejections with two sessions on process (isolation: none)', { timeout: ProcessTestTimeoutMs }, () => {
 	let directory: string;
 
 	beforeEach(() => {

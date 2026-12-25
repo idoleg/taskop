@@ -7,12 +7,15 @@
 		"build": "pnpm --recursive run build",
 		"typecheck": "pnpm build && pnpm --recursive --parallel run typecheck && tsc --project tsconfig.json",
 		"lint": "pnpm build && pnpm --recursive --parallel run lint && pnpm lint:root",
-		"lint:root": "eslint eslint.base.ts eslint.config.ts",
+		"lint:root": "eslint eslint.base.ts eslint.config.ts scripts",
 		"lint:fast": "pnpm build && pnpm --recursive --parallel run lint:fast && pnpm lint:root --cache --cache-strategy content --cache-location node_modules/.cache/eslint/",
 		"test:run": "pnpm build && pnpm --recursive --parallel run test:run",
-		"check": "pnpm build && pnpm --recursive --parallel run typecheck && tsc --project tsconfig.json && pnpm --recursive --parallel run lint && pnpm lint:root && pnpm --recursive --parallel run test:run"
+		"check": "pnpm build && pnpm --recursive --parallel run typecheck && tsc --project tsconfig.json && pnpm --recursive --parallel run lint && pnpm lint:root && pnpm --recursive --parallel run test:run",
+		"smoke:packages": "node scripts/smoke-packages.ts"
 	},
 	"devDependencies": {
+		"@arethetypeswrong/cli": "catalog:",
+		"@changesets/cli": "catalog:",
 		"@eslint/js": "catalog:",
 		"@stylistic/eslint-plugin": "catalog:",
 		"@types/node": "catalog:",
@@ -23,6 +26,7 @@
 		"eslint-plugin-perfectionist": "catalog:",
 		"globals": "catalog:",
 		"jiti": "catalog:",
+		"publint": "catalog:",
 		"typescript": "catalog:",
 		"typescript-eslint": "catalog:"
 	},

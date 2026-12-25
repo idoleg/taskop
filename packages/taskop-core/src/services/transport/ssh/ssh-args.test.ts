@@ -173,9 +173,12 @@ describe('jump host through ProxyCommand', () => {
 		spawnSync('rsync', buildRsyncArguments(fakeSshDirectory, target), { env: { ...fakeSshEnvironment(), TASKOP_ARGS_FILE: argsFile } });
 
 		const args = (await readFile(argsFile, 'utf8')).split('\0');
-		const expected = [...buildSshOptions(web2, rsyncControl), 'root@10.0.0.2'];
+		const options = buildSshOptions(web2, rsyncControl);
 
-		expect(args.slice(0, expected.length)).toEqual(expected);
+		expect(args.slice(0, options.length)).toEqual(options);
+		// rsync 3.x splits the destination into `-l root 10.0.0.2` for the remote shell, openrsync (macOS) keeps it whole;
+		// the remote command starts with its own `rsync`
+		expect([['root@10.0.0.2'], ['-l', 'root', '10.0.0.2']]).toContainEqual(args.slice(options.length, args.indexOf('rsync')));
 	});
 });
 
