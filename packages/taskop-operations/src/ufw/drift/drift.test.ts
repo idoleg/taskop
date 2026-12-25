@@ -30,6 +30,6 @@ describe('ufw.drift', () => {
 			unmanaged: ['ufw limit 2200/tcp'],
 		});
 		expect(transport.calls.every((call) => call.kind === 'exec')).toBe(true);
-		expect(transport.scripts().some((script) => /^ufw (allow|delete|default)/.test(script))).toBe(false);
+		expect(transport.texts().some((script) => /^ufw (allow|delete|default)/.test(script))).toBe(false);
 	});
 });

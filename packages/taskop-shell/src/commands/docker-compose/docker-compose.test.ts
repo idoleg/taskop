@@ -3,8 +3,10 @@ import { tmpdir } from 'node:os';
 
 import { describe, expect, it } from 'vitest';
 
+import { toScript } from '../../shell/index.ts';
 import { fixture } from '../../testing.ts';
 
+import type { RawShell } from '../../shell/index.ts';
 import { dockerLoginCheck, dockerPublishedPorts, dockerRun } from '../docker/index.ts';
 
 import {
@@ -184,22 +186,22 @@ describe('the scripts of the state through bash', () => {
 }`;
 
 	// the scripts only `cd` into the project directory: any existing one will do
-	const runScript = (script: string): string =>
-		execFileSync('bash', ['-c', `set -euo pipefail; ${FakeDocker}\n${script}`], { encoding: 'utf8' });
+	const runScript = (command: RawShell): string =>
+		execFileSync('bash', ['-c', `set -euo pipefail; ${FakeDocker}\n${toScript(command)}`], { encoding: 'utf8' });
 
 	const Temporary = { projectDirectory: tmpdir(), files: ['compose.yml'] };
 
 	it('every image once, its digest in the registry and the ones it was pulled with', () => {
-		expect(dockerRegistryImages.parse(output(runScript(dockerRegistryImages.build(Temporary).text)), Temporary)).toEqual([
+		expect(dockerRegistryImages.parse(output(runScript(dockerRegistryImages.build(Temporary))), Temporary)).toEqual([
 			{ image: 'api:2', registryDigest: 'sha256:registry', pulledDigests: ['sha256:pulled'] },
 			{ image: 'postgres:16', registryDigest: '', pulledDigests: ['sha256:pulled'] },
 		]);
 	});
 
 	it('the containers by the ids of compose, the ids of the references; a missing image is no failure', () => {
-		expect(dockerComposeContainers.parse(output(runScript(dockerComposeContainers.build(Temporary).text)), Temporary))
+		expect(dockerComposeContainers.parse(output(runScript(dockerComposeContainers.build(Temporary))), Temporary))
 			.toEqual([{ name: 'app-api-1', service: 'api', configHash: 'old-hash', imageId: 'sha256:1', reference: 'api:2' }]);
-		expect(dockerImageIds.parse(output(runScript(dockerImageIds.build(['api:2', 'postgres:16']).text)), []))
+		expect(dockerImageIds.parse(output(runScript(dockerImageIds.build(['api:2', 'postgres:16']))), []))
 			.toEqual(new Map([['api:2', 'sha256:2'], ['postgres:16', null]]));
 	});
 });

@@ -49,7 +49,7 @@ const executeProcess = async (
 ): Promise<CommandResult> => {
 	const command = startCommand(services, {
 		stepId,
-		command: display.text,
+		command: display,
 		name,
 		readOnly,
 		quiet,
@@ -73,7 +73,7 @@ const executeProcess = async (
 	return result;
 };
 
-const toFailure = (command: ExecuteShellOptions, shell: RawShell, result: CommandResult): CommandFailedError => {
+const toFailure = (command: ExecuteShellOptions, display: string, result: CommandResult): CommandFailedError => {
 	const { ctx, services, options, transport, commandName } = command;
 	const { masker, events } = services;
 	const errorOptions = result.stopReason === 'aborted' ? abortCause(ctx.signal) : undefined;
@@ -81,7 +81,7 @@ const toFailure = (command: ExecuteShellOptions, shell: RawShell, result: Comman
 	return new CommandFailedError(
 		{
 			name: commandName,
-			command: masker.mask(shell.text),
+			command: masker.mask(display),
 			exitCode: result.exitCode,
 			stopReason: result.stopReason,
 			stdout: options.secretStdout ? '' : masker.mask(result.stdout),
@@ -95,14 +95,14 @@ const toFailure = (command: ExecuteShellOptions, shell: RawShell, result: Comman
 
 const SuccessExitCodes: readonly number[] = [0];
 
-const plainScript = (shell: RawShell): EnvScript => ({ script: shell, display: shell, viaStdin: false, remoteSecrets: [] });
+const plainScript = (shell: RawShell): EnvScript => ({ script: shell, display: shell.text, viaStdin: false, remoteSecrets: [] });
 
 // Conditions are read-only checks inside the same step; a stopped check is an error, not "condition is false".
 const testCondition = async (command: ExecuteShellOptions, shell: RawShell, stepId?: number): Promise<boolean> => {
 	const result = await executeProcess(command, plainScript(shell), { readOnly: true, quiet: true, stepId, condition: true });
 
 	if (result.exitCode === null) {
-		throw toFailure(command, shell, result);
+		throw toFailure(command, shell.text, result);
 	}
 
 	return result.exitCode === 0;
@@ -179,12 +179,12 @@ const prepareRemoteSecrets = async (command: ExecuteShellOptions, secrets: reado
 	);
 };
 
-const stepNameOf = ({ ctx, options }: ExecuteShellOptions, display: RawShell, readOnly: boolean): string => {
-	const stepName = options.name ?? display.text;
+const stepNameOf = ({ ctx, options }: ExecuteShellOptions, display: string, readOnly: boolean): string => {
+	const stepName = options.name ?? display;
 
 	// a changing command does not run in `--check`, so no command line says what the step would do
-	if (ctx.mode.check && !readOnly && stepName !== display.text) {
-		return `${stepName}: ${display.text}`;
+	if (ctx.mode.check && !readOnly && stepName !== display) {
+		return `${stepName}: ${display}`;
 	}
 
 	return stepName;
@@ -252,7 +252,7 @@ export const executeScript = async (command: ExecuteShellOptions, shell: RawShel
 	const timeoutMs = options.timeout === undefined ? ctx.mode.timeoutMs : parseDuration(options.timeout);
 
 	if (readOnlyPhase !== undefined && !readOnly) {
-		throw new PreflightMutationError(services.masker.mask(envScript.display.text), readOnlyPhase);
+		throw new PreflightMutationError(services.masker.mask(envScript.display), readOnlyPhase);
 	}
 
 	return runStep(services, {

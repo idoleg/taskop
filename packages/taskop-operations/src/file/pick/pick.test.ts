@@ -52,7 +52,7 @@ describe('file.pick on a host', () => {
 		]);
 		expect(questions[0]).toMatchObject({ options: [{ value: 'here' }, { value: 'directory:app' }, { value: 'directory:data' }] });
 		expect(questions[1]).toMatchObject({ options: [{ value: 'up' }, { value: 'here' }, { value: 'file:compose.yml' }] });
-		expect(transport.scripts()).toHaveLength(4);
+		expect(transport.texts()).toHaveLength(4);
 	});
 
 	it('start `~`: begins in the home of the user and still goes up to root; every step is transient, the answer is logged', async () => {
@@ -77,7 +77,7 @@ describe('file.pick on a host', () => {
 		expect(questions[2]).toMatchObject({ options: [{ value: 'here' }, { value: 'directory:etc' }, { value: 'directory:home' }] });
 		expect(events.some((event) => event.type === 'log' && event.message === 'What to download: /etc')).toBe(true);
 		// the home comes from the facts: no command of its own, only the 14 commands of the facts and the listings
-		expect(transport.scripts().filter((script) => !script.startsWith('find -H '))).toHaveLength(14);
+		expect(transport.texts().filter((script) => !script.startsWith('find -H '))).toHaveLength(14);
 	});
 
 	it.each([

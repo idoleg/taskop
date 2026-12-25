@@ -18,7 +18,7 @@ describe('file.block', () => {
 
 		expect(await file(ctx).block({ path: '/home/deploy/.ssh/authorized_keys', name: 'ci', state: 'absent' }))
 			.toMatchObject({ status: 'would-change', diff: { hunks: [removed] } });
-		expect(transport.scripts().some((script) => script.startsWith('cat >'))).toBe(false);
+		expect(transport.texts().some((script) => script.startsWith('cat >'))).toBe(false);
 	});
 
 	it('fails for a missing file and for a bad name before any command', async () => {
@@ -29,6 +29,6 @@ describe('file.block', () => {
 			.rejects.toMatchObject({ code: 'operations.file.not-found', details: { path: '/etc/hosts', operation: 'file.block' } });
 		await expect(file(ctx).block({ path: '/etc/hosts', name: '', content: 'x' }))
 			.rejects.toMatchObject({ code: 'operations.file.block-invalid-name', details: { name: '' } });
-		expect(transport.scripts()).toHaveLength(1);
+		expect(transport.texts()).toHaveLength(1);
 	});
 });

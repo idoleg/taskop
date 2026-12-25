@@ -6,6 +6,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { OutputFormatError } from '../output/index.ts';
+import { toScript } from '../shell/index.ts';
 import { fixture } from '../testing.ts';
 
 import { ProgramNotFound } from './command.constants.ts';
@@ -143,7 +144,7 @@ describe('readFile', () => {
 	it('through bash: a missing file and a directory are not files, the path stays one argument', () => {
 		const directory = mkdtempSync(path.join(tmpdir(), 'taskop-read-file-'));
 		const run = (target: string): { status: number | null; stdout: string } => {
-			const result = spawnSync('bash', ['-c', readFile.build(target).text], { encoding: 'utf8' });
+			const result = spawnSync('bash', ['-c', toScript(readFile.build(target))], { encoding: 'utf8' });
 
 			return { status: result.status, stdout: result.stdout };
 		};
@@ -176,9 +177,9 @@ describe('opensslCertificate', () => {
 
 describe('the scripts are valid bash', () => {
 	it.each([
-		['rebootRequiredFile', rebootRequiredFile.build().text],
-		['readFile', readFile.build('/etc/hostname').text],
-		['opensslCertificate', opensslCertificate.build({ port: 443, host: 'example.com' }).text],
+		['rebootRequiredFile', toScript(rebootRequiredFile.build())],
+		['readFile', toScript(readFile.build('/etc/hostname'))],
+		['opensslCertificate', toScript(opensslCertificate.build({ port: 443, host: 'example.com' }))],
 	])('%s', (_, script) => {
 		expect(() => execFileSync('bash', ['-n', '-c', script])).not.toThrow();
 	});

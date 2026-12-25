@@ -19,7 +19,7 @@ const Refused: FakeResponse = { exitCode: 255, stderr: 'ssh: connect to host 10.
 const bootstrapConnection: SshConnection = { host: '10.0.0.1', port: 22, user: 'root' };
 const regularConnection: SshConnection = { host: '10.0.0.1', port: 2222, user: 'root' };
 
-const command = (script: string): RemoteCommand => createRemoteCommand(new RawShell(script, false));
+const command = (script: string): RemoteCommand => createRemoteCommand(new RawShell([{ kind: 'code', text: script }], false));
 
 interface Harness {
 	readonly bootstrap: FakeTransport;
@@ -76,7 +76,7 @@ describe('createHostTransport', () => {
 
 		expect(host.connections.pending()).toBeUndefined();
 		expect(host.connections.current()).toBe('regular');
-		expect(only.scripts()).toEqual(['true']);
+		expect(only.texts()).toEqual(['true']);
 	});
 
 	it('a bootstrap connection equal to the regular one is no bootstrap connection; one differing in become is, without a switch', () => {
@@ -104,8 +104,8 @@ describe('createHostTransport', () => {
 		await host.transport.exec(command('echo two'));
 
 		expect(first.exitCode).toBe(0);
-		expect(bootstrap.scripts()).toEqual(['echo one']);
-		expect(regular.scripts()).toEqual(['echo one', 'echo two']);
+		expect(bootstrap.texts()).toEqual(['echo one']);
+		expect(regular.texts()).toEqual(['echo one', 'echo two']);
 		expect(fallbacks).toEqual([[
 			{ host: '10.0.0.1', port: 22, user: 'root' },
 			{ host: '10.0.0.1', port: 2222, user: 'root' },
@@ -149,7 +149,10 @@ describe('createHostTransport', () => {
 		await host.transport.disconnect();
 
 		expect(bootstrap.calls).toEqual([{ kind: 'disconnect' }]);
-		expect(regular.calls).toEqual([{ kind: 'exec', script: 'echo after', input: undefined }, { kind: 'disconnect' }]);
+		expect(regular.calls).toEqual([
+			{ kind: 'exec', text: 'echo after', script: 'echo after', input: undefined },
+			{ kind: 'disconnect' },
+		]);
 		expect(fallbacks).toEqual([]);
 		expect(host.connections.pending()).toBeUndefined();
 	});
@@ -168,7 +171,7 @@ describe('createHostTransport', () => {
 		const directory = await mkdtemp(path.join(os.tmpdir(), 'taskop-host-download-'));
 
 		try {
-			await host.transport.download(new RawShell('tar -czf - /var/lib/app', false), path.join(directory, 'archive.tar.gz.part'));
+			await host.transport.download(command('tar -czf - /var/lib/app'), path.join(directory, 'archive.tar.gz.part'));
 
 			expect(bootstrap.calls.map((call) => call.kind)).toEqual(['exec']);
 			expect(regular.calls.map((call) => call.kind)).toEqual(['exec', 'download']);

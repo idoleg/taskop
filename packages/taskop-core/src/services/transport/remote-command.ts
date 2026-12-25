@@ -1,19 +1,23 @@
-import { quoteShellArgument } from 'taskop-shell';
+import { quoteShellArgument, toScript } from 'taskop-shell';
 import type { RawShell } from 'taskop-shell';
 
+/** A command for a transport: `script` is what runs, `text` what people see of it. */
 export interface RemoteCommand {
-	// the command as written in the task, with values already quoted: shown in logs and `--check`
+	// the command as written in the task, with values quoted: logs, `--check`, errors, the rules of the fake transport
+	readonly text: string;
+	// what runs: the values in a prologue of variables, the code referring to them (`toScript`)
 	readonly script: string;
 	readonly unescaped: boolean;
 	// the script holds a secret: it goes to `bash -s` through stdin instead of the argv of `bash -c`
 	readonly viaStdin?: boolean;
 }
 
-export const createRemoteCommand = (shell: RawShell, { viaStdin = false }: { viaStdin?: boolean } = {}): RemoteCommand => ({
-	script: shell.text,
-	unescaped: shell.unescaped,
-	...(viaStdin ? { viaStdin } : {}),
-});
+/** The command a transport gets for a `RawShell`: its text for people and `toScript` of it to run. */
+export const createRemoteCommand = (shell: RawShell, options: { viaStdin?: boolean } = {}): RemoteCommand => {
+	const viaStdin = options.viaStdin === true ? true : undefined;
+
+	return { text: shell.text, script: toScript(shell), unescaped: shell.unescaped, viaStdin };
+};
 
 export const toStrictScript = (script: string): string => `set -euo pipefail; ${script}`;
 

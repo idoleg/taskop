@@ -8,7 +8,8 @@
 		"typecheck": "pnpm build && pnpm --recursive --parallel run typecheck",
 		"lint": "pnpm build && pnpm --recursive --parallel run lint",
 		"test:run": "pnpm build && pnpm --recursive --parallel run test:run",
-		"check": "pnpm build && pnpm --recursive --parallel run typecheck && pnpm --recursive --parallel run lint && pnpm --recursive --parallel run test:run"
+		"check": "pnpm build && pnpm --recursive --parallel run typecheck && pnpm --recursive --parallel run lint && pnpm --recursive --parallel run test:run",
+		"test:shells": "pnpm --filter taskop-shell run test:shells"
 	},
 	"devDependencies": {
 		"@eslint/js": "catalog:",

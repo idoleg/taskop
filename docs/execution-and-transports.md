@@ -18,9 +18,10 @@ Services never appear in task code; tests replace them through `/testing` ([test
 
 ## Commands
 
-`remote` and `local` are tagged templates over the shell layer's `rawShell`: interpolated values are quoted as single
-arguments, arrays become several arguments, and `raw(…)` and nested `RawShell` are inserted as they are. A
-`SecretValue` can't be an argument ([secrets.md](secrets.md#masking)). Catalog commands go through
+`remote` and `local` are tagged templates over the shell layer's `rawShell`: interpolated values reach the host as
+variables, each one word, arrays become several words, and `raw(…)` and nested `RawShell` are inserted as they are. A
+`SecretValue` can't be an argument ([secrets.md](secrets.md#masking)). Where a value may go in a template and what
+this doesn't protect against: [shell-safety.md](shell-safety.md). Catalog commands go through
 `invoke(ctx, command, args)`, which builds, runs and parses them with the command's own exit codes and output format
 ([shell reference](../packages/taskop-shell/REFERENCE.md)).
 
@@ -39,11 +40,20 @@ keeps them), `secretStdout` (stdout never reaches events),
 `Duration`; without it the run's `mode.timeoutMs` applies, and without that there is no timeout; `0` disables it. A failed
 command throws `CommandFailedError` with the command, the exit code and the tail of stderr.
 
-Each script runs as `bash -c '<set -euo pipefail; script>'` on the host
-([`services/transport/remote-command.ts`](../packages/taskop-core/src/services/transport/remote-command.ts)); with `become`
-it is prefixed with `sudo -n`, which fails at once instead of waiting for a password. `env` values are exported in the
-script. A local `SecretValue` in `env` sends the script through stdin (`bash -s`), so the value never appears in the
-process list; that is why it can't be combined with `input`. Remote secrets in `env` are computed on the host itself
+### What runs
+
+A transport gets a `RemoteCommand` (`createRemoteCommand(shell)`,
+[`services/transport/remote-command.ts`](../packages/taskop-core/src/services/transport/remote-command.ts)): `text`, the
+command as written with its values quoted, which the console, the log, `--check`, errors and the fake transport see;
+and `script`, `toScript` of it, which runs — the values in a prologue of variables, the code referring to them, so no
+value is parsed as code ([shell-safety.md](shell-safety.md#what-runs)). The executed script is not logged; its
+prologue line holds the values, a secret in `env` too, and is never shown. A custom `Transport` runs `script`, never
+`text`.
+
+Each script runs as `bash -c '<set -euo pipefail; script>'` on the host; with `become` it is prefixed with `sudo -n`,
+which fails at once instead of waiting for a password. `env` values are exported in the script. A local `SecretValue`
+in `env` sends the script through stdin (`bash -s`), so the value never appears in the process list; that is why it
+can't be combined with `input`. Remote secrets in `env` are computed on the host itself
 ([secrets.md](secrets.md#remote-sources)).
 
 ### `defineCommand`
@@ -60,8 +70,9 @@ programs it needs, checked before the first run), `exitCodes` (codes that are an
 
 ```ts
 interface Transport {
-	exec(command, { input?, signal?, timeoutMs?, onLine?, multiplex? }): Promise<CommandResult>;
-	download(…); sync(…);
+	exec(command: RemoteCommand, { input?, signal?, timeoutMs?, onLine?, multiplex? }): Promise<CommandResult>;
+	download(command: RemoteCommand, localPath, { signal?, timeoutMs?, onLine? }): Promise<TransportDownloadResult>;
+	sync(…);
 	keptConnections(); disconnect(); close();
 }
 ```

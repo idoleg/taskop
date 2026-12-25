@@ -59,7 +59,7 @@ describe('docker.compose', () => {
 			title: { code: 'operations.docker.compose-plan-title', params: { projectDirectory: '/root/app' } },
 			rows: [plannedChangeRow({ kind: 'container', name: 'app-vector-1', action: 'recreate', reasons: ['image', 'config'] })],
 		}));
-		expect(transport.scripts().some((script) => script.includes(' up -d') && !script.includes('--dry-run'))).toBe(false);
+		expect(transport.texts().some((script) => script.includes(' up -d') && !script.includes('--dry-run'))).toBe(false);
 		expect(events.filter((event) => event.type === 'command.started').every((event) => event.readOnly)).toBe(true);
 	});
 
@@ -77,8 +77,8 @@ describe('docker.compose', () => {
 			const { ctx } = createTestContext({ transport });
 
 			expect(await docker(ctx).compose(Always)).toMatchObject({ status: 'ok', planned: [] });
-			expect(transport.scripts()[0]).not.toContain('--pull');
-			expect(transport.scripts()).toHaveLength(2);
+			expect(transport.texts()[0]).not.toContain('--pull');
+			expect(transport.texts()).toHaveLength(2);
 		});
 
 		it('a newer image: a pull and a recreate in the plan, then `up --pull always`', async () => {
@@ -110,7 +110,7 @@ describe('docker.compose', () => {
 					plannedChangeRow({ kind: 'container', name: 'app-api-1', action: 'recreate', reasons: ['registry'] }),
 				]),
 			}));
-			expect(transport.scripts().at(-1)).toBe(dockerComposeUp.build(composeUpArgs(Always)).text);
+			expect(transport.texts().at(-1)).toBe(dockerComposeUp.build(composeUpArgs(Always)).text);
 		});
 
 		it('a registry that did not answer: a warning, and `up` runs', async () => {
@@ -125,7 +125,7 @@ describe('docker.compose', () => {
 				level: 'warn',
 				message: { code: 'operations.docker.registry-unchecked', params: { images: [`${Api}:latest`] } },
 			}));
-			expect(transport.scripts().at(-1)).toBe(dockerComposeUp.build(composeUpArgs(Always)).text);
+			expect(transport.texts().at(-1)).toBe(dockerComposeUp.build(composeUpArgs(Always)).text);
 		});
 	});
 

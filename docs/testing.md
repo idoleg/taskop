@@ -35,7 +35,7 @@ Test **your decisions**, not taskop's:
 |---|---|
 | A pure helper (rendering a config file, computing a value) | a plain unit test |
 | An own command: parsing, building | `command.parse(output, args)` on a fixture, `command.build(args).text` |
-| A task or an operation: what it runs, asks and reports | `runTestTask` / `createTestContext` with a fake transport; assert on `transport.scripts()`, `events`, `interaction.requests` |
+| A task or an operation: what it runs, asks and reports | `runTestTask` / `createTestContext` with a fake transport; assert on `transport.texts()`, `events`, `interaction.requests` |
 | What code does to a host, as a whole, in several host states | `snapshotSteps` + `toMatchFileSnapshot` |
 | A preflight check | `runTestCheck` |
 | The config | `validateConfig(config)`, `validateConfigVars(config)`, `createPlan(validated, selection)` |
@@ -44,9 +44,11 @@ Test **your decisions**, not taskop's:
 
 - **`taskop-core/testing`** ([`src/testing.ts`](../packages/taskop-core/src/testing.ts)) — core fakes:
   - `createFakeTransport()` — answers commands by rules: `.on(matcher, response)` where a matcher is a substring, a
-    `RegExp` or a function of the script text, and a response is `{ stdout, stderr, exitCode, stopReason }` (or a
-    function of the script); the **first** matching rule wins, in the order of `.on` calls; commands without a rule
-    succeed with empty output; `calls`, `scripts()`, `isClosed()` show what ran;
+    `RegExp` or a function of the command text, and a response is `{ stdout, stderr, exitCode, stopReason }` (or a
+    function of the text); the **first** matching rule wins, in the order of `.on` calls; commands without a rule
+    succeed with empty output; `calls`, `texts()`, `isClosed()` show what ran. As in a `RemoteCommand`, a call's
+    `text` is the command for people, values quoted, as the log shows it, and what rules and `texts()` see; its
+    `script` is what a real transport would run, `toScript` of the command ([shell-safety.md](shell-safety.md#what-runs));
     `setSyncChanges`, `setKeptConnections` fake rsync and kept masters
     ([`services/transport/transport.fake.ts`](../packages/taskop-core/src/services/transport/transport.fake.ts));
   - `createFakeRuntime({ remote, local, runProcess })` — a runtime for `startRun`/`createTaskop` without ssh or local
@@ -113,7 +115,7 @@ A fake transport is a host in a known state. Describe the state, not the command
 
 - one helper per state, named after it — `updatedHost('two-hours')`, `hostWithFile(content)` — shared by the tests of
   everything that looks at that state;
-- match commands with `matches(command)` rather than a substring of the script, so a change in quoting or flags doesn't
+- match commands with `matches(command)` rather than a substring of the text, so a change in quoting or flags doesn't
   break the rule;
 - answer with real output from a [fixture](#fixtures), not a string typed into the test;
 - `answerFacts` and `answerRebootStatus` for facts and reboot status, instead of rules for each of their commands.
@@ -130,8 +132,8 @@ for the same command. A test that needs a variation either passes it to the help
 
 A command without a rule **succeeds with empty output**. That keeps tests short, but a forgotten rule makes code see an
 empty, successful answer, so check what ran. For code that calls built-in operations or commands, don't assert the exact
-list of `transport.scripts()` — it changes with every change inside them; check what matters with a predicate
-(`expect(transport.scripts().some(matches(aptGetInstall))).toBe(true)`) or take a [step snapshot](#step-snapshots).
+list of `transport.texts()` — it changes with every change inside them; check what matters with a predicate
+(`expect(transport.texts().some(matches(aptGetInstall))).toBe(true)`) or take a [step snapshot](#step-snapshots).
 An exact list is fine for code that runs only your own commands.
 
 ## Step snapshots
@@ -154,7 +156,7 @@ it.each<UpdateAge>(['fresh', 'two-hours', 'missing-stamp'])('%s', async (age) =>
 # test-host: test-host:22, become: no
 
 ▸ apt update
-  $ apt update age: echo $(( $(date +%s) - … ))  [read]
+  $ apt update age: stamp=$(stat -c %Y /var/lib/apt/periodic/update-success-stamp 2>/dev/null || echo 0); echo $(( $(date +%s) - stamp ))  [read]
     → ok
   $ apt-get update: apt-get -o DPkg::Lock::Timeout=300 update && …
     → changed
@@ -202,9 +204,9 @@ parsers are tested on exact whitespace. A response reused by several tests is a 
 | Do | Don't |
 |---|---|
 | Describe a host state with one named helper and reuse it | Copy the same `.on(…)` rules into every test |
-| Match with `matches(command)` | Match on a long substring of the script, which breaks on any change of quoting |
+| Match with `matches(command)` | Match on a long substring of the text, which breaks on any change of quoting |
 | Answer with fixtures of real output | Type output into the test by hand; parsers then pass on output no host prints |
-| Assert on outcomes: statuses, events, questions, `transport.scripts().some(matches(command))` | Assert on private helpers or internal call order, or on the exact `transport.scripts()` of code that calls built-in operations |
+| Assert on outcomes: statuses, events, questions, `transport.texts().some(matches(command))` | Assert on private helpers or internal call order, or on the exact `transport.texts()` of code that calls built-in operations |
 | Snapshot what reaches the host, one file per state | One giant snapshot of everything, or a snapshot nobody reads in review |
 | Check that secrets are absent: `expect(JSON.stringify(events)).not.toContain(secret)` | Assume masking covers values you never passed through `maskSecret` ([secrets.md](secrets.md#how-secrets-leak)) |
 | Test check mode and the non-interactive case of code that changes or asks | Test only the happy path in a terminal |

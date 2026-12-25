@@ -1,92 +1,96 @@
 import type { ShellValueType } from '../errors/index.ts';
 
 import { RawShell } from './raw-shell.ts';
+import type { ShellPart } from './raw-shell.types.ts';
+import { ShellScriptArgument } from './script-argument.ts';
 import { ShellArgumentError } from './shell-argument-error.ts';
-import { quoteShellArgument } from './shell-quote.ts';
+
+export interface TemplateParts {
+	readonly parts: readonly ShellPart[];
+	// the number of the `${}` each value part came from, nested ones too, from 1
+	readonly positions: readonly number[];
+}
 
 const describeValue = (value: unknown): ShellValueType => {
 	if (value === null) {
 		return 'null';
 	}
 
-	return Array.isArray(value) ? 'nested-array' : typeof value;
+	if (Array.isArray(value)) {
+		return 'nested-array';
+	}
+
+	const type = typeof value;
+
+	// a finite number is a valid value: only `NaN` and `Infinity` get here
+	return type === 'number' ? 'non-finite-number' : type;
 };
 
-const formatScalar = (value: unknown, position: number): string => {
-	if (value instanceof RawShell) {
-		return value.text;
+const itemParts = (item: unknown, position: number): readonly ShellPart[] => {
+	if (item instanceof RawShell) {
+		return item.parts;
 	}
 
-	if (typeof value === 'number' && Number.isFinite(value)) {
-		return String(value);
+	if (item instanceof ShellScriptArgument) {
+		return [{ kind: 'script', shell: item.shell }];
 	}
 
-	if (typeof value === 'string') {
-		if (value.includes('\0')) {
-			throw new ShellArgumentError('shell.value.nul', { position });
+	// digits, a sign, a point and an exponent can't run anything: a number goes in as a code part, as it is
+	if (typeof item === 'number' && Number.isFinite(item)) {
+		return [{ kind: 'code', text: String(item) }];
+	}
+
+	// NUL is rejected by the `RawShell` constructor, for hand-built parts too
+	if (typeof item === 'string') {
+		return [{ kind: 'value', value: item, bypassed: false }];
+	}
+
+	throw new ShellArgumentError('shell.value.type', { position, type: describeValue(item) });
+};
+
+/** The parts of a template: its literals as code, its values formatted, nested commands spread. */
+export const templateParts = (strings: readonly string[], values: readonly unknown[]): TemplateParts => {
+	const parts: ShellPart[] = [];
+	const positions: number[] = [];
+
+	const appendCode = (text: string): void => {
+		if (text !== '') {
+			parts.push({ kind: 'code', text });
 		}
+	};
 
-		return quoteShellArgument(value);
-	}
+	appendCode(strings[0]);
+	values.forEach((value, index) => {
+		const position = index + 1;
+		const items: readonly unknown[] = Array.isArray(value) ? value : [value];
 
-	throw new ShellArgumentError('shell.value.type', { position, type: describeValue(value) });
-};
-
-export const formatValue = (value: unknown, position: number): string => (
-	Array.isArray(value)
-		? value.map((item) => formatScalar(item, position)).join(' ')
-		: formatScalar(value, position)
-);
-
-export const containsUnescaped = (value: unknown): boolean => (
-	Array.isArray(value) ? value.some(containsUnescaped) : value instanceof RawShell && value.unescaped
-);
-
-export const bypassedOf = (value: unknown): readonly string[] => {
-	if (Array.isArray(value)) {
-		return value.flatMap(bypassedOf);
-	}
-
-	return value instanceof RawShell ? value.bypassed : [];
-};
-
-export const containsEscaped = (value: unknown): boolean => {
-	if (Array.isArray(value)) {
-		return value.some(containsEscaped);
-	}
-
-	return typeof value === 'string' || (value instanceof RawShell && value.escapedValues);
-};
-
-// What the context check reads in place of a value: a ready fragment is code and changes the context,
-// a quoted value is one word. `offsets` — where the values whose context matters start.
-export interface ValueSource {
-	readonly code: string;
-	readonly offsets: readonly number[];
-}
-
-// Any word character: it only has to keep the value a word for the lexer.
-const ValuePlaceholder = 'v';
-
-export const valueSource = (value: unknown): ValueSource => {
-	const items: readonly unknown[] = Array.isArray(value) ? value : [value];
-
-	return items.reduce<ValueSource>(
-		(source, item, index) => {
-			const separator = index === 0 ? '' : ' ';
-			const offset = source.code.length + separator.length;
-
-			if (item instanceof RawShell) {
-				return {
-					code: `${source.code}${separator}${item.text}`,
-					offsets: item.escapedValues ? [...source.offsets, offset] : source.offsets,
-				};
+		items.forEach((item, itemIndex) => {
+			if (itemIndex > 0) {
+				appendCode(' ');
 			}
 
-			return typeof item === 'string'
-				? { code: `${source.code}${separator}${ValuePlaceholder}`, offsets: [...source.offsets, offset] }
-				: { code: `${source.code}${separator}${String(item)}`, offsets: source.offsets };
-		},
-		{ code: '', offsets: [] },
-	);
+			itemParts(item, position).forEach((part) => {
+				if (part.kind !== 'code') {
+					positions.push(position);
+				}
+
+				parts.push(part);
+			});
+		});
+		appendCode(strings[index + 1]);
+	});
+
+	return { parts, positions };
+};
+
+export const containsUnescaped = (value: unknown): boolean => {
+	if (Array.isArray(value)) {
+		return value.some(containsUnescaped);
+	}
+
+	if (value instanceof ShellScriptArgument) {
+		return value.shell.unescaped;
+	}
+
+	return value instanceof RawShell && value.unescaped;
 };

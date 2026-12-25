@@ -474,7 +474,8 @@ const ReferenceIntro = [
 	'answer is a `CommandFailedError`; an output `parse` cannot read is an `OutputFormatError` with a `shell.output.*`',
 	'code, its details also name the command and the host. Every command with args may throw `shell.value.nul` or',
 	'`shell.value.type` for an argument that can\'t go into a script (a NUL, a value that is not text or a number);',
-	'`shell.interpolation.*` is a value put inside quotes, a comment or a heredoc of a script template.',
+	'`shell.interpolation.*` is a value put where a script template can\'t refer to it as one exact word: inside',
+	'single quotes, a comment, a quoted heredoc, backticks, arithmetic or `${…}`, or glued to `\\`, `$` or `~`.',
 ].join('\n');
 
 const renderCommand = (source: CommandSource, facts: CommandFacts, typeLink: (name: string) => string): string => {

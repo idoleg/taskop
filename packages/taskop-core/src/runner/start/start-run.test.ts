@@ -283,8 +283,8 @@ describe('startRun', () => {
 		const result = await handle.getResult();
 
 		expect(result.hosts).toMatchObject([{ name: 'web1', status: 'changed' }]);
-		expect(bootstrap.scripts()).toEqual(['true']);
-		expect(regular.scripts()).toEqual(['true', 'echo hello']);
+		expect(bootstrap.texts()).toEqual(['true']);
+		expect(regular.texts()).toEqual(['true', 'echo hello']);
 		expect(events.filter((event) => event.type === 'host.reconnected')).toMatchObject([{
 			hostName: 'web1',
 			from: { host: '10.0.0.1', port: 22, user: 'root' },
@@ -1217,7 +1217,7 @@ describe('startRun', () => {
 
 			expect(events.find((event) => event.type === 'preflight.finished'))
 				.toMatchObject({ ok: false, error: { name: 'PreflightMutationError' } });
-			expect(transport.scripts()).toEqual(['true']);
+			expect(transport.texts()).toEqual(['true']);
 		});
 
 		it('--preflight-only stops after the checks', async () => {
@@ -1292,7 +1292,7 @@ describe('startRun', () => {
 
 			await runTasks({ tasks: [first, second], selection: { hosts: ['web1'] }, transports: { web1: transport } });
 
-			expect(transport.scripts()).toEqual(['true', 'docker compose restart vector traefik', 'systemctl restart ssh']);
+			expect(transport.texts()).toEqual(['true', 'docker compose restart vector traefik', 'systemctl restart ssh']);
 		});
 
 		it('--check: deferred actions are would-change and do not run', async () => {
@@ -1305,7 +1305,7 @@ describe('startRun', () => {
 			});
 
 			expect(timeline(events)).toContain('deferred.finished web1 restart-ssh would-change');
-			expect(transport.scripts()).toEqual(['true']);
+			expect(transport.texts()).toEqual(['true']);
 		});
 	});
 

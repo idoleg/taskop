@@ -18,7 +18,15 @@ const uiLibraryRestriction = {
 
 /** @type { import("eslint").Linter.Config[] } */
 export default [
-	...createBaseConfig(import.meta.dirname),
+	...createBaseConfig(import.meta.dirname, { files: ['src/**/*.ts', 'scripts/**/*.ts'] }),
+
+	// a script of the repository, not of the package: it runs shells in Docker and prints a report
+	{
+		files: ['scripts/**/*.ts'],
+		rules: {
+			'import-x/no-extraneous-dependencies': ['error', { devDependencies: true }],
+		},
+	},
 
 	{
 		files: ['src/**/*.ts'],

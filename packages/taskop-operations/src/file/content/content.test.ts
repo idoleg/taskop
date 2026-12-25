@@ -31,7 +31,7 @@ describe('file.content', () => {
 		expect(result).toMatchObject({ status: 'changed', changed: true });
 		expect(write).toMatchObject({ kind: 'exec', input: SshdConfig });
 		expect(validated).toHaveLength(1);
-		expect(write.kind === 'exec' && write.script).toContain(`cat > ${validated[0]} `);
+		expect(write.kind === 'exec' && write.text).toContain(`cat > ${validated[0]} `);
 	});
 
 	it('a failed validation removes the temporary file and keeps the original', async () => {
@@ -46,7 +46,7 @@ describe('file.content', () => {
 			},
 		})).rejects.toThrow('sshd -t failed');
 
-		const scripts = transport.scripts();
+		const scripts = transport.texts();
 
 		expect(scripts.at(-1)).toMatch(/^rm -f -- \/etc\/ssh\/\.sshd_config\.taskop-\w+$/);
 		expect(scripts.some((script) => script.includes('mv -f'))).toBe(false);
@@ -72,6 +72,6 @@ describe('file.content', () => {
 		const result = await file(ctx).content({ path: '/etc/new', content: 'line\n' });
 
 		expect(result.diff?.hunks[0].lines).toEqual(['+line']);
-		expect(transport.scripts()).toHaveLength(1);
+		expect(transport.texts()).toHaveLength(1);
 	});
 });

@@ -15,7 +15,8 @@ real output of a fixture (`fixtures/<name>.txt`), shortened. Programs a command 
 answer is a `CommandFailedError`; an output `parse` cannot read is an `OutputFormatError` with a `shell.output.*`
 code, its details also name the command and the host. Every command with args may throw `shell.value.nul` or
 `shell.value.type` for an argument that can't go into a script (a NUL, a value that is not text or a number);
-`shell.interpolation.*` is a value put inside quotes, a comment or a heredoc of a script template.
+`shell.interpolation.*` is a value put where a script template can't refer to it as one exact word: inside
+single quotes, a comment, a quoted heredoc, backticks, arithmetic or `${…}`, or glued to `\`, `$` or `~`.
 
 ## Contents
 
@@ -94,7 +95,7 @@ Milliseconds since the last successful `apt-get update` by its stamp; no stamp �
 const result = await invoke(ctx, aptUpdateAge); // → number
 ```
 
-Runs `date`, `stat` ([script](src/commands/apt/apt.ts)) · read-only · errors: exit code ≠ 0
+Runs `stat`, `date` ([script](src/commands/apt/apt.ts)) · read-only · errors: exit code ≠ 0
 
 Result on `apt/update-age.fresh`:
 

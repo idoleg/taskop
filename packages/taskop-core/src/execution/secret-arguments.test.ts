@@ -1,5 +1,5 @@
 import type { RawShell } from 'taskop-shell';
-import { rawShell } from 'taskop-shell';
+import { rawShell, scriptArgument } from 'taskop-shell';
 import { describe, expect, expectTypeOf, it } from 'vitest';
 
 import type { TaskContext } from '../context/index.ts';
@@ -79,6 +79,19 @@ describe('a secret in a command template', () => {
 		expect(transport.calls).toEqual([]);
 	});
 
+	it('with a quote, split across code and values or in a script argument is still found', async () => {
+		const transport = createFakeTransport();
+		const { ctx } = createTestContext({ transport });
+		const quoted = maskSecret(ctx, `it's-a-secret`) as string;
+		const split = maskSecret(ctx, 'split-secret-token') as string;
+
+		await expect(remote(ctx)`${rawShell`tool --token ${quoted}`}`).rejects.toThrow(SecretArgumentError);
+		await expect(remote(ctx)`${rawShell`tool --token split-${'secret-token'}`}`).rejects.toThrow(SecretArgumentError);
+		await expect(remote(ctx)`${rawShell`tool --token ${'split-secret'}${'-token'}`}`).rejects.toThrow(SecretArgumentError);
+		await expect(remote(ctx)`sh -c ${scriptArgument(rawShell`tool ${split}`)}`).rejects.toThrow(SecretArgumentError);
+		expect(transport.calls).toEqual([]);
+	});
+
 	it('unsafeSecretArg inside a RawShell and a secret in env pass', async () => {
 		const transport = createFakeTransport();
 		const { ctx } = createTestContext({ transport });
@@ -87,6 +100,6 @@ describe('a secret in a command template', () => {
 		await remote(ctx)`${rawShell`tool --token ${unsafeSecretArg(token)}`}`;
 		await remote(ctx, { env: { TOKEN: token } })`tool`;
 
-		expect(transport.scripts()).toEqual(['tool --token super-secret-token', 'TOKEN=super-secret-token\nexport TOKEN\ntool']);
+		expect(transport.texts()).toEqual(['tool --token super-secret-token', 'TOKEN=super-secret-token\nexport TOKEN\ntool']);
 	});
 });

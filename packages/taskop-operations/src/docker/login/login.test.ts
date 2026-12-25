@@ -5,14 +5,15 @@ import path from 'node:path';
 
 import { maskSecret } from 'taskop-core';
 import { createFakeTransport, createTestContext } from 'taskop-core/testing';
-import { dockerLogin, dockerLoginCheck } from 'taskop-shell';
+import { dockerLogin, dockerLoginCheck, toScript } from 'taskop-shell';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { docker } from '../docker.operation.ts';
 
 import { loginAuth, loginInput } from './login.utils.ts';
 
-const loginActualCommand = (registry: string): { text: string } => dockerLoginCheck.build(registry);
+// what a transport runs, not the text for people
+const loginCheckScript = (registry: string): string => toScript(dockerLoginCheck.build(registry));
 
 describe('docker.login', () => {
 	const runBash = (script: string, input: string, home: string): number | null => (
@@ -28,7 +29,7 @@ describe('docker.login', () => {
 	it('check through bash: only the stored auth of this registry counts', async () => {
 		home = await mkdtemp(path.join(tmpdir(), 'taskop-docker-login-'));
 
-		const check = loginActualCommand('registry.example.com').text;
+		const check = loginCheckScript('registry.example.com');
 		const auth = loginAuth('deployer', 'p@ss w');
 
 		expect(runBash(check, auth, home)).not.toBe(0);
@@ -40,7 +41,7 @@ describe('docker.login', () => {
 
 		expect(runBash(check, auth, home)).toBe(0);
 		expect(runBash(check, loginAuth('deployer', 'old'), home)).not.toBe(0);
-		expect(runBash(loginActualCommand('ghcr.io').text, auth, home)).not.toBe(0);
+		expect(runBash(loginCheckScript('ghcr.io'), auth, home)).not.toBe(0);
 	});
 
 	it('check through bash: the indented file docker writes; a credential helper means «log in again»', async () => {
@@ -48,14 +49,14 @@ describe('docker.login', () => {
 		await mkdir(path.join(home, '.docker'));
 
 		const auth = loginAuth('deployer', 'p@ss w');
-		const check = loginActualCommand('registry.example.com').text;
+		const check = loginCheckScript('registry.example.com');
 		const writeConfig = async (config: unknown): Promise<void> =>
 			writeFile(path.join(home, '.docker/config.json'), JSON.stringify(config, undefined, '\t'));
 
 		await writeConfig({ auths: { 'ghcr.io': { auth: loginAuth('other', 'x') }, 'registry.example.com': { auth } } });
 
 		expect(runBash(check, auth, home)).toBe(0);
-		expect(runBash(loginActualCommand('example.com').text, auth, home)).not.toBe(0);
+		expect(runBash(loginCheckScript('example.com'), auth, home)).not.toBe(0);
 
 		await writeConfig({ auths: { 'registry.example.com': {} }, credsStore: 'desktop' });
 
@@ -63,7 +64,7 @@ describe('docker.login', () => {
 	});
 
 	it('the check needs no jq', () => {
-		expect(loginActualCommand('registry.example.com').text).not.toMatch(/\bjq\b/);
+		expect(dockerLoginCheck.build('registry.example.com').text).not.toMatch(/\bjq\b/);
 	});
 
 	it('the username and the password go through stdin', () => {
@@ -82,7 +83,7 @@ describe('docker.login', () => {
 		expect(await docker(ctx).login({ registry: 'registry.example.com', username: 'deployer', password }))
 			.toMatchObject({ status: 'changed' });
 		expect(transport.calls.at(-1)).toMatchObject({ kind: 'exec', input: 'deployer\nglpat-secret' });
-		expect(transport.scripts().join('\n')).not.toContain('glpat-secret');
+		expect(transport.texts().join('\n')).not.toContain('glpat-secret');
 
 		const loggedIn = createFakeTransport();
 		const { ctx: loggedInCtx } = createTestContext({ transport: loggedIn });
