@@ -15,7 +15,7 @@ taskop is pre-1.0: the API may change between minor versions.
 ### Install
 
 ```bash
-npm install --save-dev taskop taskop-core taskop-operations taskop-shell
+npm install taskop taskop-core taskop-operations taskop-shell
 ```
 
 `taskop-shell` is a peer dependency of `taskop-operations` (one copy per project), so it is listed explicitly. Add

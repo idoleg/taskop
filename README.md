@@ -266,7 +266,7 @@ machine), or a provisioning tool (servers already exist and answer over SSH). Mo
 ## Install
 
 ```bash
-npm install --save-dev taskop taskop-core taskop-operations taskop-shell
+npm install taskop taskop-core taskop-operations taskop-shell
 ```
 
 If your tasks declare typed vars, also add `typebox`. You need Node `>=22.18.0` on macOS or Linux; the servers run
