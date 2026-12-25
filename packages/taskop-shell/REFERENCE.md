@@ -94,7 +94,7 @@ Milliseconds since the last successful `apt-get update` by its stamp; no stamp �
 const result = await invoke(ctx, aptUpdateAge); // → number
 ```
 
-Runs `date`, `stat` ([script](src/commands/apt/apt.ts)) · read-only · errors: exit code ≠ 0
+Runs `stat`, `date` ([script](src/commands/apt/apt.ts)) · read-only · errors: exit code ≠ 0
 
 Result on `apt/update-age.fresh`:
 

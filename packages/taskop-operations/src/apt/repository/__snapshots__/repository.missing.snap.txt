@@ -25,7 +25,7 @@ $ file state: [ -e /etc/apt/sources.list.d/docker.sources ] || exit 0
     → changed
   = changed
 ▸ apt update
-  $ apt update age: echo $(( $(date +%s) - $(stat -c %Y /var/lib/apt/periodic/update-success-stamp 2>/dev/null || echo 0) ))  [read]
+  $ apt update age: stamp=$(stat -c %Y /var/lib/apt/periodic/update-success-stamp 2>/dev/null || echo 0); echo $(( $(date +%s) - stamp ))  [read]
     → ok
   $ apt-get update: apt-get -o DPkg::Lock::Timeout=300 update && mkdir -p /var/lib/apt/periodic && touch /var/lib/apt/periodic/update-success-stamp
     → changed
