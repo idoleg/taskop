@@ -31,7 +31,7 @@ packages/
   taskop-core/         config, contexts and primitives, transports, the runner, events
   taskop-operations/   built-in idempotent operations and secret sources
   taskop/              the taskop CLI
-docs/                  how taskop works internally, across all four packages
+docs/                  how taskop works internally, across all four packages; assets/ — the README's recording
 examples/              working configs: basic, and five more with tests; checked with the packages
 scripts/               repository scripts: smoke-packages.ts, package-readme.ts
 .changeset/            the changesets config and the pending changesets
@@ -93,6 +93,11 @@ The `taskop` package is packed with the repository's README, not its own: on npm
 Its `prepack` swaps the README in, with the relative links pointing at the version's tag on GitHub, and `postpack`
 puts the CLI README back ([`scripts/package-readme.ts`](scripts/package-readme.ts)). If a pack breaks midway, the next
 pack or `git restore packages/taskop/README.md` brings it back.
+
+The recording at the top of the README, [`docs/assets/taskop-demo.gif`](docs/assets/taskop-demo.gif), replays the
+output of "A quick look" ([`docs/assets/demo/replay.ts`](docs/assets/demo/replay.ts)) and needs no servers. When that
+output changes, update the replay and run `pnpm demo:gif` (needs `vhs`, `ffmpeg` and `gifsicle`:
+`brew install vhs gifsicle`).
 
 ## Pull requests
 
