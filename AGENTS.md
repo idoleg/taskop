@@ -4,7 +4,8 @@ Guidance for coding agents (and people) working with code in this repository. `C
 
 Taking a change to a pull request — docs to update, the changeset and its bump, checks, review — follows
 [`.claude/skills/contribute`](.claude/skills/contribute/SKILL.md) (a Claude Code skill, readable as a plain checklist);
-releases follow its [release.md](.claude/skills/contribute/release.md).
+releases follow its [release.md](.claude/skills/contribute/release.md); updating dependencies and handling their
+vulnerabilities follows [`.claude/skills/dependencies`](.claude/skills/dependencies/SKILL.md).
 
 ## The repository
 

@@ -5,6 +5,11 @@ packages:
 onlyBuiltDependencies:
   - esbuild
 
+# a version must be on npm for 7 days (in minutes) before pnpm installs it: a hijacked release is usually caught and
+# pulled within days; matches Dependabot's cooldown. An urgent security fix goes into minimumReleaseAgeExclude, with
+# a comment, and leaves it once the fix is 7 days old
+minimumReleaseAge: 10080
+
 # one version of each tool for the root and every package
 catalog:
   '@arethetypeswrong/cli': ^0.18.6

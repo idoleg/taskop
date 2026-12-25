@@ -18,10 +18,14 @@ pnpm check
 
 Install from the root: the packages extend the root's TypeScript and ESLint configs, and the ESLint plugins are the
 root's dev dependencies, so a package can't be linted on its own. `pnpm check` checks the relative links of the
-Markdown files, builds every package once, then runs `typecheck`, `lint` and `test:run` in all of them; the separate scripts and the commands for one package are in
-[AGENTS.md](AGENTS.md#commands), and what CI runs [below](#ci). While you work, `pnpm lint:fast` lints with ESLint's
-cache; `pnpm check` and CI don't use it, since type-aware results can go stale. To try the CLI on your machine, run [`examples/basic`](examples/basic/README.md):
-its tasks are read-only.
+Markdown files, builds every package once, then runs `typecheck`, `lint` and `test:run` in all of them; the separate
+scripts and the commands for one package are in [AGENTS.md](AGENTS.md#commands), and what CI runs [below](#ci). While
+you work, `pnpm lint:fast` lints with ESLint's cache; `pnpm check` and CI don't use it, since type-aware results can go
+stale. To try the CLI on your machine, run [`examples/basic`](examples/basic/README.md): its tasks are read-only.
+
+pnpm installs no version that has been on npm for less than 7 days (`minimumReleaseAge` in `pnpm-workspace.yaml`), so
+`pnpm add` of a fresh release fails on purpose. How to update dependencies and handle a vulnerability:
+[the dependencies skill](.claude/skills/dependencies/SKILL.md).
 
 ## Layout
 
