@@ -25,7 +25,7 @@ describe('remote', () => {
 
 		await remote(ctx)`docker compose -f ${'/root/app/compose.yml'} up -d ${['app api', 'vector']}`;
 
-		expect(transport.scripts()).toEqual([`docker compose -f /root/app/compose.yml up -d 'app api' vector`]);
+		expect(transport.texts()).toEqual([`docker compose -f /root/app/compose.yml up -d 'app api' vector`]);
 	});
 
 	it('is a step: changed by default, ok for readOnly', async () => {
@@ -105,7 +105,7 @@ describe('remote', () => {
 
 		await remote(ctx, { input: 'payload', timeout: '5m' })`cat > /tmp/file`;
 
-		expect(transport.calls).toEqual([{ kind: 'exec', script: 'cat > /tmp/file', input: 'payload' }]);
+		expect(transport.calls).toEqual([{ kind: 'exec', text: 'cat > /tmp/file', script: 'cat > /tmp/file', input: 'payload' }]);
 	});
 
 	it('rejects an invalid timeout before running anything', async () => {
@@ -203,7 +203,7 @@ describe('remote', () => {
 			const result = await remote(ctx, { creates: '/usr/bin/docker' })`curl -fsSL https://get.docker.com | sh`;
 
 			expect(result).toMatchObject({ status: 'ok', executed: false });
-			expect(transport.scripts()).toEqual(['test -e /usr/bin/docker']);
+			expect(transport.texts()).toEqual(['test -e /usr/bin/docker']);
 		});
 
 		it('creates: runs the command when the path is missing', async () => {
@@ -213,7 +213,7 @@ describe('remote', () => {
 			const result = await remote(ctx, { creates: '/usr/bin/docker' })`install-docker`;
 
 			expect(result).toMatchObject({ status: 'changed', executed: true });
-			expect(transport.scripts()).toEqual(['test -e /usr/bin/docker', 'install-docker']);
+			expect(transport.texts()).toEqual(['test -e /usr/bin/docker', 'install-docker']);
 		});
 
 		it('removes: runs the command only when the path exists', async () => {
@@ -230,7 +230,7 @@ describe('remote', () => {
 			const result = await remote(ctx, { unless: rawShell`ufw status | grep -q ${'Status: active'}` })`ufw --force enable`;
 
 			expect(result).toMatchObject({ status: 'ok', executed: false });
-			expect(transport.scripts()).toEqual([`ufw status | grep -q 'Status: active'`]);
+			expect(transport.texts()).toEqual([`ufw status | grep -q 'Status: active'`]);
 			expect(findEvent(events, 'command.started')).toMatchObject({ readOnly: true, stepId: 1, condition: true });
 		});
 
@@ -246,18 +246,18 @@ describe('remote', () => {
 			const { ctx } = createTestContext({ transport });
 
 			await expect(remote(ctx, { creates: '/x' })`install`).rejects.toThrow(CommandFailedError);
-			expect(transport.scripts()).toEqual(['test -e /x']);
+			expect(transport.texts()).toEqual(['test -e /x']);
 		});
 	});
 
 	describe('values in the template', () => {
-		it('a value inside quotes of the template fails before anything runs', async () => {
+		it('a value inside single quotes of the template fails before anything runs', async () => {
 			const transport = createFakeTransport();
 			const { ctx } = createTestContext({ transport });
 			const name = '$(rm -rf /)';
 
-			await expect(remote(ctx)`echo "hello ${name}"`).rejects.toThrow(UnsafeInterpolationError);
-			expect(transport.scripts()).toEqual([]);
+			await expect(remote(ctx)`echo 'hello ${name}'`).rejects.toThrow(UnsafeInterpolationError);
+			expect(transport.texts()).toEqual([]);
 		});
 	});
 
@@ -289,7 +289,7 @@ describe('remote', () => {
 
 			expect(await remote(ctx, { readOnly: true })`cat /etc/os-release`).toMatchObject({ status: 'ok', executed: true });
 			expect(await remote(ctx, { creates: '/usr/bin/docker' })`install-docker`).toMatchObject({ status: 'would-change' });
-			expect(transport.scripts()).toEqual(['cat /etc/os-release', 'test -e /usr/bin/docker']);
+			expect(transport.texts()).toEqual(['cat /etc/os-release', 'test -e /usr/bin/docker']);
 		});
 	});
 
@@ -346,7 +346,7 @@ describe('remote', () => {
 
 			await remote(ctx)`tool --token ${unsafeSecretArg(token)}`;
 
-			expect(transport.scripts()).toEqual([`tool --token 'token with spaces'`]);
+			expect(transport.texts()).toEqual([`tool --token 'token with spaces'`]);
 			expect(findEvent(events, 'command.started')).toMatchObject({ command: `tool --token '***'` });
 		});
 
@@ -357,7 +357,12 @@ describe('remote', () => {
 
 			await remote(ctx, { input: password })`docker login --password-stdin`;
 
-			expect(transport.calls).toEqual([{ kind: 'exec', script: 'docker login --password-stdin', input: 'registry-password' }]);
+			expect(transport.calls).toEqual([{
+				kind: 'exec',
+				text: 'docker login --password-stdin',
+				script: 'docker login --password-stdin',
+				input: 'registry-password',
+			}]);
 		});
 
 		it('secretStdout: stdout is returned but never reaches events', async () => {
@@ -392,7 +397,7 @@ describe('local', () => {
 
 		await local(ctx)`op whoami`;
 
-		expect(localTransport.scripts()).toEqual(['op whoami']);
+		expect(localTransport.texts()).toEqual(['op whoami']);
 		expect(transport.calls).toEqual([]);
 	});
 

@@ -31,6 +31,7 @@ describe('download', () => {
 			]);
 			expect(transport.calls).toContainEqual({
 				kind: 'download',
+				text: 'tar -czf - data',
 				script: 'tar -czf - data',
 				localPath: expect.stringMatching(/archive\.tar\.gz\.[a-f0-9]{8}\.part$/),
 			});

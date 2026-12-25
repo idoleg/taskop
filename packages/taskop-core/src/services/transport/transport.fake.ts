@@ -2,12 +2,11 @@ import { createHash } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import type { RawShell } from 'taskop-shell';
-
 import type { CommandStopReason } from '../events/index.ts';
 
 import { createLineSplitter } from './process/index.ts';
 import type { ProcessRunner } from './process/index.ts';
+import type { RemoteCommand } from './remote-command.ts';
 import type { RemoteTransportRequest, Runtime } from './runtime.ts';
 import type {
 	CommandResult,
@@ -26,45 +25,48 @@ export interface FakeResponse {
 	readonly stopReason?: CommandStopReason;
 }
 
-// A string matches when the script contains it.
-export type FakeMatcher = RegExp | string | ((script: string) => boolean);
+// A string matches when the text of the command contains it.
+export type FakeMatcher = RegExp | string | ((text: string) => boolean);
 
 export type FakeCall
 	= { readonly kind: 'disconnect' }
 		| {
 			readonly kind: 'exec';
+			// as in `RemoteCommand`: `text` for people, what the rules match; `script` what a real transport would run
+			readonly text: string;
 			readonly script: string;
 			readonly input?: string;
 			readonly multiplex?: false;
 			// the real transports send the script to `bash -s` through stdin
 			readonly viaStdin?: true;
 		}
-		| { readonly kind: 'download'; readonly script: string; readonly localPath: string }
+		| { readonly kind: 'download'; readonly text: string; readonly script: string; readonly localPath: string }
 		| { readonly kind: 'sync'; readonly localDirectory: string; readonly remoteDirectory: string; readonly options: SyncOptions };
 
 export interface FakeTransport extends Transport {
 	// the first matching rule answers; commands without a rule succeed with empty output
-	on: (matcher: FakeMatcher, response: FakeResponse | ((script: string) => FakeResponse)) => FakeTransport;
+	on: (matcher: FakeMatcher, response: FakeResponse | ((text: string) => FakeResponse)) => FakeTransport;
 	setSyncChanges: (changes: readonly string[]) => FakeTransport;
 	// `keptConnections`: none by default, as without `keepConnections`
 	setKeptConnections: (kept: KeptConnections) => FakeTransport;
 	readonly calls: readonly FakeCall[];
-	scripts: () => string[];
+	// the `text` of every `exec` call in order
+	texts: () => string[];
 	isClosed: () => boolean;
 }
 
 interface FakeRule {
-	readonly matches: (script: string) => boolean;
-	readonly respond: (script: string) => FakeResponse;
+	readonly matches: (text: string) => boolean;
+	readonly respond: (text: string) => FakeResponse;
 }
 
-const toPredicate = (matcher: FakeMatcher): ((script: string) => boolean) => {
+const toPredicate = (matcher: FakeMatcher): ((text: string) => boolean) => {
 	if (typeof matcher === 'string') {
-		return (script) => script.includes(matcher);
+		return (text) => text.includes(matcher);
 	}
 
 	if (matcher instanceof RegExp) {
-		return (script) => matcher.test(script);
+		return (text) => matcher.test(text);
 	}
 
 	return matcher;
@@ -86,15 +88,19 @@ export const createFakeTransport = (): FakeTransport => {
 			return Promise.resolve({ exitCode: null, stdout: '', stderr: '', stopReason: 'aborted' });
 		}
 
+		const multiplex = options.multiplex === false ? false : undefined;
+		const viaStdin = command.viaStdin === true ? true : undefined;
+
 		calls.push({
 			kind: 'exec',
+			text: command.text,
 			script: command.script,
 			input: toText(options.input),
-			...(options.multiplex === false ? { multiplex: false as const } : {}),
-			...(command.viaStdin ? { viaStdin: true as const } : {}),
+			multiplex,
+			viaStdin,
 		});
 
-		const response = rules.find((rule) => rule.matches(command.script))?.respond(command.script) ?? {};
+		const response = rules.find((rule) => rule.matches(command.text))?.respond(command.text) ?? {};
 		const result: CommandResult = {
 			exitCode: response.exitCode === undefined ? 0 : response.exitCode,
 			stdout: response.stdout ?? '',
@@ -112,7 +118,7 @@ export const createFakeTransport = (): FakeTransport => {
 		return Promise.resolve(result);
 	};
 	const download: Transport['download'] = async (
-		command: RawShell,
+		command: RemoteCommand,
 		localPath: string,
 		options: TransportDownloadOptions = {},
 	): Promise<TransportDownloadResult> => {
@@ -126,7 +132,7 @@ export const createFakeTransport = (): FakeTransport => {
 			};
 		}
 
-		calls.push({ kind: 'download', script: command.text, localPath });
+		calls.push({ kind: 'download', text: command.text, script: command.script, localPath });
 
 		const response = rules.find((rule) => rule.matches(command.text))?.respond(command.text) ?? {};
 		const content = response.stdoutBuffer ?? Buffer.from(response.stdout ?? '');
@@ -187,7 +193,7 @@ export const createFakeTransport = (): FakeTransport => {
 			return fake;
 		},
 		calls,
-		scripts: () => calls.flatMap((call) => (call.kind === 'exec' ? [call.script] : [])),
+		texts: () => calls.flatMap((call) => (call.kind === 'exec' ? [call.text] : [])),
 		isClosed: () => closed,
 	};
 

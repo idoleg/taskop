@@ -2,7 +2,7 @@ import { mkdtemp, rm, stat } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { RawShell, rawShell } from 'taskop-shell';
+import { rawShell } from 'taskop-shell';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { ProcessOptions, ProcessRunner } from '../process/index.ts';
@@ -68,7 +68,10 @@ describe('createSshTransport', () => {
 
 		expect(calls).toHaveLength(1);
 		expect(calls[0].command).toBe('ssh');
-		expect(calls[0].args.slice(-3)).toEqual(['root@203.0.113.10', '--', toBashCommand('cat /etc/os-release')]);
+
+		const script = `__tq1=/etc/os-release\ncat \${__tq1+"$__tq1"}`;
+
+		expect(calls[0].args.slice(-3)).toEqual(['root@203.0.113.10', '--', toBashCommand(script)]);
 		expect(calls[0].args).toContain(`ControlPath=${path.join(controlDirectory, '%C')}`);
 		expect(calls[0].options).toMatchObject({ signal, timeoutMs: 1000 });
 		expect(Object.keys(calls[0].options?.env ?? {}).some((key) => key === 'LANG' || key.startsWith('LC_'))).toBe(false);
@@ -80,14 +83,14 @@ describe('createSshTransport', () => {
 		const signal = new AbortController().signal;
 		const localPath = path.join(os.tmpdir(), 'archive.tar.gz.part');
 
-		await transport.download(new RawShell('tar -czf - /var/lib/app', false), localPath, { signal });
+		await transport.download(createRemoteCommand(rawShell`tar -czf - ${'/var/lib/my app'}`), localPath, { signal });
 
 		expect(calls).toHaveLength(1);
 		expect(calls[0].command).toBe('ssh');
 		expect(calls[0].args.slice(-3)).toEqual([
 			'root@203.0.113.10',
 			'--',
-			toBashCommand('tar -czf - /var/lib/app', true),
+			toBashCommand(`__tq1='/var/lib/my app'\ntar -czf - \${__tq1+"$__tq1"}`, true),
 		]);
 		expect(calls[0].options).toMatchObject({ signal, stdoutFile: localPath });
 		expect(calls[0].options?.onStdoutChunk).toBeTypeOf('function');
@@ -131,7 +134,7 @@ describe('createSshTransport', () => {
 
 		expect(calls[0].args.at(-1)).toBe('sudo -n bash -s');
 		expect(calls[0].args.join(' ')).not.toContain('secret-value');
-		expect(calls[0].options?.input).toBe(toStrictScript('TOKEN=secret-value'));
+		expect(calls[0].options?.input).toBe(toStrictScript(`__tq1=secret-value\nTOKEN=\${__tq1+"$__tq1"}`));
 	});
 
 	it('with become runs commands through sudo -n', async () => {

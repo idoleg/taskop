@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 
-import { RawShell, rawShell } from 'taskop-shell';
+import { RawShell, rawShell, toScript } from 'taskop-shell';
 import { describe, expect, it } from 'vitest';
 
 import type { HostContext } from '../context/index.ts';
@@ -21,7 +21,7 @@ const Host: RemoteSecretHost = { name: 'web1', connection: { host: '203.0.113.10
 const remoteSecret = (label: string, command: string, prepare?: (ctx: HostContext) => Promise<void>): RemoteSecretExpression => ({
 	label,
 	environment: () => rawShell`SOURCE_TOKEN=token-of-source`,
-	expression: () => new RawShell(command, false),
+	expression: () => new RawShell([{ kind: 'code', text: command }], false),
 	...(prepare ? { prepare } : {}),
 });
 
@@ -51,17 +51,17 @@ describe('buildEnvScript', () => {
 			'export MODE',
 			'docker compose up -d',
 		].join('\n'));
-		expect(display.text).toContain('DATABASE_URL=<remote:server-op:op://vault/db/url>\nexport DATABASE_URL');
+		expect(display).toContain('DATABASE_URL=<remote:server-op:op://vault/db/url>\nexport DATABASE_URL');
 		expect(viaStdin).toBe(false);
 	});
 
 	it('through bash: the command sees the exported values; a failing expression fails the command', () => {
 		const masker = createSecretMasker();
-		const env = (command: string): string => buildEnvScript(
+		const env = (command: string): string => toScript(buildEnvScript(
 			{ VALUE: remoteSecret('test:value', command), PLAIN: `it's` },
 			rawShell`bash -c 'printf "%s|%s" "$VALUE" "$PLAIN"'`,
 			{ host: Host, masker },
-		).script.text;
+		).script);
 
 		expect(bash(env('printf %s "$SOURCE_TOKEN"'))).toMatchObject({ status: 0, stdout: `token-of-source|it's` });
 		expect(bash(env('exit 7'))).toMatchObject({ status: 7, stdout: '' });
@@ -75,7 +75,8 @@ describe('buildEnvScript', () => {
 		const { script, display, viaStdin } = buildEnvScript({ TOKEN: 'local-secret-value' }, rawShell`deploy`, { masker });
 
 		expect(script.text).toBe('TOKEN=local-secret-value\nexport TOKEN\ndeploy');
-		expect(display.text).toBe('TOKEN=***\nexport TOKEN\ndeploy');
+		expect(display).toBe('TOKEN=***\nexport TOKEN\ndeploy');
+		expect(toScript(script)).toBe(`__tq1=local-secret-value\nTOKEN=\${__tq1+"$__tq1"}\nexport TOKEN\ndeploy`);
 		expect(viaStdin).toBe(true);
 	});
 
@@ -106,8 +107,8 @@ describe('remote with env', () => {
 		await remote(createContext('task', 'deploy:next'), { env: { DATABASE_URL: databaseUrl } })`docker compose up -d`;
 
 		expect(prepared).toEqual(['test-host']);
-		expect(transport.scripts()[0]).toContain('DATABASE_URL="$(op read db)"\nexport DATABASE_URL');
-		expect(transport.calls[0]).not.toHaveProperty('viaStdin');
+		expect(transport.texts()[0]).toContain('DATABASE_URL="$(op read db)"\nexport DATABASE_URL');
+		expect(transport.calls[0]).not.toMatchObject({ viaStdin: true });
 		expect(events.find((event) => event.type === 'command.started')).toMatchObject({
 			command: expect.stringContaining('DATABASE_URL=<remote:server-op:op://vault/db/url>') as unknown,
 			transmittedViaStdin: false,
@@ -121,7 +122,12 @@ describe('remote with env', () => {
 
 		await remote(ctx, { env: { TOKEN: token } })`deploy`;
 
-		expect(transport.calls).toEqual([{ kind: 'exec', script: 'TOKEN=local-token-value\nexport TOKEN\ndeploy', viaStdin: true }]);
+		expect(transport.calls).toEqual([{
+			kind: 'exec',
+			text: 'TOKEN=local-token-value\nexport TOKEN\ndeploy',
+			script: `__tq1=local-token-value\nTOKEN=\${__tq1+"$__tq1"}\nexport TOKEN\ndeploy`,
+			viaStdin: true,
+		}]);
 		expect(JSON.stringify(events)).not.toContain('local-token-value');
 		expect(events.find((event) => event.type === 'command.started')).toMatchObject({ transmittedViaStdin: true });
 		await expect(remote(ctx, { env: { TOKEN: token }, input: 'data' })`deploy`).rejects

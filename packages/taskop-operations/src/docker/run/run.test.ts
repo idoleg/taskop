@@ -13,7 +13,7 @@ describe('docker.run', () => {
 
 		await docker(ctx).run({ image: 'alpine', command: ['true'], volumes: [{ source: '/srv', target: '/srv' }] });
 
-		expect(transport.scripts()).toHaveLength(1);
+		expect(transport.texts()).toHaveLength(1);
 		expect(localTransport.calls).toEqual([]);
 	});
 
@@ -32,7 +32,7 @@ describe('docker.run', () => {
 		await docker(ctx).run(options);
 		await docker(ctx).run(options);
 
-		const scripts = localTransport.scripts();
+		const scripts = localTransport.texts();
 
 		expect(scripts.filter((script) => script.startsWith('docker info'))).toHaveLength(1);
 		expect(scripts[1]).toContain('-v /home/me/infrastructure/local/backups:/backups postgres:16-alpine sh -c');
@@ -46,6 +46,6 @@ describe('docker.run', () => {
 
 		await expect(docker(ctx).run({ local: true, image: 'alpine' }))
 			.rejects.toMatchObject({ code: 'operations.docker.local-not-running', details: {} });
-		expect(localTransport.scripts()).toHaveLength(1);
+		expect(localTransport.texts()).toHaveLength(1);
 	});
 });

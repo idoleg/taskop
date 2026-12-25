@@ -82,7 +82,7 @@ describe('file.tree', () => {
 		expect(result).toMatchObject({ status: 'ok', changed: false, changedPaths: [], removedPaths: [] });
 		expect(result.files).toEqual([{ path: 'compose.yml', status: 'ok' }, { path: 'vector/vector.yaml', status: 'ok' }]);
 		// the hashes and the manifest
-		expect(transport.scripts()).toHaveLength(2);
+		expect(transport.texts()).toHaveLength(2);
 	});
 
 	it('uploads only changed files into staging, validates the staging copy, then moves them into place', async () => {
@@ -98,13 +98,13 @@ describe('file.tree', () => {
 		}));
 
 		expect(result).toMatchObject({ status: 'changed', changedPaths: ['vector/vector.yaml'] });
-		expect(execCalls(transport).filter((call) => call.input !== undefined)).toEqual([{
+		expect(execCalls(transport).filter((call) => call.input !== undefined)).toEqual([expect.objectContaining({
 			kind: 'exec',
-			script: `mkdir -p -- "$(dirname -- ${stagedFile})"\ncat > ${stagedFile} && chmod -- 0644 ${stagedFile}`,
+			text: `mkdir -p -- "$(dirname -- ${stagedFile})"\ncat > ${stagedFile} && chmod -- 0644 ${stagedFile}`,
 			input: 'sources: new\n',
-		}]);
+		})]);
 		expect(validated).toEqual([Staging]);
-		expect(transport.scripts()).toContainEqual(expect.stringContaining('for file in vector/vector.yaml; do'));
+		expect(transport.texts()).toContainEqual(expect.stringContaining('for file in vector/vector.yaml; do'));
 	});
 
 	it('a failed validation removes staging and changes nothing: no mv, no deletions, old manifest', async () => {
@@ -117,7 +117,7 @@ describe('file.tree', () => {
 			},
 		}))).rejects.toThrow('compose config failed');
 
-		const scripts = transport.scripts();
+		const scripts = transport.texts();
 
 		expect(scripts.at(-1)).toBe(`rm -rf -- ${Staging}`);
 		expect(scripts.some((script) => script.includes('for file in') || script.includes('gone.yml'))).toBe(false);
@@ -129,7 +129,7 @@ describe('file.tree', () => {
 		const { ctx } = createTestContext({ transport });
 
 		const result = await file(ctx).tree(treeOptions());
-		const removals = transport.scripts().filter((script) => script.startsWith(`rm -f -- ${RemoteDirectory}/`));
+		const removals = transport.texts().filter((script) => script.startsWith(`rm -f -- ${RemoteDirectory}/`));
 
 		expect(removals).toEqual([`rm -f -- ${RemoteDirectory}/old/removed.yml`]);
 		expect(result.removedPaths).toEqual(['old/removed.yml']);
@@ -142,7 +142,7 @@ describe('file.tree', () => {
 
 		await file(ctx).tree(treeOptions());
 
-		const manifestWrite = execCalls(transport).find((call) => call.script.includes('.manifest.monitoring-agent.json.taskop-'));
+		const manifestWrite = execCalls(transport).find((call) => call.text.includes('.manifest.monitoring-agent.json.taskop-'));
 
 		expect(JSON.parse(manifestWrite?.input ?? '')).toMatchObject({ files: manifestOf(Files), directories: [] });
 	});
@@ -169,7 +169,7 @@ describe('file.tree', () => {
 		const result = await file(ctx).tree(treeOptions());
 
 		// only read-only commands ran: the tree state and the checks of the manifest
-		expect(transport.scripts().some((script) => script.includes(Staging))).toBe(false);
+		expect(transport.texts().some((script) => script.includes(Staging))).toBe(false);
 		expect(transport.calls.filter((call) => call.kind !== 'exec' || call.input !== undefined)).toEqual([]);
 		expect(events.filter((event) => event.type === 'command.started').every((event) => event.readOnly)).toBe(true);
 		expect(result).toMatchObject({ status: 'would-change', changedPaths: ['vector/vector.yaml'], removedPaths: ['gone.yml'] });
@@ -191,14 +191,14 @@ describe('file.tree', () => {
 				validated.push(stagingDirectory);
 			},
 		}));
-		const manifestWrite = execCalls(transport).find((call) => call.script.includes('.manifest.monitoring-agent.json.taskop-'));
+		const manifestWrite = execCalls(transport).find((call) => call.text.includes('.manifest.monitoring-agent.json.taskop-'));
 
 		expect(result).toMatchObject({ status: 'changed', changedPaths: ['.env'] });
-		expect(execCalls(transport)).toContainEqual({
+		expect(execCalls(transport)).toContainEqual(expect.objectContaining({
 			kind: 'exec',
-			script: `mkdir -p -- "$(dirname -- ${Staging}/.env)"\ncat > ${Staging}/.env && chmod -- 0644 ${Staging}/.env`,
+			text: `mkdir -p -- "$(dirname -- ${Staging}/.env)"\ncat > ${Staging}/.env && chmod -- 0644 ${Staging}/.env`,
 			input: generated.content,
-		});
+		}));
 		expect(validated).toEqual([Staging]);
 		expect(JSON.parse(manifestWrite?.input ?? '')).toMatchObject({ files: manifestOf({ ...Files, '.env': generated.content }) });
 	});
@@ -210,7 +210,7 @@ describe('file.tree', () => {
 		const { ctx } = createTestContext({ transport });
 
 		expect(await file(ctx).tree(treeOptions({ files: [generated] }))).toMatchObject({ status: 'ok', changedPaths: [] });
-		expect(transport.scripts()).toHaveLength(2);
+		expect(transport.texts()).toHaveLength(2);
 	});
 
 	it('a generated file outside the tree or over a local file fails before any command', async () => {
@@ -230,7 +230,7 @@ describe('file.tree', () => {
 
 		await file(ctx).tree(treeOptions({ owner: 'deploy' }));
 
-		const scripts = transport.scripts();
+		const scripts = transport.texts();
 
 		expect(scripts).toContainEqual(expect.stringMatching(/cat > .*\/vector\/vector\.yaml && chmod -- 0644 .* && chown -- deploy /));
 		expect(scripts.find((script) => script.includes('for file in')))

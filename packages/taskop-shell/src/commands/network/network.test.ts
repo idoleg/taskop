@@ -6,6 +6,7 @@ import { promisify } from 'node:util';
 
 import { describe, expect, it } from 'vitest';
 
+import { toScript } from '../../shell/index.ts';
 import { fixture } from '../../testing.ts';
 
 import { curlHttpStatus } from '../curl/index.ts';
@@ -25,11 +26,11 @@ describe('tcpConnect', () => {
 	it('a host is never code of the inner bash', async () => {
 		const directory = await mkdtemp(path.join(tmpdir(), 'taskop-tcp-'));
 		const marker = path.join(directory, 'pwned');
-		const { text } = tcpConnect.build({ host: `$(touch ${marker})`, port: 80 });
+		const script = toScript(tcpConnect.build({ host: `$(touch ${marker})`, port: 80 }));
 
 		try {
 			// `timeout` is not on every machine running the tests: here it only runs the rest
-			await execFileAsync('bash', ['-c', `timeout() { shift; "$@"; }; ${text}`]).catch(() => undefined);
+			await execFileAsync('bash', ['-c', `timeout() { shift; "$@"; }; ${script}`]).catch(() => undefined);
 
 			await expect(access(marker)).rejects.toThrow();
 		} finally {

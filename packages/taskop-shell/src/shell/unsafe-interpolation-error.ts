@@ -5,14 +5,22 @@ import type { UnsafeShellContext } from './shell-context.types.ts';
 
 const Codes: Readonly<Record<UnsafeShellContext, UnsafeInterpolationCode>> = {
 	'single-quotes': 'shell.interpolation.single-quotes',
-	'double-quotes': 'shell.interpolation.double-quotes',
 	'comment': 'shell.interpolation.comment',
 	'heredoc': 'shell.interpolation.heredoc',
+	'backticks': 'shell.interpolation.backticks',
+	'escaped': 'shell.interpolation.escaped',
+	'dollar': 'shell.interpolation.dollar',
+	'tilde': 'shell.interpolation.tilde',
+	'arithmetic': 'shell.interpolation.arithmetic',
+	'parameter-expansion': 'shell.interpolation.parameter-expansion',
+	'case': 'shell.interpolation.case',
+	'unknown': 'shell.interpolation.unknown',
 };
 
 /**
- * A value in a template position where its quoting doesn't hold: inside quotes, a comment or a heredoc of the literal.
- * Thrown while the command is built, whatever the value is, so a test with any value catches it.
+ * A value in a template position where a reference to it wouldn't stay one exact word: inside single quotes, a comment,
+ * a quoted heredoc, backticks, arithmetic or `${…}` of the literal, glued to `\`, `$` or `~`, or anywhere the lexer
+ * can't vouch for. Thrown while the command is built, whatever the value is, so a test with any value catches it.
  */
 export class UnsafeInterpolationError extends TaskopError<UnsafeInterpolationCode, { readonly position: number }> {
 	readonly position: number;

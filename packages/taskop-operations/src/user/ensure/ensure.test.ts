@@ -51,7 +51,7 @@ const OldKey = `${ed25519PublicKey()} old`;
 // `file.content` writes the temporary file through stdin
 const writtenKeys = (transport: FakeTransport): string | undefined =>
 	transport.calls
-		.flatMap((call) => (call.kind === 'exec' && call.script.startsWith('cat > /home/deploy/.ssh/.authorized_keys') ? [call.input] : []))
+		.flatMap((call) => (call.kind === 'exec' && call.text.startsWith('cat > /home/deploy/.ssh/.authorized_keys') ? [call.input] : []))
 		.at(-1);
 
 // a host where `deploy` exists: `authorized_keys` is whatever was written last

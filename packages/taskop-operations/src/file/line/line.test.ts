@@ -17,7 +17,7 @@ describe('file.line', () => {
 
 		expect(await file(ctx).line({ path: '/boot/firmware/config.txt', line: 'dtoverlay=disable-bt' }))
 			.toMatchObject({ status: 'would-change', diff: { hunks: [added] } });
-		expect(transport.scripts().some((script) => script.startsWith('cat >'))).toBe(false);
+		expect(transport.texts().some((script) => script.startsWith('cat >'))).toBe(false);
 		expect(events.some((event) => event.type === 'step.finished' && event.diff !== undefined)).toBe(true);
 	});
 });

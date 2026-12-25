@@ -151,6 +151,7 @@ export type {
 } from './runner/index.ts';
 export {
 	createDefaultRuntime,
+	createRemoteCommand,
 	InteractionRequiredError,
 	nonInteractive,
 } from './services/index.ts';
@@ -162,6 +163,7 @@ export type {
 	MemoStore,
 	NonInteractiveOptions,
 	ProcessRunner,
+	RemoteCommand,
 	RemoteTransportRequest,
 	Runtime,
 	Transport,

@@ -89,11 +89,11 @@ describe('reboot', () => {
 		expect(interaction.requests[0].request.message)
 			.toEqual({ code: 'core.ask.reboot', params: { hostName: 'edge', reasons: ['config.txt: disable-wifi'] } });
 
-		const kinds = transport.calls.map((call) => (call.kind === 'exec' ? call.script.split(' ')[0] : call.kind));
+		const kinds = transport.calls.map((call) => (call.kind === 'exec' ? call.text.split(' ')[0] : call.kind));
 
 		expect(kinds.slice(kinds.indexOf('systemd-run'))).toEqual(['systemd-run', 'disconnect', 'cat', 'cat', 'cat', 'systemctl']);
 
-		const probes = transport.calls.filter((call) => call.kind === 'exec' && call.script.includes('boot_id'));
+		const probes = transport.calls.filter((call) => call.kind === 'exec' && call.text.includes('boot_id'));
 
 		expect(probes.map((call) => call.kind === 'exec' && call.multiplex)).toEqual([undefined, false, false, false]);
 		expect(events.filter((event) => event.type.startsWith('host.reboot'))).toMatchObject([
@@ -142,7 +142,7 @@ describe('reboot', () => {
 
 		expect((await reboot(fakeRun.ctx).require('config.txt')).status).toBe('would-change');
 		expect((await reboot(fakeRun.createContext('task', 'system:reboot')).ifRequired(Fast)).status).toBe('would-change');
-		expect(transport.scripts().some((script) => script.startsWith('touch') || script.includes('systemd-run'))).toBe(false);
+		expect(transport.texts().some((script) => script.startsWith('touch') || script.includes('systemd-run'))).toBe(false);
 		expect(fakeRun.events.some((event) => event.type === 'interaction.requested')).toBe(false);
 	});
 });
