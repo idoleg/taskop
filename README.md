@@ -271,7 +271,8 @@ npm install taskop taskop-core taskop-operations taskop-shell
 
 If your tasks declare typed vars, also add `typebox`. You need Node `>=22.18.0` on macOS or Linux; the servers run
 Linux with `bash`. `become: true` runs commands through `sudo -n`, so the SSH user needs passwordless sudo. The four
-packages are released together with the same version; their changes are in each package's `CHANGELOG.md`.
+packages are released together with the same version; their changes are in each package's `CHANGELOG.md`. Call the
+CLI as `npx taskop` (or without the prefix — [running it](docs/cli.md#running-it)); a global install doesn't work.
 
 ## The CLI at a glance
 

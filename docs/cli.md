@@ -6,6 +6,23 @@ result to an exit code. Everything it does goes through `taskop-core/client`, so
 ([overview.md](overview.md#lifecycle-of-a-run)); the other docs describe the core in its own terms (`mode.check`,
 `selection.hosts`), and the table [below](#options-and-the-core) maps them to the flags.
 
+## Running it
+
+`taskop` is installed into the project, next to the config (`npm install taskop taskop-core taskop-operations
+taskop-shell`), and its binary lands in `node_modules/.bin`, which the shell doesn't search. Ways to call it:
+
+1. **A prefix:** `npx taskop list`, `pnpm exec taskop list`, `yarn taskop list`, or a `"taskop": "taskop"` script in
+   `package.json` run with `pnpm taskop list`. Nothing to set up.
+2. **[direnv](https://direnv.net):** an `.envrc` in the project with `PATH_add node_modules/.bin`, then `direnv allow`.
+   Inside the project `taskop list` runs the project's version; outside it, `taskop` is gone again.
+3. **A shell alias:** `alias taskop='npx taskop'` in `~/.zshrc` or `~/.bashrc`. It works in any project that has
+   taskop installed and fails anywhere else.
+
+Don't install it globally (`npm install --global taskop`). The config imports `taskop-core` from the project's
+`node_modules`, while a global CLI brings its own copy from the global `node_modules`: the process then has two
+copies of the core and fails with `DuplicateCoreError` ([config.md](config.md#loading)) — even with the same version,
+since the core tells copies apart by their path.
+
 ## Config file
 
 Without `--config <path>`, taskop looks for `taskop.config.ts` from the current directory up to the repository root (the

@@ -18,6 +18,9 @@ taskop is pre-1.0: the API may change between minor versions.
 npm install taskop taskop-core taskop-operations taskop-shell
 ```
 
+Run it with `npx taskop`, through direnv or an alias — not as a global install, which ends up with two copies of the
+core ([docs/cli.md](../../docs/cli.md#running-it)).
+
 `taskop-shell` is a peer dependency of `taskop-operations` (one copy per project), so it is listed explicitly. Add
 `typebox` when tasks declare typed vars (`Type.String()`): it comes with `taskop-core`, but your code imports it, so it
 belongs in your `package.json` too. ESM only, Node `>=22.18.0`. Nothing is installed on the hosts: commands go
