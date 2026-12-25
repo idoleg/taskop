@@ -54,7 +54,10 @@ pnpm typecheck    # builds once, then all packages in parallel: each type-checks
 pnpm lint         # builds once, for the same reason, then all packages in parallel, then eslint.base.ts and scripts/
 pnpm lint:fast    # the same with ESLint's cache (node_modules/.cache/eslint): local only, type-aware results can go stale
 pnpm test:run     # builds once; vitest with --typecheck in all packages in parallel
-pnpm check        # builds once, then typecheck, lint and test:run one after another, each in all packages in parallel
+pnpm check        # check:links, then builds once, then typecheck, lint and test:run one after another, each in all
+                  # packages in parallel
+pnpm check:links  # relative links and #anchors of the tracked Markdown files resolve (no network)
+pnpm lint:workflows   # actionlint on .github/workflows, if installed locally; CI runs a pinned release in check
 pnpm smoke:packages   # packs the packages, checks the tarballs (publint, attw), installs them with npm outside the
                       # workspace and runs the CLI on a copy of examples/basic; --all adds pnpm and yarn, --help lists more
 pnpm changeset        # records a user-visible change: the packages, the bump, a line for the changelogs

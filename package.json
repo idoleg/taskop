@@ -10,7 +10,9 @@
 		"lint:root": "eslint eslint.base.ts eslint.config.ts vitest.reporters.ts scripts docs/assets/demo",
 		"lint:fast": "pnpm build && pnpm --recursive --parallel run lint:fast && pnpm lint:root --cache --cache-strategy content --cache-location node_modules/.cache/eslint/",
 		"test:run": "pnpm build && pnpm --recursive --parallel run test:run",
-		"check": "pnpm build && pnpm --recursive --parallel run typecheck && tsc --project tsconfig.json && pnpm --recursive --parallel run lint && pnpm lint:root && pnpm --recursive --parallel run test:run",
+		"check": "pnpm check:links && pnpm build && pnpm --recursive --parallel run typecheck && tsc --project tsconfig.json && pnpm --recursive --parallel run lint && pnpm lint:root && pnpm --recursive --parallel run test:run",
+		"check:links": "node scripts/check-links.ts",
+		"lint:workflows": "actionlint",
 		"smoke:packages": "node scripts/smoke-packages.ts",
 		"demo:gif": "node docs/assets/demo/make-gif.ts"
 	},

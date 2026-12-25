@@ -17,8 +17,8 @@ pnpm check
 ```
 
 Install from the root: the packages extend the root's TypeScript and ESLint configs, and the ESLint plugins are the
-root's dev dependencies, so a package can't be linted on its own. `pnpm check` builds every package once, then
-runs `typecheck`, `lint` and `test:run` in all of them; the separate scripts and the commands for one package are in
+root's dev dependencies, so a package can't be linted on its own. `pnpm check` checks the relative links of the
+Markdown files, builds every package once, then runs `typecheck`, `lint` and `test:run` in all of them; the separate scripts and the commands for one package are in
 [AGENTS.md](AGENTS.md#commands), and what CI runs [below](#ci). While you work, `pnpm lint:fast` lints with ESLint's
 cache; `pnpm check` and CI don't use it, since type-aware results can go stale. To try the CLI on your machine, run [`examples/basic`](examples/basic/README.md):
 its tasks are read-only.
@@ -33,7 +33,7 @@ packages/
   taskop/              the taskop CLI
 docs/                  how taskop works internally, across all four packages; assets/ — the README's recording
 examples/              working configs: basic, and five more with tests; checked with the packages
-scripts/               repository scripts: smoke-packages.ts, package-readme.ts
+scripts/               repository scripts: smoke-packages.ts, package-readme.ts, check-links.ts
 .changeset/            the changesets config and the pending changesets
 .github/               CI, the release workflow, issue and pull request templates
 eslint.base.ts, tsconfig.base.json, pnpm-workspace.yaml   tooling shared by the packages; tool versions in the catalog
@@ -78,7 +78,13 @@ files are handled).
 [`ci.yml`](.github/workflows/ci.yml) runs on every pull request and push to `main`, on the Node version of
 [`.node-version`](.node-version) (the minimum the packages support) and the pnpm of `packageManager`:
 
-- **check** — `pnpm install --frozen-lockfile` and `pnpm check`;
+- **check** — [actionlint](https://github.com/rhysd/actionlint) on the workflows (a pinned release checked by its
+  sha256, with shellcheck on their `run:` scripts), then `pnpm install --frozen-lockfile` and `pnpm check`: its first
+  step, `pnpm check:links` ([`scripts/check-links.ts`](scripts/check-links.ts)), checks that every relative link and
+  image in the tracked Markdown files (except changelogs and changesets) points to a file or folder of the repository
+  and every `#anchor` to a heading of the target file, by GitHub's rules; external links aren't checked. After a
+  change to a workflow, `pnpm lint:workflows` runs a locally installed `actionlint` (optional:
+  `brew install actionlint shellcheck`, or see its install docs);
 - **package** — `pnpm smoke:packages`: packs the four packages, checks the tarballs (no `workspace:` or `catalog:` left
   in their `package.json`, no tests in them, `publint`, `@arethetypeswrong/cli`, the repository's README in `taskop`),
   installs them with npm into an empty
