@@ -27,17 +27,11 @@ const serviceOf = (containerName: string, state: ComposeState): string | undefin
 		.filter((service) => containerName.replace(/-\d+$/, '').endsWith(`-${service}`))
 		.sort((left, right) => right.length - left.length)[0];
 
-const withService = (containerName: string, state: ComposeState | undefined): Pick<ComposePlannedChange, 'service'> => {
-	const service = state ? serviceOf(containerName, state) : undefined;
-
-	return service === undefined ? {} : { service };
-};
-
 export const withReasons = (changes: readonly DryRunChange[], state: ComposeState | undefined): ComposePlannedChange[] =>
 	changes.map((change) => ({
 		...change,
 		reasons: change.action === 'recreate' && state ? reasonsFor(change.name, state) : [],
-		...(change.kind === 'container' ? withService(change.name, state) : {}),
+		service: change.kind === 'container' && state ? serviceOf(change.name, state) : undefined,
 	}));
 
 export interface RegistryComparison {
@@ -81,7 +75,7 @@ export const withRegistry = (
 			name,
 			action: 'recreate',
 			reasons: ['registry'],
-			...withService(name, state),
+			service: state ? serviceOf(name, state) : undefined,
 		}));
 
 	return [...pulls, ...updated, ...recreated];

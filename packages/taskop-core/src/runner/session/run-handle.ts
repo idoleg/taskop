@@ -29,7 +29,9 @@ const createEventStream = (runId: string, bus: RunEventBus): AsyncIterable<RunEv
 	let runFinished = false;
 
 	bus.subscribe((event) => {
-		runFinished ||= isLastEvent(event);
+		if (isLastEvent(event)) {
+			runFinished = true;
+		}
 	});
 
 	return {
@@ -43,7 +45,11 @@ const createEventStream = (runId: string, bus: RunEventBus): AsyncIterable<RunEv
 			let finished = false;
 			const unsubscribe = bus.subscribe((event) => {
 				buffered.push(event);
-				finished ||= isLastEvent(event);
+
+				if (isLastEvent(event)) {
+					finished = true;
+				}
+
 				wake?.();
 			});
 

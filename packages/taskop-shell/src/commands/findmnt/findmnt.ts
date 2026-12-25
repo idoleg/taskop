@@ -25,9 +25,9 @@ export const findmnt = defineCommand({
 			return null;
 		}
 
-		const [filesystem] = parseJson(stdout, FindmntOutput).filesystems;
+		const filesystem = parseJson(stdout, FindmntOutput).filesystems.at(0);
 
-		if (!filesystem) {
+		if (filesystem === undefined) {
 			throw new OutputFormatError('shell.output.no-filesystem', {});
 		}
 

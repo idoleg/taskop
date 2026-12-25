@@ -40,7 +40,7 @@ const readFailure = (reference: string): OnePasswordReadFailure => (
 const createInjectingOp = (): FakeTransport => createInjectingOpOver(createFakeTransport());
 
 // `transport` — with the rules of a test in front of these
-function createInjectingOpOver(transport: FakeTransport): FakeTransport {
+const createInjectingOpOver = (transport: FakeTransport): FakeTransport => {
 	const op: FakeTransport = transport
 		.on('op inject', (script) => {
 			// the template file exists only while the call runs
@@ -58,7 +58,7 @@ function createInjectingOpOver(transport: FakeTransport): FakeTransport {
 
 		return reference ? { stdout: Vault[reference] } : { exitCode: 1, stderr: '[ERROR] could not find item' };
 	});
-}
+};
 
 describe('createOnePassword, local mode, one op inject', () => {
 	it('every reference in one call; values with new lines and quotes come back as they are', async () => {

@@ -86,7 +86,8 @@ describe('ensure: nested steps', () => {
 			{ type: 'step.finished', stepId: 2, parentStepId: 1, status: 'changed' },
 			{ type: 'step.finished', stepId: 1, status: 'changed' },
 		]);
-		expect(events.find((event) => event.type === 'step.started' && event.stepId === 1)).not.toHaveProperty('parentStepId');
+		expect(events.find((event) => event.type === 'step.started' && event.stepId === 1))
+			.toEqual(expect.not.objectContaining({ parentStepId: expect.anything() }));
 	});
 
 	it('concurrent steps keep their own parents', async () => {

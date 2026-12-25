@@ -254,10 +254,10 @@ describe('validateConfig', () => {
 				groups: [publicHosts],
 				modules: [defineModule({
 					name: 'docker',
-					...(moduleHosts === undefined ? {} : { hosts: moduleHosts }),
+					hosts: moduleHosts,
 					tasks: [defineTask({
 						name: 'restart',
-						...(taskHosts === undefined ? {} : { hosts: taskHosts }),
+						hosts: taskHosts,
 						run: noop,
 					})],
 				})],

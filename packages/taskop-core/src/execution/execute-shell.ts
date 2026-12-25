@@ -236,7 +236,7 @@ const runProcessStep = async (command: ExecuteShellOptions, step: ProcessStep): 
 		...createStepResult(readOnly ? 'ok' : 'changed'),
 		executed: true,
 		exitCode: result.exitCode,
-		...(result.stopReason ? { stopReason: result.stopReason } : {}),
+		stopReason: result.stopReason,
 		stdout: result.stdout,
 		stderr: result.stderr,
 	};

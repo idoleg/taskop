@@ -90,8 +90,8 @@ export const createFakeTransport = (): FakeTransport => {
 			kind: 'exec',
 			script: command.script,
 			input: toText(options.input),
-			...(options.multiplex === false ? { multiplex: false as const } : {}),
-			...(command.viaStdin ? { viaStdin: true as const } : {}),
+			multiplex: options.multiplex === false ? false : undefined,
+			viaStdin: command.viaStdin === true ? true : undefined,
 		});
 
 		const response = rules.find((rule) => rule.matches(command.script))?.respond(command.script) ?? {};
@@ -99,7 +99,7 @@ export const createFakeTransport = (): FakeTransport => {
 			exitCode: response.exitCode === undefined ? 0 : response.exitCode,
 			stdout: response.stdout ?? '',
 			stderr: response.stderr ?? '',
-			...(response.stopReason ? { stopReason: response.stopReason } : {}),
+			stopReason: response.stopReason,
 		};
 
 		(['stdout', 'stderr'] as const).forEach((stream) => {
@@ -145,7 +145,7 @@ export const createFakeTransport = (): FakeTransport => {
 			sha256: createHash('sha256').update(content).digest('hex'),
 			exitCode: response.exitCode === undefined ? 0 : response.exitCode,
 			stderr,
-			...(response.stopReason ? { stopReason: response.stopReason } : {}),
+			stopReason: response.stopReason,
 		};
 	};
 

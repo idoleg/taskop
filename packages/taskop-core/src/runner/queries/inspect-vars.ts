@@ -144,7 +144,7 @@ const selectHosts = (config: ValidatedConfig, { selection, mode }: InspectVarsOp
 		};
 	}
 
-	if (!selection.hosts?.length) {
+	if (selection.hosts === undefined || selection.hosts.length === 0) {
 		return { hosts: config.hosts.map((host) => ({ host, taskIds: [] })), planErrors: [] };
 	}
 

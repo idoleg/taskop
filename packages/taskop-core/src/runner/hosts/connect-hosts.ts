@@ -162,8 +162,7 @@ const openHostTransport = async (
 		hostName: host.name,
 		durationMs: clock.monotonic() - startedAt,
 		keptConnection: kept.host,
-		// events carry only the fields that are set
-		...(jumpHosts.length === 0 ? {} : { jumpHosts }),
+		jumpHosts: jumpHosts.length === 0 ? undefined : jumpHosts,
 	});
 
 	return createHostResources(transport, connections);

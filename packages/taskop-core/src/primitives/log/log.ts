@@ -74,14 +74,14 @@ export const log = definePrimitive((ctx: AnyContext, { events, masker, interacti
 			level = 'info',
 		}): void => {
 			assertContextActive(ctx);
-			events.emit({ type: 'log.table', level, ...(title === undefined ? {} : { title }), columns, rows });
+			events.emit({ type: 'log.table', level, title, columns, rows });
 		},
 		dump: (value, { title, level = 'info' } = {}): void => {
 			assertContextActive(ctx);
 			events.emit({
 				type: 'log.dump',
 				level,
-				...(title === undefined ? {} : { title }),
+				title,
 				value: toDumpValue(value, masker.mask),
 			});
 		},

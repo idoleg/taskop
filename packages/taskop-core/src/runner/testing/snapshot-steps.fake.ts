@@ -163,7 +163,7 @@ const buildTree = (timeline: readonly TimelineEntry[], answers: readonly Recorde
 				const command: CommandNode = {
 					kind: 'command',
 					command: event.command,
-					...(event.name === undefined ? {} : { name: event.name }),
+					name: event.name,
 					tags: commandTags(event),
 				};
 
@@ -177,7 +177,7 @@ const buildTree = (timeline: readonly TimelineEntry[], answers: readonly Recorde
 				const command = commands.get(event.commandId);
 
 				if (command) {
-					command.finished = { exitCode: event.exitCode, ...(event.reason ? { reason: event.reason } : {}) };
+					command.finished = { exitCode: event.exitCode, reason: event.reason };
 				}
 
 				return;
@@ -380,7 +380,7 @@ export const snapshotSteps = async <Kind extends TestContextKind = 'task'>(
 		rootDirectory,
 		transport: journaled(options.transport ?? createFakeTransport(), 'remote', timeline),
 		localTransport: journaled(options.localTransport ?? createFakeTransport(), 'local', timeline),
-		...(options.regularTransport ? { regularTransport: journaled(options.regularTransport, 'remote', timeline) } : {}),
+		regularTransport: options.regularTransport === undefined ? undefined : journaled(options.regularTransport, 'remote', timeline),
 		onEvent: (event) => {
 			timeline.push({ kind: 'event', event });
 			options.onEvent?.(event);

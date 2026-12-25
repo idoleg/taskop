@@ -22,7 +22,7 @@ const remoteSecret = (label: string, command: string, prepare?: (ctx: HostContex
 	label,
 	environment: () => rawShell`SOURCE_TOKEN=token-of-source`,
 	expression: () => new RawShell(command, false),
-	...(prepare ? { prepare } : {}),
+	prepare,
 });
 
 const bash = (script: string): ReturnType<typeof spawnSync> =>
@@ -107,7 +107,7 @@ describe('remote with env', () => {
 
 		expect(prepared).toEqual(['test-host']);
 		expect(transport.scripts()[0]).toContain('DATABASE_URL="$(op read db)"\nexport DATABASE_URL');
-		expect(transport.calls[0]).not.toHaveProperty('viaStdin');
+		expect(transport.calls[0]).toEqual(expect.not.objectContaining({ viaStdin: expect.anything() }));
 		expect(events.find((event) => event.type === 'command.started')).toMatchObject({
 			command: expect.stringContaining('DATABASE_URL=<remote:server-op:op://vault/db/url>') as unknown,
 			transmittedViaStdin: false,

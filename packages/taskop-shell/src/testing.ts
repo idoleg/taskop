@@ -136,7 +136,7 @@ export const parseFixture = (text: string): Fixture => {
 		command,
 		date,
 		os,
-		...(description === undefined ? {} : { description }),
+		description,
 		exitCode: Number(exit),
 		stream: stream as FixtureStream,
 		output: text.slice(header[0].length),

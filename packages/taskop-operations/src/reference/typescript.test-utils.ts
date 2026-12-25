@@ -104,7 +104,7 @@ export const readEntryExports = (program: ts.Program, entryPath: string): ts.Sym
 };
 
 export const resolveSymbol = (checker: ts.TypeChecker, symbol: ts.Symbol): ts.Symbol =>
-	(symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol);
+	((symbol.flags & ts.SymbolFlags.Alias) !== 0 ? checker.getAliasedSymbol(symbol) : symbol);
 
 const trimEmptyLines = (lines: readonly string[]): string[] => {
 	const start = lines.findIndex((line) => line.trim() !== '');
@@ -467,7 +467,9 @@ export class ThrownCodeCollector {
 
 	/** Object literal members typed with the interface member: what calling it runs. */
 	public implementationsOf(member: InterfaceMember): readonly ts.Node[] {
-		this.implementations ??= this.findImplementations();
+		if (this.implementations === undefined) {
+			this.implementations = this.findImplementations();
+		}
 
 		return this.implementations.get(member) ?? [];
 	}

@@ -8,15 +8,17 @@ let registration: Promise<void> | undefined;
 // it stays on for the whole process, since tasks may import `.ts` modules later. A failed registration is
 // forgotten, so the next load tries again instead of failing the same way.
 const registerTypeScript = async (): Promise<void> => {
-	registration ??= import('tsx/esm/api')
-		.then(({ register }) => {
-			register();
-		})
-		.catch((error: unknown) => {
-			registration = undefined;
+	if (registration === undefined) {
+		registration = import('tsx/esm/api')
+			.then(({ register }) => {
+				register();
+			})
+			.catch((error: unknown) => {
+				registration = undefined;
 
-			throw error;
-		});
+				throw error;
+			});
+	}
 
 	return registration;
 };

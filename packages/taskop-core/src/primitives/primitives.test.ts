@@ -118,7 +118,7 @@ describe('log.table', () => {
 			},
 			{ type: 'log.table', level: 'info', columns: [{ key: 'name', label: 'Name' }], rows: [] },
 		]);
-		expect(fakeRun.events[1]).not.toHaveProperty('title');
+		expect(fakeRun.events[1]).toEqual(expect.not.objectContaining({ title: expect.anything() }));
 	});
 
 	it('masks secrets in the cells', () => {
@@ -161,7 +161,7 @@ describe('log.dump', () => {
 			}),
 			expect.objectContaining({ type: 'log.dump', level: 'debug', value: 'just a string' }),
 		]);
-		expect(fakeRun.events[1]).not.toHaveProperty('title');
+		expect(fakeRun.events[1]).toEqual(expect.not.objectContaining({ title: expect.anything() }));
 	});
 
 	it('what JSON has no place for becomes a marker; a cycle does not hang, a shared object is shown twice', () => {

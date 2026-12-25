@@ -12,7 +12,7 @@ export interface RemoteCommand {
 export const createRemoteCommand = (shell: RawShell, { viaStdin = false }: { viaStdin?: boolean } = {}): RemoteCommand => ({
 	script: shell.text,
 	unescaped: shell.unescaped,
-	...(viaStdin ? { viaStdin } : {}),
+	viaStdin: viaStdin ? true : undefined,
 });
 
 export const toStrictScript = (script: string): string => `set -euo pipefail; ${script}`;

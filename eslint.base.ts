@@ -66,12 +66,35 @@ const typescriptRules: FlatConfig.Rules = {
 	'@typescript-eslint/promise-function-async': ['error'],
 	'@typescript-eslint/require-await': ['error'],
 	'@typescript-eslint/return-await': ['error', 'in-try-catch'],
+	// numbers, `any` and objects that are always truthy need an explicit check; strings and nullable values may be tested
+	'@typescript-eslint/strict-boolean-expressions': ['error', {
+		allowString: true,
+		allowNumber: false,
+		allowNullableObject: true,
+		allowNullableBoolean: true,
+		allowNullableString: true,
+		allowNullableNumber: false,
+		allowNullableEnum: false,
+		allowAny: false,
+	}],
 	'@typescript-eslint/switch-exhaustiveness-check': ['error', { considerDefaultExhaustiveForUnions: true }],
 };
 
 const javascriptRules: FlatConfig.Rules = {
 	'eqeqeq': ['error'],
 	'id-length': ['error', { min: 2, exceptions: ['_'], properties: 'never' }],
+	'logical-assignment-operators': ['error', 'never'],
+	// build objects plainly: every field listed, an absent one `undefined`; `cond ? [x] : []` in arrays is fine
+	'no-restricted-syntax': ['error',
+		{
+			selector: 'ObjectExpression > SpreadElement > ConditionalExpression',
+			message: 'No conditional spreads in objects: list every field and let an absent one be `undefined` (AGENTS.md).',
+		},
+		{
+			selector: 'ObjectExpression > SpreadElement > LogicalExpression',
+			message: 'No conditional spreads in objects: list every field and let an absent one be `undefined` (AGENTS.md).',
+		},
+	],
 	'no-plusplus': ['error'],
 	'object-shorthand': ['error'],
 };

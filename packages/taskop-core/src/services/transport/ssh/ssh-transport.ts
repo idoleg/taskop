@@ -52,7 +52,9 @@ export const createSshTransport = (transportOptions: SshTransportOptions): Trans
 	let controlDirectoryReady: Promise<unknown> | undefined;
 
 	const prepare = async (): Promise<unknown> => {
-		controlDirectoryReady ??= mkdir(controlDirectory, { recursive: true, mode: 0o700 });
+		if (controlDirectoryReady === undefined) {
+			controlDirectoryReady = mkdir(controlDirectory, { recursive: true, mode: 0o700 });
+		}
 
 		return controlDirectoryReady;
 	};
