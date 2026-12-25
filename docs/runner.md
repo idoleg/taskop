@@ -121,8 +121,8 @@ sees it as `ctx.mode`.
 - **`check`** — a dry run: commands without `readOnly` are not run (`would-change`), and `ensure` calls only `check`.
   `download`, `rsync` without `dryRun`, and reboots report `would-change`; `reboot(ctx).ifRequired()` is `ok` when no
   reboot is needed. Read-only commands, `rsync({ dryRun: true })` and facts run for real, so the report is accurate.
-- **`diff`** — steps that can show their change (`ensure` with `diff`, `file(ctx).content`) attach a unified diff to
-  `step.finished`. Works with or without `check`.
+- **`diff`** — steps that can show their change ([which ones](context-and-primitives.md#diffs)) attach a unified
+  diff to `step.finished`. Works with or without `check`.
 - **`step`** — before every task run the `Interaction` is asked: run / skip (`step-skip`) / abort.
 - **`failFast`** — the first failed host or task stops the run: the remaining work is skipped as `aborted`.
 - **`forceDeferred`** — deferred actions run even after a failed task on the host.

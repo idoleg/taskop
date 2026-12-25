@@ -13,6 +13,7 @@ taskop runs **tasks** on hosts over SSH: server setup, deployments, maintenance.
 import { defineConfig, defineHost, defineModule, defineTask } from 'taskop-core';
 import { apt } from 'taskop-operations';
 
+// your server: address and SSH user
 const web1 = defineHost({ name: 'web1', connection: { host: 'web1.example.com', user: 'root' } });
 
 const packagesTask = defineTask({
@@ -83,8 +84,8 @@ The config half is data: it is validated on load and turned into a plan before a
 only inside a task (and in preflight checks and deferred actions, which get the same kind of context). Every step a
 primitive takes — a command, an `ensure` — is a **step** in the report. An operation is not reported itself, only the
 steps it makes (named by it, e.g. `file /etc/app/app.conf`); a command run by `invoke` is one step, named by the
-command. Details: [config.md](config.md) for the config half, [context-and-primitives.md](context-and-primitives.md)
-for the code half.
+command. Details: [config.md](config.md) for the config half; [api.md](api.md) for how the code half looks to a task
+author and [context-and-primitives.md](context-and-primitives.md) for how it works.
 
 ## Packages
 

@@ -7,6 +7,7 @@ returns a typed descriptor; nothing runs on import. Types: [`config/define/defin
 ```ts
 import { defineConfig, defineGroup, defineHost } from 'taskop-core';
 
+// your servers: address, port and SSH user; web2 is reached through web1
 const web1 = defineHost({ name: 'web1', connection: { host: 'web1.example.com', port: 2222, user: 'deploy', become: true } });
 const web2 = defineHost({ name: 'web2', connection: { host: '10.0.0.2', user: 'deploy', jumpHost: web1, become: true } });
 const web = defineGroup({ name: 'web', hosts: [web1, web2] });

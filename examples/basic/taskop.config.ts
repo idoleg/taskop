@@ -5,6 +5,7 @@ import { uname } from 'taskop-shell';
 // until it is added to the hosts of the module below. Commands go through the system `ssh`, so `~/.ssh/config` applies.
 const web1 = defineHost({
 	name: 'web1',
+	// put your server here: its address and SSH user; keys come from ssh-agent and ~/.ssh/config
 	connection: { host: '203.0.113.10', user: 'deploy' },
 });
 

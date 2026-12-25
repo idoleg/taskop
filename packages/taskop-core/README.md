@@ -20,6 +20,7 @@ map of the package.
 import { allHosts, defineConfig, defineHost, defineModule, defineTask, remote } from 'taskop-core';
 import { apt, file } from 'taskop-operations';
 
+// your server: address and SSH user
 const web1 = defineHost({ name: 'web1', connection: { host: '203.0.113.10', user: 'deploy', become: true } });
 
 const packagesTask = defineTask({

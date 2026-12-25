@@ -101,31 +101,122 @@ interface StepResult { status: StepStatus; changed: boolean; ignored?: boolean; 
 
 ## Idempotency and `ensure`
 
-Tasks are not required to be idempotent. Where it pays off, `ensure` gives one vocabulary for "check, then change":
+Tasks are not required to be idempotent. Where it pays off, `ensure(ctx, { name, check, apply, diff?, ignoreErrors? })`
+gives one vocabulary for "check, then change", and check mode and diffs come with it
+([`primitives/ensure/ensure.ts`](../packages/taskop-core/src/primitives/ensure/ensure.ts)):
 
 ```ts
-import { ensure, invoke } from 'taskop-core';
+import { structuredPatch } from 'diff';
+import { ensure, invoke, remote } from 'taskop-core';
+import type { ChangeContext, StepResult } from 'taskop-core';
+import { readFile } from 'taskop-shell';
 
-return ensure(ctx, {
-	name: `hostname ${name}`,
-	check: async () => {
-		const { running, configured } = await invoke(ctx, hostname, undefined, { quiet: true });
+const LocalePath = '/etc/default/locale';
 
-		return running === name && configured === name;
-	},
-	apply: async () => {
-		await invoke(ctx, hostnamectlSetHostname, name);
-	},
-});
+export const defaultLocale = async (ctx: ChangeContext, locale: string): Promise<StepResult> => {
+	const wanted = `LANG=${locale}\n`;
+	let current = '';
+
+	return ensure(ctx, {
+		name: `default locale ${locale}`,
+		// readFile is a read-only command: it runs in check mode too
+		check: async () => {
+			current = (await invoke(ctx, readFile, LocalePath, { quiet: true })) ?? '';
+
+			return current === wanted;
+		},
+		// only with mode.diff; `current` is what check read
+		diff: async () => structuredPatch(LocalePath, LocalePath, current, wanted),
+		apply: async () => {
+			await remote(ctx)`localectl set-locale LANG=${locale}`;
+		},
+	});
+};
 ```
 
-- `check()` returns `true`: `ok`, and `apply` is not called.
-- Otherwise in check mode: `would-change`, and `apply` is not called. `diff()`, when given, runs only with `mode.diff`,
-  before `apply`, while the old state is still there.
-- `apply()` returns `false`: it turned out nothing changed (`ok`); anything else is `changed`.
+### The flow
 
-The built-in operations are idempotent this way. Commands have lighter guards: `creates`, `removes` (a path) and
-`unless` (a read-only check command) skip the command when the state is already there.
+1. `check()` runs. `true` — the state is already right: `ok`, and nothing else is called.
+2. With `mode.diff` and a `diff` given, `diff()` runs while the old state is still there; its patch goes on the step,
+   in check mode as well as in a real run. `undefined` means no diff.
+3. In check mode: `would-change` (with the patch), and `apply` is not called.
+4. `apply()` runs. It returns `false` — it turned out nothing had to change (`docker compose up` recreated nothing):
+   `ok`; anything else — `changed` (with the patch).
+
+There is no second `check` after `apply`: `ensure` trusts `apply`, and the next run's `check` is what shows it worked.
+An error thrown by `check`, `diff` or `apply` fails the step and the task; with `ignoreErrors: true` the step is
+`failed` with `ignored: true`, a warning is logged and the task goes on.
+
+The whole `ensure` is one step named `name`. Commands inside `check` and `apply` are steps nested under it, but a task's
+status counts only top-level steps: the result of `ensure` is what counts (`apply` returning `false` makes it `ok`
+whatever its commands did). The CLI's console shows changing nested commands under the step, and read-only ones only
+when verbose ([cli.md](cli.md)).
+
+Variables set in `check` are there for `diff` and `apply`, since they run after it: read the state once in `check` and
+reuse it, as the example does with `current`.
+
+### Check mode
+
+`mode.check` is a dry run of the whole task, not only of `ensure`:
+
+- `check` always runs, and read-only commands inside it — `remote(ctx, { readOnly: true })`, a `defineCommand` with
+  `readOnly: true` — run for real, so the report is accurate;
+- `apply` never runs;
+- a command without `readOnly` does not run anywhere in check mode, inside `ensure` or outside it: it is reported as
+  `would-change`, `remote` returns `executed: false` with empty output, `invoke` returns `{ executed: false }` without a
+  `result`;
+- other primitives (`download`, `rsync`, `reboot`) have their own rules: [runner.md](runner.md#modes).
+
+So a task's code runs as usual in check mode, and only the changes are cut off. A result is `would-change` with
+`changed: false`, so `if (result.changed) defer(…)` requests nothing for a change that didn't happen.
+
+### Diffs
+
+A diff is a `StructuredPatch` of the [`diff`](https://www.npmjs.com/package/diff) package, computed only with
+`mode.diff`: it is on the `StepResult` and on `step.finished`, and the CLI prints it under its step. It exists only where
+a step can say what it changes:
+
+- the `diff` of your `ensure` — build it with `structuredPatch` (`diff` in your own dependencies) or anything that
+  returns the same shape; it can describe anything as lines, not only files;
+- `file(ctx).content` — the old content against the new one (a new file against empty); the old content is read only
+  when the diff is asked for;
+- `file(ctx).line` and `file(ctx).block` — the file before and after the edit; `file(ctx).tree` — per file;
+- `ufw(ctx).rules` — the rules it adds or deletes and the default policies it changes, as lines.
+
+Commands, `apt`, `systemd` and the rest have no diff: the step's name and status say what changes.
+
+### How the built-in operations use it
+
+Every changing method of the built-in operations is one or more `ensure` steps of the same shape: the state is read
+with quiet read-only commands (in `check` or just before the step) and kept, `diff` (where there is one) compares it with the wanted
+state, and `apply` changes only what differs. `apt(ctx).packages` remembers in `check` which packages are missing and
+installs only those ([`apt/packages/packages.method.ts`](../packages/taskop-operations/src/apt/packages/packages.method.ts));
+`file(ctx).content` compares sha256, mode and owner and writes atomically through a temporary file
+([`file/content/content.method.ts`](../packages/taskop-operations/src/file/content/content.method.ts));
+`timezone(ctx).set` reads `timedatectl show` and runs `timedatectl set-timezone` only when the zone differs
+([`timezone/set/set.method.ts`](../packages/taskop-operations/src/timezone/set/set.method.ts)). Operations that
+compare many things at once (`ufw(ctx).rules`, `file(ctx).tree`) read the whole state up front and make one `ensure` per
+difference (rules, files) with a `check` that returns `false`: the step is there to report the change, carry its diff and skip `apply`
+in check mode.
+
+Commands have lighter guards: `creates`, `removes` (a path) and `unless` (a read-only check command) skip the command
+when the state is already there; such a skipped command is `ok` with `executed: false`.
+
+### Common mistakes
+
+- **An `apply` that isn't safe to repeat.** `apply` runs whenever `check` says no, also after a run that failed half
+  way. `echo 'line' >> file` appends again every time `check` misses it; write the whole value (`file(ctx).content`, a
+  `set` command) or make `check` look at exactly what `apply` writes.
+- **A `check` that changes something.** `check` runs in check mode and on every run. Changing commands inside it don't
+  run in check mode, but anything else it does (local files, an API call) happens in a dry run too. Keep `check` to
+  reading.
+- **A reading command without `readOnly`.** In check mode it doesn't run, so `check` reads empty output (or
+  `{ executed: false }` from `invoke`), usually decides the state is missing, and reports `would-change` for a host
+  that is already right; in a real run it is shown as a changing command every time. Mark it `readOnly`.
+- **A changing command marked `readOnly`** to make it run in `check`: it then runs in check mode and in preflight, and
+  is reported `ok`.
+- **Reacting to `status !== 'ok'` instead of `changed`**: in check mode that is `would-change`, and the reaction
+  (`defer` of a restart) is requested for a change that wasn't made.
 
 ## Operations
 
