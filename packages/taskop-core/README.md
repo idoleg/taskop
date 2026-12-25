@@ -82,7 +82,7 @@ changes a host needs a task or a deferred action, not a preflight check). Detail
 
 | Primitive | What it does |
 |---|---|
-| `` remote(ctx, options?)`…` `` | Runs a command on the host; values in `${}` are quoted as single arguments. |
+| `` remote(ctx, options?)`…` `` | Runs a command on the host; values in `${}` reach it as variables, each one argument. |
 | `` local(ctx, options?)`…` `` | Runs a command on the machine running `taskop`. |
 | `invoke(ctx, command, args, options?)` | Runs a `defineCommand` command: builds it, checks its programs, runs it, parses the output. |
 | `ensure(ctx, { name, check, apply, diff? })` | An idempotent step: `ok` when `check` holds, `would-change` in check mode, else `apply`. |
@@ -125,7 +125,7 @@ The contract: [events-and-reporting.md](../../docs/events-and-reporting.md#the-t
 
 | Entry | For |
 |---|---|
-| `taskop-core` | Configs, tasks and own operations: `define*`, primitives, error classes, types; also the facade and the engine. |
+| `taskop-core` | Configs, tasks and own operations: `define*`, primitives, error classes, types; also the facade and the engine, and `createRemoteCommand` for your own `Transport`. |
 | `taskop-core/client` | Frontends: `createTaskop`, `nonInteractive`, `createRunState`/`reduceRunState`, events and their types, errors. |
 | `taskop-core/testing` | Tests: `createFakeTransport`, `createTestContext`, `runTestTask`, `runTestCheck`, `snapshotSteps`, `scriptedInteraction`, `createFakeClock`, `answerFacts`, … — [testing.md](../../docs/testing.md). |
 

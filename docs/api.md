@@ -78,7 +78,7 @@ export const siteTask = defineTask({
 
 		log(ctx).info(`time zone: ${time?.timezone ?? 'unknown'}`);
 
-		// a plain command: the value is quoted as one argument
+		// a plain command: the value is one argument
 		const release = 'v1.2.3';
 
 		await remote(ctx)`git -C /srv/app checkout ${release}`;
@@ -86,9 +86,10 @@ export const siteTask = defineTask({
 });
 ```
 
-**Tagged templates are safe.** In `` remote(ctx)`…` `` and `` local(ctx)`…` `` every interpolated value is quoted as one
-shell argument, and an array becomes several; only `raw(…)` and a nested `RawShell` go in as they are. A path with
-spaces or a value with `;` can't break the command. A secret can't be interpolated at all (pass it through `env` or
+**Tagged templates are safe.** In `` remote(ctx)`…` `` and `` local(ctx)`…` `` every interpolated value stays one
+shell argument, and an array becomes several; only `raw(…)` and a nested `RawShell` go in as they are. Values reach
+the host as variables, never parsed as code; the log shows them quoted ([shell-safety.md](shell-safety.md#what-runs)).
+A path with spaces or a value with `;` can't break the command. A secret can't be interpolated at all (pass it through `env` or
 `input`): [execution-and-transports.md](execution-and-transports.md#commands), [secrets.md](secrets.md#masking).
 
 ## What calls return
