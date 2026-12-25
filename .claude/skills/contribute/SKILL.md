@@ -13,7 +13,7 @@ parts your change touches; this skill says when to apply them and what is easy t
 ## 1. Branch
 
 - Start from an up-to-date `origin/main` on a new branch; never commit to `main` directly (a direct push to `main`
-  is never released, and `main` takes changes through pull requests).
+  starts no release, and `main` takes changes through pull requests).
 - One topic per pull request. If more work on the same topic comes up while the pull request is open, add commits to
   it; bring `main` in with a merge, not a rebase, once the branch is pushed.
 - Ask the user before you commit, push or open a pull request, unless they already asked for it.
@@ -50,8 +50,10 @@ signatures. `pnpm check` checks every relative link and anchor in tracked Markdo
 
 Decide whether users of the published packages notice the change:
 
-- **Yes:** source of a package, its `package.json`, its README, and the **root `README.md`** — it is packed into the
-  `taskop` package as its README (`scripts/package-readme.ts`), so a README-only change is user-visible on npm.
+- **Yes:** source of a package, its `package.json`, the README of `taskop-core`, `taskop-operations` or
+  `taskop-shell`, and the **root `README.md`** — it is packed into the `taskop` package as its README
+  (`scripts/package-readme.ts`), so a README-only change is user-visible on npm. `packages/taskop/README.md` is not
+  packed: it is the CLI's contributor docs.
 - **No:** tests, refactors without a visible effect, `docs/` and `examples/` (not packed), scripts, CI.
 
 If yes, add `.changeset/<short-name>.md` (or `pnpm changeset`): the packages it touches and one or two sentences for a
@@ -71,7 +73,16 @@ one-line reason.
   workflow file doesn't fail a check — the workflow just doesn't start, so "no checks reported" on a pull request
   means look at the workflow file first (a YAML `#` in an unquoted value starts a comment).
 - A test that passes on macOS and fails in CI is often a Linux difference (GNU tar, rsync, slower runners): reproduce
-  it in Docker with the Node of `.node-version` (`docker run --rm -it -v "$PWD":/repo -w /repo node:22.18.0 bash`).
+  it in Docker with the Node of `.node-version`. The extra volumes keep the macOS `node_modules` out, the image has no
+  pnpm of its own:
+
+  ```bash
+  docker run --rm -it -v "$PWD":/repo -v /repo/node_modules -w /repo node:22.18.0 bash
+  corepack enable && pnpm install && pnpm check   # inside the container
+  ```
+
+  A package's `node_modules` gets the same treatment (`-v /repo/packages/taskop-core/node_modules`) when the
+  failing test is in it.
 
 ## 6. Review
 

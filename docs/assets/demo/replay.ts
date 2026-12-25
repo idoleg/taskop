@@ -22,7 +22,8 @@ const checkMode = process.argv.includes('--check');
 
 //// Colors: the picocolors codes of taskop's console theme
 
-const paint = (open: number, close: number): Paint => (text) => `\u001B[${String(open)}m${text}\u001B[${String(close)}m`;
+const paint = (open: number, close: number): Paint => (text) =>
+	`\u001B[${String(open)}m${text}\u001B[${String(close)}m`;
 const bold = paint(1, 22);
 const dim = paint(2, 22);
 const green = paint(32, 39);
@@ -64,7 +65,9 @@ const drawSpinner = (): void => {
 	const { spinner, frame } = spinnerState;
 
 	if (spinner !== undefined) {
-		process.stdout.write(`${host(spinner.owner)} ${magenta(SpinnerFrames[frame % SpinnerFrames.length] ?? '')} ${spinner.text()}`);
+		const frameSymbol = SpinnerFrames[frame % SpinnerFrames.length] ?? '';
+
+		process.stdout.write(`${host(spinner.owner)} ${magenta(frameSymbol)} ${spinner.text()}`);
 		spinnerState.drawn = true;
 	}
 };
@@ -105,19 +108,22 @@ const diffLines = (name: HostName): string[] => [
 ]
 	.map((text) => line(name, `    ${text}`));
 
-const counters = (values: Partial<Record<Counter, number>>): string => Object.entries(values)
-	.map(([key, count]) => {
-		const text = `${key}=${String(count)}`;
+const counters = (values: Counts): string =>
+	Object.entries(values)
+		.map(([key, count]) => {
+			const text = `${key}=${String(count)}`;
 
-		if (count > 0 && key in StatusColors) {
-			return StatusColors[key as Status](text);
-		}
+			if (count > 0 && key in StatusColors) {
+				return StatusColors[key as Status](text);
+			}
 
-		return dim(text);
-	})
-	.join('  ');
+			return dim(text);
+		})
+		.join('  ');
 
-const summaryLine = (name: HostName, status: Status, values: Partial<Record<Counter, number>>, duration: string): string => (
+type Counts = Partial<Record<Counter, number>>;
+
+const summaryLine = (name: HostName, status: Status, values: Counts, duration: string): string => (
 	`  ${host(name)} ${symbol(status)} tasks: ${counters(values)}  ${dim(duration)}`
 );
 

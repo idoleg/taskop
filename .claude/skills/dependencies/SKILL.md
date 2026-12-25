@@ -13,7 +13,7 @@ review, pull request); this one says what to update, what not to, and how to tel
 ```bash
 pnpm outdated --recursive                    # what has a newer version
 pnpm audit                                   # known vulnerabilities in the installed tree
-gh api repos/idoleg/taskop/dependabot/alerts --jq '.[] | select(.state == "open") | {package: .dependency.package.name, severity: .security_advisory.severity, summary: .security_advisory.summary, fixed_in: .security_vulnerability.first_patched_version.identifier}'
+gh api 'repos/idoleg/taskop/dependabot/alerts?state=open' --paginate --jq '.[] | {package: .dependency.package.name, severity: .security_advisory.severity, summary: .security_advisory.summary, fixed_in: .security_vulnerability.first_patched_version.identifier}'
 gh pr list --author 'app/dependabot'
 ```
 
@@ -46,10 +46,10 @@ the bump ([contribute](../contribute/SKILL.md#4-changeset)).
 - **TypeScript** stays below 6.1 while typescript-eslint requires it (the comment in the catalog); look at
   typescript-eslint's supported range before raising it.
 - **`@types/node`** follows the Node minimum (22.x), not the latest Node.
-- These holds are also `ignore` rules in [`.github/dependabot.yml`](../../../.github/dependabot.yml): when one is
+- The TypeScript and `@types/node` holds are also `ignore` rules in [`.github/dependabot.yml`](../../../.github/dependabot.yml): when one is
   lifted or a new one appears, change both, with the reason in a comment.
 - **Fresh releases.** `minimumReleaseAge` in `pnpm-workspace.yaml` makes pnpm refuse versions younger than 7 days
-  (Dependabot's `cooldown` is the same): a hijacked release is usually pulled within days. Don't work around it;
+  (Dependabot's `cooldown` is the same for version updates): a hijacked release is usually pulled within days. Don't work around it;
   the one exception is an urgent security fix, added to `minimumReleaseAgeExclude` with a comment and removed once
   the version is 7 days old.
 
@@ -96,5 +96,8 @@ in `pnpm-workspace.yaml` lists the only ones allowed to run scripts).
 - **`update_not_possible` in a Dependabot job:** the newest version conflicts with a hold (section 3) or a peer
   range. If it is a hold, add or adjust the `ignore` rule in `dependabot.yml` with the reason; otherwise find the
   blocking range with `pnpm why`.
+- **A security update** ignores Dependabot's `cooldown` but not pnpm's `minimumReleaseAge`: for a fix younger than
+  7 days its job fails to resolve. Add the package to `minimumReleaseAgeExclude` with a comment (section 3) and
+  re-run the job, or update by hand.
 - **Actions** come grouped too: the SHA and the `# vX.Y.Z` comment change together. The actionlint binary in
   `ci.yml` is pinned by version and sha256, which Dependabot doesn't see: update both by hand from its release.

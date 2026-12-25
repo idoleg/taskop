@@ -43,7 +43,7 @@ gh release list -R idoleg/taskop --limit 4
 - **No checks on the Version Packages pull request:** the dispatch from the `version` job failed; run
   `gh workflow run ci.yml --ref changeset-release/main`, or close and reopen the pull request.
 - **`publish` fails with an authentication error:** the trusted publisher of a package on npmjs.com doesn't match
-  (repository `idoleg/taskop`, workflow `release.yml`, environment `npm`). Nothing is published in that case;
-  fix it and re-run the job.
+  (repository `idoleg/taskop`, workflow `release.yml`, environment `npm`). The packages are published one by one,
+  so those whose trusted publisher matches may already be out; fix it and re-run the job, which publishes the rest.
 - **A version on npm is wrong:** npm never reuses a version number. Publish a fixed version with a new changeset;
   `npm deprecate` the bad one if users could pick it up.

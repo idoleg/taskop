@@ -23,8 +23,8 @@ scripts and the commands for one package are in [AGENTS.md](AGENTS.md#commands),
 you work, `pnpm lint:fast` lints with ESLint's cache; `pnpm check` and CI don't use it, since type-aware results can go
 stale. To try the CLI on your machine, run [`examples/basic`](examples/basic/README.md): its tasks are read-only.
 
-pnpm installs no version that has been on npm for less than 7 days (`minimumReleaseAge` in `pnpm-workspace.yaml`), so
-`pnpm add` of a fresh release fails on purpose. How to update dependencies and handle a vulnerability:
+pnpm installs no version that has been on npm for less than 7 days (`minimumReleaseAge` in `pnpm-workspace.yaml`):
+`pnpm add` picks the newest version that is at least 7 days old, and fails when you ask for a younger one explicitly. How to update dependencies and handle a vulnerability:
 [the dependencies skill](.claude/skills/dependencies/SKILL.md).
 
 ## Layout
@@ -133,7 +133,7 @@ pnpm changeset
 It asks which packages the change touches, the bump and a summary, and writes `.changeset/<name>.md`; commit it with
 the change. Before 1.0 a breaking change is a `minor` bump and everything else a `patch`. The summary goes into the
 changelogs as it is: one or two sentences for a user, not a commit message. Tests, refactors, tooling and docs of the
-repository need no changeset. The four packages are a `fixed` group, so they always share one version.
+repository need no changeset, except the root `README.md`: it is what the `taskop` page on npm shows. The four packages are a `fixed` group, so they always share one version.
 
 ## Releases
 

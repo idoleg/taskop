@@ -46,16 +46,21 @@ const ChangesetDirectory = '.changeset/';
 
 const repositoryRoot = fileURLToPath(new URL('..', import.meta.url));
 
-const git = (args: string[]): string[] => {
-	const result = spawnSync('git', args, { cwd: repositoryRoot, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 });
+// -z: without it git quotes paths with non-ASCII characters
+const gitFiles = (args: string[]): string[] => {
+	const result = spawnSync(
+		'git',
+		['ls-files', '-z', ...args],
+		{ cwd: repositoryRoot, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 },
+	);
 
 	if (result.status !== 0) {
-		throw new Error(`git ${args.join(' ')} failed: ${result.stderr}`);
+		throw new Error(`git ls-files ${args.join(' ')} failed: ${result.stderr}`);
 	}
 
 	return result.stdout
-		.split('\n')
-		.filter((line) => line !== '');
+		.split('\0')
+		.filter((file) => file !== '' && existsSync(path.join(repositoryRoot, file)));
 };
 
 const readFile = (file: string): string => readFileSync(path.join(repositoryRoot, file), 'utf8');
@@ -180,10 +185,18 @@ const collectAnchors = (content: string): Set<string> => {
 			.toLowerCase()
 			.replaceAll(SlugDroppedPattern, '')
 			.replaceAll(' ', '-');
-		const seen = repeats.get(slug) ?? 0;
+		// github-slugger: a repeat takes the next free `-N`, also skipping a heading that is literally `slug-N`
+		let candidate = slug;
 
-		anchors.add(seen === 0 ? slug : `${slug}-${String(seen)}`);
-		repeats.set(slug, seen + 1);
+		while (repeats.has(candidate)) {
+			const count = (repeats.get(slug) ?? 0) + 1;
+
+			repeats.set(slug, count);
+			candidate = `${slug}-${String(count)}`;
+		}
+
+		repeats.set(candidate, 0);
+		anchors.add(candidate);
 	});
 
 	return anchors;
@@ -199,16 +212,14 @@ const decode = (value: string): string => {
 	}
 };
 
+// tracked, or new and not ignored, and present: a deleted file is no target and has nothing to check
 const listMarkdownFiles = (): string[] =>
-	git(['ls-files', '*.md'])
+	gitFiles(['--cached', '--others', '--exclude-standard', '*.md'])
 		.filter((file) => path.posix.basename(file) !== ChangelogName && !file.startsWith(ChangesetDirectory));
 
 /** Files of the repository (tracked, or new and not ignored) that exist, and every folder above them. */
 const listRepositoryPaths = (): { files: Set<string>; directories: Set<string> } => {
-	const files = new Set(
-		git(['ls-files', '--cached', '--others', '--exclude-standard'])
-			.filter((file) => existsSync(path.join(repositoryRoot, file))),
-	);
+	const files = new Set(gitFiles(['--cached', '--others', '--exclude-standard']));
 	const directories = new Set([...files].flatMap((file) =>
 		path.posix
 			.dirname(file)

@@ -15,8 +15,8 @@ taskop-shell`), and its binary lands in `node_modules/.bin`, which the shell doe
    `package.json` run with `pnpm taskop list`. Nothing to set up.
 2. **[direnv](https://direnv.net):** an `.envrc` in the project with `PATH_add node_modules/.bin`, then `direnv allow`.
    Inside the project `taskop list` runs the project's version; outside it, `taskop` is gone again.
-3. **A shell alias:** `alias taskop='npx taskop'` in `~/.zshrc` or `~/.bashrc`. It works in any project that has
-   taskop installed and fails anywhere else.
+3. **A shell alias:** `alias taskop='npx --no taskop'` in `~/.zshrc` or `~/.bashrc`. It works in any project that has
+   taskop installed and fails anywhere else: `--no` keeps npx from downloading taskop where it isn't installed.
 
 Don't install it globally (`npm install --global taskop`). The config imports `taskop-core` from the project's
 `node_modules`, while a global CLI brings its own copy from the global `node_modules`: the process then has two
