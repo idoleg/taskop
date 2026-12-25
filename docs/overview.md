@@ -212,7 +212,7 @@ shared < services < context < execution < config < primitives < plan < run-model
 | `facade` | `createTaskop` and its `none` implementation, facade errors. |
 | entry points | `index.ts`, `client.ts`, `testing.ts`, `core-copy.ts`. |
 
-Rules, checked by `eslint-plugin-boundaries` ([`eslint.config.js`](../packages/taskop-core/eslint.config.js),
+Rules, checked by `eslint-plugin-boundaries` ([`eslint.config.ts`](../packages/taskop-core/eslint.config.ts),
 [`layer-boundaries.test.ts`](../packages/taskop-core/src/layer-boundaries.test.ts)):
 
 - another layer is imported only through its `src/<layer>/index.ts`; inside a layer, a subfolder only through its own

@@ -7,17 +7,26 @@ import { ESLint, Linter } from 'eslint';
 import { describe, expect, it } from 'vitest';
 
 const packageRoot = fileURLToPath(new URL('..', import.meta.url));
-const boundaryRuleNames = new Set(['no-console', 'no-restricted-imports']);
+const boundaryRuleNames = new Set(['no-console', 'no-restricted-imports', 'import-x/extensions']);
 const eslint = new ESLint({ cwd: packageRoot });
 const linter = new Linter({ configType: 'flat', cwd: packageRoot });
 
-// Only the boundary rules are applied: the full config needs type information for files that don't exist.
+// Only the boundary rules and `import-x/extensions` are applied: the full config needs type information for files that
+// don't exist.
 const lintBoundaries = async (filePath: string, code: string): Promise<string[]> => {
 	const config = await eslint.calculateConfigForFile(path.join(packageRoot, filePath));
 	const rules = Object.fromEntries(Object.entries(config?.rules ?? {}).filter(([ruleName]) => boundaryRuleNames.has(ruleName)));
 
+	const boundariesConfig = {
+		files: ['**/*.ts'],
+		languageOptions: { parser: typescriptParser },
+		plugins: config?.plugins,
+		settings: config?.settings,
+		rules,
+	};
+
 	return linter
-		.verify(code, [{ files: ['**/*.ts'], languageOptions: { parser: typescriptParser }, rules }], filePath)
+		.verify(code, [boundariesConfig], filePath)
 		.map((message) => message.ruleId ?? message.message);
 };
 
@@ -50,6 +59,10 @@ describe('the package', () => {
 		['a UI library', `import colors from 'picocolors';`],
 	])('cannot import %s', async (_, code) => {
 		expect(await lintBoundaries('src/output/parse-json.ts', code)).toEqual(['no-restricted-imports']);
+	});
+
+	it('imports a relative file by its `.ts` name, not `.js`', async () => {
+		expect(await lintBoundaries('src/output/parse-json.ts', `import { x } from './a.js';`)).toEqual(['import-x/extensions']);
 	});
 
 	it('cannot use console', async () => {

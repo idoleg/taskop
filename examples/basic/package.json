@@ -11,7 +11,7 @@
 	"scripts": {
 		"taskop": "taskop",
 		"typecheck": "tsc --project tsconfig.json",
-		"lint": "eslint taskop.config.ts"
+		"lint": "eslint taskop.config.ts eslint.config.ts"
 	},
 	"dependencies": {
 		"taskop": "workspace:*",

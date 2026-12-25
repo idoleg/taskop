@@ -26,7 +26,7 @@
 		"start": "tsc --project tsconfig.build.json --watch",
 		"build": "tsc --project tsconfig.build.json",
 		"typecheck": "tsc --project tsconfig.json",
-		"lint": "eslint --no-error-on-unmatched-pattern src",
+		"lint": "eslint --no-error-on-unmatched-pattern src eslint.config.ts",
 		"lint:fix": "npm run lint -- --fix",
 		"test": "vitest --typecheck",
 		"test:run": "vitest run --typecheck",
@@ -40,6 +40,7 @@
 		"eslint-plugin-boundaries": "catalog:",
 		"taskop-operations": "workspace:*",
 		"typescript": "catalog:",
+		"typescript-eslint": "catalog:",
 		"vitest": "catalog:"
 	},
 	"peerDependencies": {

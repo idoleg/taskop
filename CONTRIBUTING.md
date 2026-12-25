@@ -32,7 +32,7 @@ packages/
   taskop/              the taskop CLI
 docs/                  how taskop works internally, across all four packages
 examples/basic/        a small working config, type-checked and linted with the packages
-eslint.base.js, tsconfig.base.json, pnpm-workspace.yaml   tooling shared by the packages; tool versions in the catalog
+eslint.base.ts, tsconfig.base.json, pnpm-workspace.yaml   tooling shared by the packages; tool versions in the catalog
 ```
 
 Dependencies go one way: shell < core < operations, and the CLI sits on top of the core

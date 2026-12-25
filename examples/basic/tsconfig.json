@@ -4,6 +4,7 @@
 		"noEmit": true
 	},
 	"include": [
-		"taskop.config.ts"
+		"taskop.config.ts",
+		"eslint.config.ts"
 	]
 }

@@ -22,11 +22,13 @@ Each package has its own `AGENTS.md` with its rules: read it before changing the
 no tests): keep it working when the config API changes.
 
 Tooling lives in the root: [`tsconfig.base.json`](tsconfig.base.json) (every package's `tsconfig.json` extends it),
-[`eslint.base.js`](eslint.base.js) (each package's `eslint.config.js` starts from `createBaseConfig` and adds its own
+[`eslint.base.ts`](eslint.base.ts) (each package's `eslint.config.ts` starts from `createBaseConfig` and adds its own
 boundaries), and the tool versions in the `catalog` of [`pnpm-workspace.yaml`](pnpm-workspace.yaml). A
 package's `package.json` lists the tools its own scripts and files use (`eslint`, `tsc`, `vitest`,
-`eslint-plugin-boundaries`); the ESLint plugins that `eslint.base.js` uses are dev dependencies of the root. So install
-from the root (`pnpm install`): a package can't be linted on its own.
+`eslint-plugin-boundaries`); the ESLint plugins that `eslint.base.ts` uses are dev dependencies of the root, and so is
+`jiti`, which ESLint loads the TypeScript configs with. So install from the root (`pnpm install`): a package can't be
+linted on its own. A package's `tsconfig.json` includes its `eslint.config.ts`, so `pnpm typecheck` checks the configs
+and `eslint.base.ts` too.
 
 ## Commands
 
@@ -117,6 +119,7 @@ pnpm vitest run src/reference -u   # regenerate REFERENCE.md (taskop-shell, task
   who may import what.
 - **Relative imports name the `.ts` file** — `./hosts.ts`, never `./hosts.js` (not in tests, not in dynamic
   `import()`): `allowImportingTsExtensions` and `rewriteRelativeImportExtensions` make `tsc` write `.js` into `dist`.
+  ESLint checks it (`import-x/extensions`).
 - A package imports another one by its name and entry points (`taskop-core/client`), never by a relative path into
   its `src/`. It type-checks against the dependency's built `dist/*.d.ts`. Dependencies and peer dependencies between
   the packages are `workspace:^` (published as `^<version>`), dev dependencies `workspace:*`.
