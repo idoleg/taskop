@@ -72,7 +72,7 @@ describe('parseFixture', () => {
 	});
 
 	it('a description is optional', () => {
-		expect(parseFixture('---\ncommand: a\ndate: b\nos: c\n---\n')).not.toHaveProperty('description');
+		expect(parseFixture('---\ncommand: a\ndate: b\nos: c\n---\n').description).toBeUndefined();
 	});
 
 	it('exit code 0 and stdout by default, `exit` and `stream` otherwise', () => {

@@ -28,6 +28,6 @@ export const downloadViaProcess = async (
 		sha256: hash.digest('hex'),
 		exitCode: result.exitCode,
 		stderr: result.stderr,
-		...(result.stopReason ? { stopReason: result.stopReason } : {}),
+		stopReason: result.stopReason,
 	};
 };

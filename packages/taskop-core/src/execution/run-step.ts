@@ -43,18 +43,18 @@ export const runStep = async <Result extends StepResult>(
 	const parent = openSteps.getStore();
 	const insideIgnored = parent?.ignoring ?? false;
 	const startedAt = clock.monotonic();
-	const parentField = parent === undefined ? {} : { parentStepId: parent.stepId };
+	const parentStepId = parent?.stepId;
 
 	const finish = (result: StepResult): void => {
 		if (stepId !== undefined) {
 			events.emit({
 				type: 'step.finished',
 				stepId,
-				...parentField,
+				parentStepId,
 				name,
 				status: result.status,
-				...(result.ignored ? { ignored: true } : {}),
-				...(result.diff ? { diff: result.diff } : {}),
+				ignored: result.ignored,
+				diff: result.diff,
 				durationMs: clock.monotonic() - startedAt,
 			});
 		}
@@ -65,7 +65,7 @@ export const runStep = async <Result extends StepResult>(
 	);
 
 	if (stepId !== undefined) {
-		events.emit({ type: 'step.started', stepId, ...parentField, name, ...(ignoreErrors ? { ignoreErrors: true } : {}) });
+		events.emit({ type: 'step.started', stepId, parentStepId, name, ignoreErrors: ignoreErrors ? true : undefined });
 	}
 
 	try {

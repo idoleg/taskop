@@ -52,7 +52,9 @@ export const createConsoleReporter = defineReporter((options: ConsoleReporterOpt
 
 	return {
 		onEvent: (event): void => {
-			shownRunId ??= event.runId;
+			if (shownRunId === undefined) {
+				shownRunId = event.runId;
+			}
 
 			// thrown into the event bus: it reports a failed listener as a warning, the run goes on
 			if (event.runId !== shownRunId) {

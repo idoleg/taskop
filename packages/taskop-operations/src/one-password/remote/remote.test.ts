@@ -23,7 +23,7 @@ const connectSecrets = (preflight?: OnePasswordPreflight): RemoteOnePassword => 
 	name: 'server-op',
 	mode: 'remote',
 	connect: (host) => ({ url: `http://${String(host.vars.connectHost)}:8080`, tokenFile: TokenFile }),
-	...(preflight ? { preflight } : {}),
+	preflight,
 });
 
 const checkScripts = (transport: FakeTransport): string[] =>

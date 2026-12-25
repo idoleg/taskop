@@ -62,7 +62,9 @@ const createRemoteTransportFactory = (runtime: Runtime, config: ValidatedConfig,
 			return runtime.createTransport({ kind: 'local' });
 		}
 
-		resolvedDirectory ??= resolveConfigControlDirectory(config, controlDirectory);
+		if (resolvedDirectory === undefined) {
+			resolvedDirectory = resolveConfigControlDirectory(config, controlDirectory);
+		}
 
 		const controlPersist = keepConnections === undefined ? undefined : toControlPersist(keepConnections);
 

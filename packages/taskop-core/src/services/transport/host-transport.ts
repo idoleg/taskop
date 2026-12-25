@@ -61,11 +61,7 @@ export const isNotEstablished = (result: CommandResult): boolean => (
 	result.exitCode === SshFailureExitCode && NotEstablishedPattern.test(result.stderr)
 );
 
-export const toEndpoint = ({ host, port, user }: SshConnection): ConnectionEndpoint => ({
-	host,
-	...(port === undefined ? {} : { port }),
-	...(user === undefined ? {} : { user }),
-});
+export const toEndpoint = ({ host, port, user }: SshConnection): ConnectionEndpoint => ({ host, port, user });
 
 const DefaultSshPort = 22;
 

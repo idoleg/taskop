@@ -126,12 +126,7 @@ interface TestHost {
 	readonly bootstrapConnection?: ContextConnection;
 }
 
-const toSshConnection = ({ host, port, user, become }: ContextConnection): SshConnection => ({
-	host,
-	port,
-	...(user === undefined ? {} : { user }),
-	become,
-});
+const toSshConnection = ({ host, port, user, become }: ContextConnection): SshConnection => ({ host, port, user, become });
 
 // Like `connectHosts`: a fallback is an event of the host, outside of any task.
 const createTestHostResources = (
@@ -182,17 +177,17 @@ export const createTestContext = <Kind extends TestContextKind = 'task'>(
 	// what the runner merges from the config, the host and `--var`: tests give the result
 	const connection: ContextConnection = { host: 'test-host', port: 22, become: false, ...options.connection };
 	const bootstrapConnection: ContextConnection = { ...connection, port: 22, ...options.bootstrapConnection };
+	const hasBootstrap = options.regularTransport !== undefined
+		&& !isSameConnection(toSshConnection(bootstrapConnection), toSshConnection(connection));
 	const host = {
 		name: options.hostName ?? 'test-host',
 		connection,
-		...(options.regularTransport && !isSameConnection(toSshConnection(bootstrapConnection), toSshConnection(connection))
-			? { bootstrapConnection }
-			: {}),
+		bootstrapConnection: hasBootstrap ? bootstrapConnection : undefined,
 		vars: Object.freeze({ ...options.vars }),
 	};
 	const hostResources = createTestHostResources(bus, options.transport ?? createFakeTransport(), options.regularTransport, host);
 	const runData = {
-		mode: { ...TestRunMode, ...(options.regularTransport ? { bootstrap: true } : {}), ...options.mode },
+		mode: { ...TestRunMode, bootstrap: options.regularTransport === undefined ? TestRunMode.bootstrap : true, ...options.mode },
 		signal: options.signal ?? new AbortController().signal,
 	};
 

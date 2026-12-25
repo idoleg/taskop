@@ -105,7 +105,7 @@ describe('compose plan', () => {
 		], state);
 
 		expect(planned.map(({ service }) => service)).toEqual(['api', 'app-api', undefined, undefined]);
-		expect(withReasons([{ kind: 'container', name: 'app-api-1', action: 'start' }], undefined)[0]).not.toHaveProperty('service');
+		expect(withReasons([{ kind: 'container', name: 'app-api-1', action: 'start' }], undefined)[0].service).toBeUndefined();
 		expect(withRegistry([], state, ['api:2'])).toContainEqual(expect.objectContaining({ name: 'app-api-1', service: 'api' }));
 	});
 });

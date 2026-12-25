@@ -65,7 +65,9 @@ pnpm vitest run src/reference -u   # regenerate REFERENCE.md (taskop-shell, task
 - Prefer `.map`/`.filter`/`.forEach` to `while`/`for` where possible.
 - Build objects plainly — no conditional spreads (`...cond && { key }`, `...(value ? { a } : { b })`): list every field
   and let optional ones be `undefined`, compute tricky values into named variables first, move a large object's mapping
-  into its own function. Short uniform lists like `cond ? [x] : []` are fine.
+  into its own function. Short uniform lists like `cond ? [x] : []` are fine. ESLint rejects a conditional spread in an
+  object (`no-restricted-syntax`). Where a key must stay absent (zx merges its options over its defaults with
+  `Object.assign`, so `env: undefined` would erase one), a plain `if` builds the object.
 - **Arrow functions** wherever the function needs no `this` of its own; `function` only when it does (e.g.
   `formatItemWithLeader`, which commander calls as a method of its help).
 - **Durations carry their unit in the name** — there is no `TimeMs`/`TimeSc` here. Milliseconds are plain numbers named
@@ -77,7 +79,11 @@ pnpm vitest run src/reference -u   # regenerate REFERENCE.md (taskop-shell, task
   like `testRun.createContext('run')` is collected as a phantom test that asserts nothing: `fakeRun`, `remoteSecret`.
   ESLint checks declarations (`id-match`).
 - **Explicit, simple conditions** — a plain `if` over logic packed into `??`, `&&` or a nested ternary; write the check
-  in place instead of hiding it in a helper that returns `undefined`.
+  in place instead of hiding it in a helper that returns `undefined`. ESLint checks two parts of it: no `??=`, `||=`
+  or `&&=` (`logical-assignment-operators`), and a condition is a boolean, a string, or a nullable boolean, string or
+  object, never a number (nullable or not), `any` or an object that is always truthy (`strict-boolean-expressions`):
+  `port !== undefined`,
+  `timeoutMs > 0`, `hosts.length === 0`.
 - **Multi-line arrow bodies without `{}`** — break the line right after `=>` and indent the body; in a multi-line call
   chain put every `.method(` on its own line. Bodies already wrapped in `(…)`, `({…})` or `[…]` stay as they are.
 - **Multi-line calls** — when a call has two or more arguments and one of them spans several lines (an object, an

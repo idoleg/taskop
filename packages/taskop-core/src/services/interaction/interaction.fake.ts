@@ -58,7 +58,7 @@ export const scriptedInteraction = (
 	const takeAnswer = <Answer extends ScriptedAnswer>(kind: Answer['kind'], request: InteractionRequest): Answer => {
 		const next = pending.shift();
 
-		requests.push({ kind, request, ...(next ? { answer: next.answer } : {}) });
+		requests.push({ kind, request, answer: next?.answer });
 
 		if (!next) {
 			throw new Error(`scriptedInteraction: no answer for the ${kind} request ${quoteMessage(request)}`);

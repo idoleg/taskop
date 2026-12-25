@@ -210,6 +210,7 @@ parsers are tested on exact whitespace. A response reused by several tests is a 
 | Check that secrets are absent: `expect(JSON.stringify(events)).not.toContain(secret)` | Assume masking covers values you never passed through `maskSecret` ([secrets.md](secrets.md#how-secrets-leak)) |
 | Test check mode and the non-interactive case of code that changes or asks | Test only the happy path in a terminal |
 | Assert error codes and details: `toMatchObject({ code, details })` | Assert rendered English messages: they belong to the CLI catalogs |
+| Assert an unset field with `toBeUndefined()` or `expect.not.objectContaining({ title: expect.anything() })` | `not.toHaveProperty('title')`: event payloads and results list every field, an unset one as `undefined` (only the location fields of events, `hostName`, `taskId`, `actionName`, stay absent) |
 | Keep tests deterministic: `createFakeClock()`, fixed vars | Depend on the real time, the network or a real server in a unit test |
 
 ## Inside the packages

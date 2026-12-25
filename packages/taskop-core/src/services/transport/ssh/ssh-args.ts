@@ -119,7 +119,7 @@ export const buildSshOptions = (connection: SshConnection, control: SshControl, 
 	'-o', 'ServerAliveInterval=15',
 	'-o', 'ServerAliveCountMax=3',
 	...connectTimeoutOptions(connection),
-	...(connection.port ? ['-p', String(connection.port)] : []),
+	...(connection.port !== undefined && connection.port !== 0 ? ['-p', String(connection.port)] : []),
 	...(connection.jumpHost ? ['-o', `ProxyCommand=${buildProxyCommand(connection.jumpHost, control)}`] : []),
 ];
 
@@ -139,7 +139,7 @@ export const buildSshExecArguments = (
 export const buildSshControlArguments = (connection: SshConnection, directory: string, command: 'check' | 'exit'): string[] => [
 	'-O', command,
 	'-o', `ControlPath=${controlPathOf(connection, directory)}`,
-	...(connection.port ? ['-p', String(connection.port)] : []),
+	...(connection.port !== undefined && connection.port !== 0 ? ['-p', String(connection.port)] : []),
 	formatDestination(connection),
 ];
 

@@ -29,12 +29,12 @@ export const startCommand = ({ events, clock }: RunServices, start: CommandStart
 		commandId,
 		stepId: start.stepId,
 		command: start.command,
-		...(start.name === undefined ? {} : { name: start.name }),
+		name: start.name,
 		readOnly: start.readOnly,
-		...(start.quiet ? { quiet: true } : {}),
+		quiet: start.quiet === true ? true : undefined,
 		transmittedViaStdin: start.viaStdin ?? false,
-		...(start.unescaped ? { unescaped: true } : {}),
-		...(start.condition ? { condition: true } : {}),
+		unescaped: start.unescaped === true ? true : undefined,
+		condition: start.condition === true ? true : undefined,
 	});
 
 	return {
@@ -44,7 +44,7 @@ export const startCommand = ({ events, clock }: RunServices, start: CommandStart
 				type: 'command.finished',
 				commandId,
 				exitCode,
-				...(reason ? { reason } : {}),
+				reason,
 				durationMs: clock.monotonic() - startedAt,
 			}),
 	};

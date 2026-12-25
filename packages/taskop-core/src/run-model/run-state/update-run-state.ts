@@ -8,7 +8,7 @@ export const OutputTailSize = 100;
 export const SlowestEntriesLimit = 5;
 
 export const replaceOrAppend = <Item>(items: readonly Item[], current: Item | undefined, next: Item): Item[] => (
-	current ? items.map((item) => (item === current ? next : item)) : [...items, next]
+	current !== undefined ? items.map((item) => (item === current ? next : item)) : [...items, next]
 );
 
 export const updateHost = (state: RunState, hostName: string, update: (host: HostState) => HostState): RunState => {

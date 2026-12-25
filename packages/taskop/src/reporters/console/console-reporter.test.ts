@@ -569,7 +569,7 @@ describe('createConsoleReporter events', () => {
 		const theme = createConsoleTheme({ colors: false, slowThresholdMs: 10_000 });
 		const value = { name: 'postgres', ports: [5432], health: { status: 'healthy', failingStreak: 0 }, image: 'postgres:16-alpine' };
 		const render = (columns: number | undefined, title?: string): readonly string[] => {
-			const event = at({ type: 'log.dump', hostName: 'web1', level: 'info', ...(title === undefined ? {} : { title }), value });
+			const event = at({ type: 'log.dump', hostName: 'web1', level: 'info', title, value });
 
 			return createConsoleRenderer({ theme, verbose: false, slowest: false, columns: () => columns }).render(event, createRunState());
 		};

@@ -6,6 +6,7 @@ import { pipeline } from 'node:stream/promises';
 import { StringDecoder } from 'node:string_decoder';
 
 import { $ } from 'zx';
+import type { Options } from 'zx';
 
 import type { CommandResult, ExecOptions } from '../transport.types.ts';
 
@@ -74,7 +75,8 @@ const spawnToFile = async (
 		return { exitCode: null, stdout: '', stderr: '', stopReason: 'aborted' };
 	}
 
-	const timeoutSignal = options.timeoutMs ? AbortSignal.timeout(options.timeoutMs) : undefined;
+	// `0` means no timeout, as in `runProcess`
+	const timeoutSignal = options.timeoutMs !== undefined && options.timeoutMs > 0 ? AbortSignal.timeout(options.timeoutMs) : undefined;
 	const signal = combineSignals([options.signal, timeoutSignal]);
 	// like zx: `env` replaces the environment, so the keys `withoutLocale` removed stay removed
 	const child = spawn(command, [...args], {
@@ -137,16 +139,28 @@ export const runProcess: ProcessRunner = async (command, args, options = {}) => 
 	}
 
 	// `0` means no timeout, like no value: `--timeout 0` turns it off instead of stopping every command at once
-	const timeoutSignal = options.timeoutMs ? AbortSignal.timeout(options.timeoutMs) : undefined;
-	const child = $({
+	const timeoutSignal = options.timeoutMs !== undefined && options.timeoutMs > 0 ? AbortSignal.timeout(options.timeoutMs) : undefined;
+	// zx merges these over its defaults with `Object.assign`: a key set to `undefined` would erase a default, so an
+	// absent option stays absent
+	const zxOptions: Partial<Options> = {
 		signal: combineSignals([options.signal, timeoutSignal]),
-		// without input stdin is /dev/null: an empty write into a pipe of a process that already exited is an EPIPE
-		...options.input ? { input: options.input } : { stdio: ['ignore', 'pipe', 'pipe'] },
 		nothrow: true,
 		quiet: true,
 		verbose: false,
-		...(options.env ? { env: options.env } : {}),
-	})`${command} ${args}`;
+	};
+
+	// without input stdin is /dev/null: an empty write into a pipe of a process that already exited is an EPIPE
+	if (options.input !== undefined && options.input !== '') {
+		zxOptions.input = options.input;
+	} else {
+		zxOptions.stdio = ['ignore', 'pipe', 'pipe'];
+	}
+
+	if (options.env !== undefined) {
+		zxOptions.env = options.env;
+	}
+
+	const child = $(zxOptions)`${command} ${args}`;
 
 	// A process may exit without reading its input; zx doesn't listen for that, so the EPIPE would be uncaught.
 	// The exit code of the process tells what happened.
@@ -165,6 +179,6 @@ export const runProcess: ProcessRunner = async (command, args, options = {}) => 
 		exitCode: output.exitCode,
 		stdout: output.stdout,
 		stderr: output.stderr,
-		...(output.exitCode === null && stopReason ? { stopReason } : {}),
+		stopReason: output.exitCode === null ? stopReason : undefined,
 	};
 };
