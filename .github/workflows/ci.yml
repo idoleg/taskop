@@ -10,6 +10,10 @@ on:
   # workflows, so without it the "Version Packages" pull request would never get its required checks
   workflow_dispatch:
 
+# The "Version Packages" pull request (changeset-release/main) changes only versions and changelogs, and verify in
+# release.yml runs everything again before a publish: there both jobs are skipped, which a required check counts as
+# passed.
+
 permissions:
   contents: read
 
@@ -21,6 +25,7 @@ concurrency:
 jobs:
   check:
     name: check
+    if: github.ref_name != 'changeset-release/main' && github.head_ref != 'changeset-release/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -45,6 +50,7 @@ jobs:
 
   package:
     name: package
+    if: github.ref_name != 'changeset-release/main' && github.head_ref != 'changeset-release/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
