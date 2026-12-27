@@ -22,7 +22,7 @@ const hostWithFile = (content: string): FakeTransport => {
 };
 
 const writtenContents = (transport: FakeTransport): (string | undefined)[] =>
-	transport.calls.flatMap((call) => (call.kind === 'exec' && matches(fileWrite)(call.script) ? [call.input] : []));
+	transport.calls.flatMap((call) => (call.kind === 'exec' && matches(fileWrite)(call.text) ? [call.input] : []));
 
 describe('config', () => {
 	it('writes a missing config and asks for a restart', async () => {
@@ -64,7 +64,7 @@ describe('release', () => {
 		const { deferredRequests } = await runTestTask(releaseTask, { transport, vars: { root: '/', version: '1.1.0' } });
 
 		expect(writtenContents(transport)).toContain('1.1.0\n');
-		expect(transport.scripts()).toContain('ln -sfn -- releases/1.1.0 /srv/app/current');
+		expect(transport.texts()).toContain('ln -sfn -- releases/1.1.0 /srv/app/current');
 		expect(deferredRequests()).toMatchObject([{ action: { name: 'restart-app' } }]);
 	});
 });

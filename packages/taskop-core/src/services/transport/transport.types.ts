@@ -1,5 +1,3 @@
-import type { RawShell } from 'taskop-shell';
-
 import type { CommandStopReason, CommandStream } from '../events/index.ts';
 
 import type { RemoteCommand } from './remote-command.ts';
@@ -62,7 +60,7 @@ export interface KeptConnections {
 export interface Transport {
 	exec: (command: RemoteCommand, options?: ExecOptions) => Promise<CommandResult>;
 	// the file is created with mode 0600: it is usually a backup of the host
-	download: (command: RawShell, localPath: string, options?: TransportDownloadOptions) => Promise<TransportDownloadResult>;
+	download: (command: RemoteCommand, localPath: string, options?: TransportDownloadOptions) => Promise<TransportDownloadResult>;
 	sync: (localDirectory: string, remoteDirectory: string, options?: SyncOptions) => Promise<SyncResult>;
 	// a kept connection is reused by the next command; a kept one of a jump host — when the host opens a new one
 	keptConnections: () => Promise<KeptConnections>;

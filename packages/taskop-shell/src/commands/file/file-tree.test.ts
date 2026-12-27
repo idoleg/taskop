@@ -6,6 +6,8 @@ import { promisify } from 'node:util';
 
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { toScript } from '../../shell/index.ts';
+
 import { fileReplace, fileWrite } from './file-change.ts';
 import { filesCopy, filesMove } from './file-tree.ts';
 
@@ -61,7 +63,7 @@ describe('filesMove through bash', () => {
 		await writeFile(path.join(staging, 'nested dir', `it's.yml`), 'new');
 		await writeFile(path.join(staging, 'top.yml'), 'top');
 
-		const stderr = await runBash(filesMove.build({ from: staging, to: target, paths: [`nested dir/it's.yml`, 'top.yml'] }).text);
+		const stderr = await runBash(toScript(filesMove.build({ from: staging, to: target, paths: [`nested dir/it's.yml`, 'top.yml'] })));
 
 		expect(stderr).toBe('');
 		expect(await readFile(path.join(target, 'nested dir', `it's.yml`), 'utf8')).toBe('new');
@@ -89,7 +91,7 @@ describe('filesMove through bash', () => {
 
 		expect(command.text).toContain(`chown -- ${owner} ${target} ${target}/beszel\n`);
 		// chown to the current user needs no root, so the whole script really runs
-		await runBash(command.text);
+		await runBash(toScript(command));
 		expect(await readFile(path.join(target, 'beszel', 'conf', 'a.yml'), 'utf8')).toBe('a');
 	});
 });

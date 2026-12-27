@@ -91,7 +91,7 @@ author, and [context-and-primitives.md](context-and-primitives.md) for how it wo
 
 | Package | What it is | Entry points |
 |---|---|---|
-| [`taskop-shell`](../packages/taskop-shell) | Builds shell commands and parses their output; runs nothing. `rawShell`/`raw`, quoting, parsing helpers, `defineCommand` and the command catalog, the error contract. Its only dependency is `typebox`. | `.`, `/testing`, `/errors`, `/quote` |
+| [`taskop-shell`](../packages/taskop-shell) | Builds shell commands and parses their output; runs nothing. `rawShell`/`raw`/`toScript`, quoting, parsing helpers, `defineCommand` and the command catalog, the error contract. Its only dependency is `typebox`. | `.`, `/testing`, `/errors`, `/quote` |
 | [`taskop-core`](../packages/taskop-core) | Config `define*` functions, the runner, primitives (`remote`, `ensure`, `log`, …), `defineOperation`, transports, events, the `createTaskop` facade. No CLI, UI or prompt libraries. | `.`, `/client`, `/testing` |
 | [`taskop-operations`](../packages/taskop-operations) | Built-in operations (`file`, `apt`, `systemd`, `docker`, `ufw`, `wait`, …) and secret sources (`createEnvSecrets`, `createOnePassword`), written only on the core's public API. | `.` |
 | [`taskop`](../packages/taskop) | The `taskop` binary: commands, reporters (console, log file), query views, message catalogs. | bin `taskop`, `/reporters`, `/messages` |
@@ -133,7 +133,7 @@ user code works at whatever level fits a task, and mixes levels freely:
 
 | Level | What you write | Built on |
 |---|---|---|
-| Plain commands in a task | `` remote(ctx)`…` ``, `` local(ctx)`…` ``, `ensure`, `log`, `ask` | core primitives only |
+| Plain commands in a task | `` remote(ctx)`…` `` or `remote(ctx)([…])`, `` local(ctx)`…` `` or `local(ctx)([…])`, `ensure`, `log`, `ask` | core primitives only |
 | Your own command | `defineCommand` from `taskop-shell`: how to call a program and parse its answer; run with `invoke` | the shell layer + `invoke` |
 | Your own operation | `defineOperation` from `taskop-core`: a reusable API | primitives, your own or built-in commands, built-in operations |
 | Built-in operations | `file`, `apt`, `systemd`, `docker`, … | everything above |

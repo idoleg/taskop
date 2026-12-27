@@ -19,7 +19,7 @@ describe('programs', () => {
 			code: 'core.programs.missing',
 			details: { programs: ['openssl', 'curl'], hostName: 'test-host', by: 'probe.certificate' },
 		});
-		expect(transport.scripts()).toHaveLength(1);
+		expect(transport.texts()).toHaveLength(1);
 		expect(events.filter((event) => event.type === 'command.started').every((event) => event.readOnly)).toBe(true);
 	});
 
@@ -30,7 +30,7 @@ describe('programs', () => {
 		expect(await programs(ctx).has('ss')).toBe(true);
 		expect(await programs(createContext('task', 'next')).has('ss')).toBe(true);
 		await programs(createContext('task', 'third')).require(['ss'], { by: 'probe.ports' });
-		expect(transport.scripts()).toHaveLength(1);
+		expect(transport.texts()).toHaveLength(1);
 	});
 
 	it('asks only about the names not checked yet', async () => {
@@ -40,9 +40,9 @@ describe('programs', () => {
 		await programs(ctx).require(['ss', 'curl'], { by: 'first' });
 		await programs(ctx).require(['curl', 'openssl'], { by: 'second' });
 
-		expect(transport.scripts()).toHaveLength(2);
-		expect(transport.scripts()[1]).toContain('openssl');
-		expect(transport.scripts()[1]).not.toContain('curl');
+		expect(transport.texts()).toHaveLength(2);
+		expect(transport.texts()[1]).toContain('openssl');
+		expect(transport.texts()[1]).not.toContain('curl');
 	});
 
 	it('only names, not paths or expressions', async () => {

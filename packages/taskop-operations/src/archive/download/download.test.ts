@@ -5,8 +5,9 @@ import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:
 import os from 'node:os';
 import path from 'node:path';
 
+import { createRemoteCommand } from 'taskop-core';
 import { createFakeTransport, createLocalTransport, createTestContext } from 'taskop-core/testing';
-import { fileContentHash, rawShell, tarArchive } from 'taskop-shell';
+import { fileContentHash, rawShell, tarArchive, toScript } from 'taskop-shell';
 import type { ContentHash, RawShell } from 'taskop-shell';
 import { describe, expect, it } from 'vitest';
 
@@ -47,9 +48,9 @@ describe('archive.download', () => {
 			expect(result).toMatchObject({ status: 'changed', bytes: content.length });
 			expect(result.sha256).toMatch(/^[a-f0-9]{64}$/);
 			expect(await readFile(localPath)).toEqual(content);
-			expect(transport.calls.find((call) => call.kind === 'download')?.script)
+			expect(transport.calls.find((call) => call.kind === 'download')?.text)
 				.toContain(`--exclude '*.cache' --exclude secrets`);
-			expect(transport.calls.find((call) => call.kind === 'download')?.script)
+			expect(transport.calls.find((call) => call.kind === 'download')?.text)
 				.toMatch(/\[ "\$code" -eq 1 \]/);
 			expect(events.find((event) => event.type === 'command.started' && !event.readOnly))
 				.toMatchObject({ name: 'download /var/lib/app → backup.tar.gz' });
@@ -89,7 +90,7 @@ describe('archive.download', () => {
 		const command = rawShell`tar() { printf archive; return ${tarExitCode}; }; ${archiveCommand('/var/lib/app')}`;
 
 		try {
-			const result = await createLocalTransport().download(command, path.join(directory, 'backup.tar.gz'));
+			const result = await createLocalTransport().download(createRemoteCommand(command), path.join(directory, 'backup.tar.gz'));
 
 			expect(result.exitCode).toBe(exitCode);
 			expect(result.stderr).toContain(stderr);
@@ -177,7 +178,7 @@ describe('contentHashCommand', () => {
 
 			const run = (exclude: readonly string[]): string => execFileSync(
 				'bash',
-				['-c', `set -euo pipefail; ${contentHashCommand(path.join(directory, 'app'), exclude).text}`],
+				['-c', `set -euo pipefail; ${toScript(contentHashCommand(path.join(directory, 'app'), exclude))}`],
 				{ encoding: 'utf8' },
 			);
 
@@ -187,7 +188,7 @@ describe('contentHashCommand', () => {
 			});
 			expect(parseContentHash(run([]))?.files).toBe(6);
 
-			const singleFile = execFileSync('bash', ['-c', contentHashCommand(path.join(directory, 'app', 'b.txt')).text], {
+			const singleFile = execFileSync('bash', ['-c', toScript(contentHashCommand(path.join(directory, 'app', 'b.txt')))], {
 				encoding: 'utf8',
 			});
 

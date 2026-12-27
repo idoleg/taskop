@@ -27,7 +27,7 @@ const connectSecrets = (preflight?: OnePasswordPreflight): RemoteOnePassword => 
 });
 
 const checkScripts = (transport: FakeTransport): string[] =>
-	transport.scripts().filter((script) => /for program in op;|test -r|heartbeat|for reference/.test(script));
+	transport.texts().filter((script) => /for program in op;|test -r|heartbeat|for reference/.test(script));
 
 describe('createOnePassword, remote mode', () => {
 	let directory: string;
@@ -53,7 +53,7 @@ describe('createOnePassword, remote mode', () => {
 		await remote(ctx, { env: { DATABASE_URL: databaseUrl } })`docker compose up -d app-api`;
 		await remote(createContext('task'), { env: { DATABASE_URL: databaseUrl } })`docker compose up -d app-api`;
 
-		const commands = transport.scripts().filter((script) => script.includes('docker compose'));
+		const commands = transport.texts().filter((script) => script.includes('docker compose'));
 
 		expect(commands[0]).toBe([
 			'export OP_CONNECT_HOST=http://10.0.0.2:8080',
@@ -115,12 +115,12 @@ describe('createOnePassword, remote mode', () => {
 
 		await secrets.host?.(ctx, {});
 
-		expect(transport.scripts().at(-1)).toBe([
+		expect(transport.texts().at(-1)).toBe([
 			'OP_SERVICE_ACCOUNT_TOKEN="$(cat /etc/taskop/op-service-account-token)"',
 			'export OP_SERVICE_ACCOUNT_TOKEN',
 			'op whoami > /dev/null',
 		].join('\n'));
-		expect(transport.scripts().some((script) => script.includes('for reference'))).toBe(false);
+		expect(transport.texts().some((script) => script.includes('for reference'))).toBe(false);
 	});
 
 	it('inject: the template goes through stdin, changed only when op rendered something new', async () => {
@@ -133,10 +133,10 @@ describe('createOnePassword, remote mode', () => {
 
 		expect(await secrets(ctx).inject(template, { output: '/run/app-env/app-api.env' })).toMatchObject({ status: 'changed' });
 
-		const injectCall = changed.calls.find((call) => call.kind === 'exec' && call.script.includes('op inject'));
+		const injectCall = changed.calls.find((call) => call.kind === 'exec' && call.text.includes('op inject'));
 
 		expect(injectCall).toMatchObject({ input: 'DATABASE_URL={{ op://Server/Db/url }}\n' });
-		expect(injectCall?.kind === 'exec' && injectCall.script).toContain('chmod 0600 /run/app-env/app-api.env');
+		expect(injectCall?.kind === 'exec' && injectCall.text).toContain('chmod 0600 /run/app-env/app-api.env');
 
 		const same = createFakeTransport();
 		const { ctx: sameCtx } = createTestContext({ transport: same, vars: { connectHost: '10.0.0.2' } });
@@ -148,7 +148,7 @@ describe('createOnePassword, remote mode', () => {
 
 		expect(await secrets(checkCtx).inject(template, { output: '/run/app-env/app-api.env' }))
 			.toMatchObject({ status: 'would-change' });
-		expect(check.scripts()).toEqual([]);
+		expect(check.texts()).toEqual([]);
 	});
 
 	it('inject: `transform` changes the text sent to op, the declared references stay those of the file', async () => {
@@ -165,7 +165,7 @@ describe('createOnePassword, remote mode', () => {
 		});
 
 		expect(template.references).toEqual(['op://Server/Redis/password']);
-		expect(transport.calls.find((call) => call.kind === 'exec' && call.script.includes('op inject')))
+		expect(transport.calls.find((call) => call.kind === 'exec' && call.text.includes('op inject')))
 			.toMatchObject({ input: 'URL=redis://:{{ op://Server/Redis/password }}@redis.test\n' });
 	});
 
@@ -179,7 +179,7 @@ describe('createOnePassword, remote mode', () => {
 
 		expect(await secrets(ctx).run({ envFile, command: rawShell`docker compose run --rm worker`, readOnly: true }))
 			.toMatchObject({ status: 'ok' });
-		expect(transport.scripts().at(-1)).toContain(
+		expect(transport.texts().at(-1)).toContain(
 			`op run --env-file <(printf '%s' 'API_ID=op://Server/.env.worker/API_ID\n') -- docker compose run --rm worker`,
 		);
 	});
@@ -200,7 +200,7 @@ describe('createOnePassword, remote mode', () => {
 
 		await secrets.host?.(ctx, {});
 
-		expect(transport.scripts().at(-1)).toContain('for reference in op://Server/A/a op://Server/B/b; do');
+		expect(transport.texts().at(-1)).toContain('for reference in op://Server/A/a op://Server/B/b; do');
 	});
 
 	it('types: a remote key has no read and fits env; a local key does not', () => {

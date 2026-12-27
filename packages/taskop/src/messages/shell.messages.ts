@@ -1,11 +1,16 @@
-import type { ShellErrorDetails } from 'taskop-shell/errors';
+import type { ShellErrorDetails, ShellValueType } from 'taskop-shell/errors';
 
 import { formatNames, formatOutputPlace } from './format-list.ts';
 import type { MessageCatalog } from './messages.types.ts';
 
 const atLine = (line: number | undefined): string => (line === undefined ? '' : `line ${line}: `);
 
-const UnquoteHint = 'the value is quoted by itself — remove the quotes around ${}';
+const ValueTypeNames: ReadonlyMap<ShellValueType, string> = new Map([
+	['nested-array', 'a nested array'],
+	['non-finite-number', 'NaN or Infinity'],
+]);
+
+const UnquoteHint = 'move the value out of the single quotes, or use double quotes';
 
 /** English messages for the `taskop-shell` codes. */
 export const ShellMessages: MessageCatalog<ShellErrorDetails> = {
@@ -41,22 +46,27 @@ export const ShellMessages: MessageCatalog<ShellErrorDetails> = {
 	'shell.interpolation.single-quotes': ({ position }) => (
 		`Interpolation ${position} is inside single quotes of the template: ${UnquoteHint}`
 	),
-	'shell.interpolation.double-quotes': ({ position }) => (
-		`Interpolation ${position} is inside double quotes of the template: \`$(…)\` of the value would run there — ${UnquoteHint}`
-	),
 	'shell.interpolation.comment': ({ position }) => (
-		`Interpolation ${position} is inside a comment of the template: a new line in the value would continue the command`
+		`Interpolation ${position} is inside a comment of the template: the shell never reads it`
 	),
 	'shell.interpolation.heredoc': ({ position }) => (
-		`Interpolation ${position} is inside the body of a heredoc: the delimiter line in the value would end it and the rest `
-		+ 'would run — pass the data through `input`'
+		`Interpolation ${position} is inside a heredoc of the template: pass the data through \`input\``
+	),
+	'shell.interpolation.escaped': ({ position }) => (
+		`Interpolation ${position} follows a backslash or a $ in the template, which would change what it means — `
+		+ 'remove it, or put a shell variable into the template text'
+	),
+	'shell.interpolation.arithmetic': ({ position }) => (
+		`Interpolation ${position} is inside arithmetic of the template ($((…)), ((…)) or [[ … -eq … ]]): bash would run `
+		+ 'a $(…) in a subscript of the value — pass a number instead of a string, or compare with [ … -eq … ]'
 	),
 	'shell.value.nul': ({ position }) => `Interpolation ${position} contains NUL: such an argument can't be passed to a command`,
 	'shell.value.type': ({ position, type }) => {
-		const what = type === 'nested-array' ? 'a nested array' : type;
+		const what = ValueTypeNames.get(type) ?? type;
 
 		return `Interpolation ${position} is ${what}: a command takes a string, a finite number, an array of them or raw()`;
 	},
+	'shell.command.empty': () => 'The command is an empty array: its first item is the program to run',
 	'shell.programs.invalid-names': ({ names }) => `programs: invalid program names: ${formatNames(names)}`,
 	'shell.archive.invalid-path': ({ path }) => `archive: name a directory or a file, not «${path}»`,
 };

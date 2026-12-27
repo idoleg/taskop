@@ -5,7 +5,7 @@ import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { rawShell } from '../../shell/index.ts';
+import { rawShell, toScript } from '../../shell/index.ts';
 import { fixture } from '../../testing.ts';
 
 import type { RawShell } from '../../shell/index.ts';
@@ -93,17 +93,17 @@ describe('remote 1Password commands through bash', () => {
 	});
 
 	it('the environment exports the token from its file; a missing file fails the script', () => {
-		expect(bash(`${environmentCommand(auth).text}\nprintf '%s %s' "$OP_CONNECT_HOST" "$OP_CONNECT_TOKEN"`))
+		expect(bash(`${toScript(environmentCommand(auth))}\nprintf '%s %s' "$OP_CONNECT_HOST" "$OP_CONNECT_TOKEN"`))
 			.toMatchObject({ status: 0, stdout: 'http://127.0.0.1:8080 connect-token' });
 
 		const missing: OnePasswordAuth = { kind: 'connect', connect: { ...auth.connect, tokenFile: path.join(directory, 'none') } };
 
-		expect(bash(`${environmentCommand(missing).text}\necho reached`).status).not.toBe(0);
+		expect(bash(`${toScript(environmentCommand(missing))}\necho reached`).status).not.toBe(0);
 	});
 
 	it('lists only the references op can not read', () => {
 		const references = ['op://Vault/Db/url', 'op://Vault/Gone/key', 'op://Vault/Other item/x'];
-		const { stdout } = bash(missingReferencesCommand(auth, references).text);
+		const { stdout } = bash(toScript(missingReferencesCommand(auth, references)));
 
 		expect(parseMissingReferences(String(stdout))).toEqual(['op://Vault/Gone/key', 'op://Vault/Other item/x']);
 	});
@@ -111,7 +111,7 @@ describe('remote 1Password commands through bash', () => {
 	it('inject: renders into the output with the mode, reports a change only when the content differs', () => {
 		const output = path.join(directory, 'app.env');
 		const template = 'DATABASE_URL={{ op://Vault/Db/url }}\nREDIS_PASSWORD={{ op://Vault/Redis/password }}';
-		const inject = injectCommand(auth, { output, mode: '0640' }).text;
+		const inject = toScript(injectCommand(auth, { output, mode: '0640' }));
 
 		expect(bash(inject, template)).toMatchObject({ status: 0, stdout: `${InjectChangedMarker}\n` });
 		expect(readFileSync(output, 'utf8')).toBe(`DATABASE_URL=postgres://user:p@ss@db/app\nREDIS_PASSWORD=redis'pass\n`);
@@ -126,13 +126,13 @@ describe('remote 1Password commands through bash', () => {
 
 		writeFileSync(output, 'old\n');
 
-		expect(bash(injectCommand(auth, { output, mode: '0600' }).text, 'X={{ op://Vault/Gone/key }}').status).not.toBe(0);
+		expect(bash(toScript(injectCommand(auth, { output, mode: '0600' })), 'X={{ op://Vault/Gone/key }}').status).not.toBe(0);
 		expect(readFileSync(output, 'utf8')).toBe('old\n');
 		expect(readdirSync(directory).filter((name) => name.startsWith('.taskop-inject'))).toEqual([]);
 	});
 
 	it('run: the command gets the variables of the env file', () => {
-		const result = bash(runCommand(auth, 'DATABASE_URL=op://Vault/Db/url\n', rawShell`printenv DATABASE_URL`).text);
+		const result = bash(toScript(runCommand(auth, 'DATABASE_URL=op://Vault/Db/url\n', rawShell`printenv DATABASE_URL`)));
 
 		// the fake `op run` sources the file as is; resolving references is the job of the real one
 		expect(result).toMatchObject({ status: 0, stdout: 'op://Vault/Db/url\n' });

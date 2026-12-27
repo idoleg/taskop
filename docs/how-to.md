@@ -93,7 +93,8 @@ Log: .taskop/logs/2026-12-25T15-00-50.225Z-system.ndjson
 ```
 
 Each value in a template stays exactly one argument: `` remote(ctx)`git -C /srv/app checkout ${release}` `` is safe
-for any `release`. What check mode does exactly is described in
+for any `release`. A command without shell syntax can also be an array of its words, here and in `local`:
+`remote(ctx)(['git', '-C', '/srv/app', 'checkout', release])`; more in [shell-safety.md](shell-safety.md). What check mode does exactly is described in
 [context-and-primitives.md](context-and-primitives.md#check-mode), and the run's output and log in
 [cli.md](cli.md#what-the-console-shows).
 
@@ -288,7 +289,7 @@ example runs them with vitest ([`vitest.config.ts`](../examples/files-and-ensure
 `test:run`: `vitest run --typecheck`).
 
 **An operation**, called on a test context ([`src/symlink.test.ts`](../examples/files-and-ensure/src/symlink.test.ts)).
-A host state is a small named helper; `matches(command)` matches your own command's script:
+A host state is a small named helper; `matches(command)` matches your own command's text:
 
 ```ts
 // a real directory: not a symlink, but something is there
@@ -309,7 +310,7 @@ const hostWithLink = (target: string): FakeTransport =>
 		const result = await symlink(ctx).points({ path: CurrentPath, target: 'releases/1.0.0' });
 
 		expect(result.status).toBe('ok');
-		expect(transport.scripts().some(matches(pointSymlink))).toBe(false);
+		expect(transport.texts().some(matches(pointSymlink))).toBe(false);
 	});
 
 	it('refuses a directory in the way instead of linking inside it', async () => {
@@ -317,7 +318,7 @@ const hostWithLink = (target: string): FakeTransport =>
 		const { ctx } = createTestContext({ transport });
 
 		await expect(symlink(ctx).points({ path: CurrentPath, target: 'releases/1.0.0' })).rejects.toThrow('is not a symlink');
-		expect(transport.scripts().some(matches(pointSymlink))).toBe(false);
+		expect(transport.texts().some(matches(pointSymlink))).toBe(false);
 	});
 ```
 

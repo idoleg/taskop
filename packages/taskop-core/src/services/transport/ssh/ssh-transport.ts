@@ -88,7 +88,7 @@ export const createSshTransport = (transportOptions: SshTransportOptions): Trans
 		return throughMaster(async () => downloadViaProcess(
 			runProcess,
 			'ssh',
-			buildSshExecArguments(connection, control, toBashCommand(command.text, connection.become)),
+			buildSshExecArguments(connection, control, toBashCommand(command.script, connection.become)),
 			localPath,
 			options,
 		));

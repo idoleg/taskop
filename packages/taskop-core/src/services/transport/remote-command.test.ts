@@ -17,7 +17,7 @@ const runAsSsh = (loginShell: string, script: string): string => (
 // `printf '%s\0'` prints every argument followed by NUL, so the exact argv can be compared.
 // Literals are cooked like in any JS template, so the backslash for printf is doubled.
 const receivedArguments = (loginShell: string, values: readonly string[]): string[] => {
-	const output = runAsSsh(loginShell, rawShell`printf '%s\\0' ${values}`.text);
+	const output = runAsSsh(loginShell, createRemoteCommand(rawShell`printf '%s\\0' ${values}`).script);
 
 	return output.split('\0').slice(0, -1);
 };
@@ -86,9 +86,10 @@ describe('toBashCommand', () => {
 });
 
 describe('createRemoteCommand', () => {
-	it('keeps the script and whether it contains raw fragments', () => {
+	it('keeps the text for people, the script to run and whether it contains raw fragments', () => {
 		expect(createRemoteCommand(rawShell`cat ${'/etc/ssh/sshd_config'}`)).toEqual({
-			script: 'cat /etc/ssh/sshd_config',
+			text: 'cat /etc/ssh/sshd_config',
+			script: `__tq1=/etc/ssh/sshd_config\ncat \${__tq1+"$__tq1"}`,
 			unescaped: false,
 		});
 	});

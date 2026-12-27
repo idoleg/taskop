@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 
 import { describe, expect, it } from 'vitest';
 
+import { toScript } from '../../shell/index.ts';
 import { fixture } from '../../testing.ts';
 
 import { missingPrograms } from './missing-programs.ts';
@@ -10,7 +11,7 @@ const parse = (stdout: string): string[] => missingPrograms.parse({ stdout, stde
 
 describe('missingPrograms', () => {
 	it('prints only the missing ones, through bash', () => {
-		const script = missingPrograms.build(['bash', 'surely-no-such-program-taskop']).text;
+		const script = toScript(missingPrograms.build(['bash', 'surely-no-such-program-taskop']));
 
 		expect(parse(execFileSync('bash', ['-c', script], { encoding: 'utf8' }))).toEqual(['surely-no-such-program-taskop']);
 	});

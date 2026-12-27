@@ -63,8 +63,8 @@ call.
 
 | Primitive | Context | What it does |
 |---|---|---|
-| `` remote(ctx, options?)`…` `` | host | A command on the host. |
-| `` local(ctx, options?)`…` `` | any (changing commands: task/deferred only) | A command on the machine running `taskop`. |
+| `` remote(ctx, options?)`…` ``, `remote(ctx, options?)([…])` | host | A command on the host: a template or an array of words. |
+| `` local(ctx, options?)`…` ``, `local(ctx, options?)([…])` | any (changing commands: task/deferred only) | The same on the machine running `taskop`. |
 | `invoke(ctx, command, args, options?)` | host / change | Runs a shell-layer command: builds, runs, parses. |
 | `ensure(ctx, { name, check, apply, diff? })` | change | The base of idempotent steps. |
 | `facts(ctx)` | host | Facts about the host: OS, arch, memory, network, docker, … |

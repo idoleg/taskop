@@ -21,5 +21,24 @@ export type CheckedArguments<Values extends readonly unknown[]> = { [Index in ke
 
 export type CommandScalar = number | RawShell | string;
 
-/** What a command template takes; an array expands into several quoted arguments. */
+/** Code as written: a template's literal text, a number, `raw()`. Goes into both renderings as it is. */
+export interface ShellCodePart {
+	readonly kind: 'code';
+	readonly text: string;
+}
+
+/**
+ * A string value: quoted in `text`, a reference to a variable of the prologue in `toScript`.
+ * `bypassed` — put in through an explicit bypass of the secret check (`unsafeSecretArg` of the core).
+ */
+export interface ShellValuePart {
+	readonly kind: 'value';
+	readonly value: string;
+	readonly bypassed: boolean;
+}
+
+/** A piece of a `RawShell`: the parts of a nested one are spread into the outer one, so the list is flat. */
+export type ShellPart = ShellCodePart | ShellValuePart;
+
+/** What a command takes, in `${}` or as an item of its array form; an array expands into several arguments. */
 export type CommandValue = CommandScalar | readonly CommandScalar[];

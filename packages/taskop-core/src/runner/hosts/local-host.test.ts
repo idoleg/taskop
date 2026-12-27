@@ -52,9 +52,9 @@ describe('a task on localHost', () => {
 
 		expect(result.hosts.map((host) => [host.name, host.status])).toEqual([['web1', 'changed'], ['local', 'changed']]);
 		expect(remoteRequests.every((hostName) => hostName === 'web1')).toBe(true);
-		expect(local.scripts()).toContain('generate local');
-		expect(server.scripts()).toContain('generate web1');
-		expect(server.scripts()).not.toContain('generate local');
+		expect(local.texts()).toContain('generate local');
+		expect(server.texts()).toContain('generate web1');
+		expect(server.texts()).not.toContain('generate local');
 		expect(connections.local).toEqual({ host: 'localhost', port: 22, become: false });
 		expect(events.some((event) => event.type === 'host.failed')).toBe(false);
 	});

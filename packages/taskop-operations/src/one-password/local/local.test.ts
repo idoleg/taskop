@@ -29,7 +29,7 @@ const createOp = (): FakeTransport =>
 			return reference ? { stdout: Vault[reference] } : { exitCode: 1, stderr: '[ERROR] could not find item' };
 		});
 
-const readCalls = (op: FakeTransport): string[] => op.scripts().filter((script) => script.startsWith('op read'));
+const readCalls = (op: FakeTransport): string[] => op.texts().filter((script) => script.startsWith('op read'));
 
 const readFailure = (reference: string): OnePasswordReadFailure => (
 	{ code: 'operations.one-password.read-failed', params: { reference, detail: '[ERROR] could not find item' } }
@@ -73,7 +73,7 @@ describe('createOnePassword, local mode, one op inject', () => {
 		expect(await ip.read(ctx)).toBe('203.0.113.10');
 		expect(await user.read(ctx)).toBe('app-user');
 
-		const scripts = op.scripts().filter((script) => script.startsWith('op '));
+		const scripts = op.texts().filter((script) => script.startsWith('op '));
 
 		expect(scripts).toEqual(['op whoami', expect.stringMatching(/^op inject -i \S+$/)]);
 		expect(JSON.stringify(events)).not.toContain('203.0.113.10');
@@ -90,7 +90,7 @@ describe('createOnePassword, local mode, one op inject', () => {
 
 		expect(await tricky.read(ctx)).toBe('before <<taskop-inject:1>> after');
 		expect(await ip.read(ctx)).toBe('203.0.113.10');
-		expect(op.scripts().filter((script) => script.startsWith('op inject'))).toHaveLength(1);
+		expect(op.texts().filter((script) => script.startsWith('op inject'))).toHaveLength(1);
 		expect(readCalls(op)).toHaveLength(2);
 	});
 
@@ -274,7 +274,7 @@ describe('createOnePassword, local mode', () => {
 		secrets.key('op://Server/Credentials/IP');
 		await secrets.run?.(createTestContext({ kind: 'run', localTransport: createInjectingOpOver(signedIn) }).ctx);
 
-		expect(signedIn.scripts()).toEqual([
+		expect(signedIn.texts()).toEqual([
 			'op whoami --account my.1password.com',
 			'op signin --account my.1password.com',
 			expect.stringMatching(/^op inject --account my\.1password\.com -i \S+$/),
@@ -343,9 +343,9 @@ describe('createOnePassword, local mode', () => {
 
 		await secrets.run?.(ctx);
 
-		expect(op.scripts().filter((script) => script.startsWith('op inject'))).toHaveLength(1);
+		expect(op.texts().filter((script) => script.startsWith('op inject'))).toHaveLength(1);
 		expect(await ip.read(ctx)).toBe('203.0.113.10');
-		expect(op.scripts().join('\n')).not.toContain('deploy-token');
+		expect(op.texts().join('\n')).not.toContain('deploy-token');
 
 		await expect(secrets(ctx).render(template)).rejects.toMatchObject({
 			code: 'operations.one-password.load-failed',
@@ -369,7 +369,7 @@ describe('createOnePassword, local mode', () => {
 		expect(await secrets(ctx).render(template)).toBe('DB_USER=app-user\nDB_PASSWORD=multi\nline "password"\n');
 		expect(await user.read(ctx)).toBe('app-user');
 
-		expect(op.scripts()).toEqual(['op whoami', expect.stringMatching(/^op inject -i \S+$/)]);
+		expect(op.texts()).toEqual(['op whoami', expect.stringMatching(/^op inject -i \S+$/)]);
 		expect(JSON.stringify(events)).not.toContain('app-user');
 	});
 

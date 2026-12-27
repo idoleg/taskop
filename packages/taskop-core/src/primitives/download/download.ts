@@ -13,6 +13,7 @@ import {
 	runStep,
 	startCommand,
 } from '../../execution/index.ts';
+import { createRemoteCommand } from '../../services/index.ts';
 import { errorMessage } from '../../shared/index.ts';
 
 import type { ChangeContext, HostServices } from '../../context/index.ts';
@@ -74,7 +75,7 @@ export const download = definePrimitiveFunction(async (
 			let committed = false;
 
 			try {
-				const result = await services.transport.download(command, temporaryPath, {
+				const result = await services.transport.download(createRemoteCommand(command), temporaryPath, {
 					signal: ctx.signal,
 					timeoutMs: ctx.mode.timeoutMs,
 					onLine: (stream, line) => {

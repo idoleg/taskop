@@ -16,7 +16,7 @@ export const createLocalTransport = ({ runProcess = defaultRunProcess }: LocalTr
 			: runProcess('bash', ['-c', toStrictScript(command.script)], options)
 	);
 	const download: Transport['download'] = async (command, localPath, options) => (
-		downloadViaProcess(runProcess, 'bash', ['-c', toStrictScript(command.text)], localPath, options)
+		downloadViaProcess(runProcess, 'bash', ['-c', toStrictScript(command.script)], localPath, options)
 	);
 
 	return {

@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { RawShell, rawShell } from 'taskop-shell';
+import { rawShell } from 'taskop-shell';
 import type { CommandValue } from 'taskop-shell';
 import { describe, expect, it } from 'vitest';
 
@@ -23,7 +23,7 @@ describe('createFakeTransport', () => {
 		const stderr: string[] = [];
 
 		try {
-			const result = await transport.download(new RawShell('tar -czf - data', false), localPath, {
+			const result = await transport.download(command`tar -czf - data`, localPath, {
 				onLine: (_stream, line) => stderr.push(line),
 			});
 
@@ -31,7 +31,7 @@ describe('createFakeTransport', () => {
 			expect(result).toMatchObject({ bytes: content.length, exitCode: 0, stderr: 'tar warning\n' });
 			expect(result.sha256).toMatch(/^[a-f0-9]{64}$/);
 			expect(stderr).toEqual(['tar warning']);
-			expect(transport.calls).toContainEqual({ kind: 'download', script: 'tar -czf - data', localPath });
+			expect(transport.calls).toContainEqual({ kind: 'download', text: 'tar -czf - data', script: 'tar -czf - data', localPath });
 		} finally {
 			await rm(directory, { recursive: true, force: true });
 		}
@@ -43,7 +43,7 @@ describe('createFakeTransport', () => {
 		const transport = createFakeTransport().on('pg_dump', { stdout: 'CREATE TABLE t ();\n' });
 
 		try {
-			await transport.download(new RawShell('pg_dump app', false), localPath);
+			await transport.download(command`pg_dump app`, localPath);
 
 			expect(await readFile(localPath, 'utf8')).toBe('CREATE TABLE t ();\n');
 		} finally {
@@ -64,7 +64,14 @@ describe('createFakeTransport', () => {
 		});
 		await expect(transport.exec(command`cat ${'/etc/hosts'}`)).resolves.toMatchObject({ stdout: 'contents of /etc/hosts' });
 		await expect(transport.exec(command`uptime`)).resolves.toEqual({ exitCode: 0, stdout: '', stderr: '' });
-		expect(transport.scripts()).toEqual(['dpkg-query -W ufw', 'cat /etc/hosts', 'uptime']);
+		expect(transport.texts()).toEqual(['dpkg-query -W ufw', 'cat /etc/hosts', 'uptime']);
+	});
+
+	it('matches the text of a command and records what a real transport would run', async () => {
+		const transport = createFakeTransport().on(`cat 'a b'`, { stdout: 'found' });
+
+		await expect(transport.exec(command`cat ${'a b'}`)).resolves.toMatchObject({ stdout: 'found' });
+		expect(transport.calls).toEqual([{ kind: 'exec', text: `cat 'a b'`, script: `__tq1='a b'\ncat \${__tq1+"$__tq1"}` }]);
 	});
 
 	it('streams the answer line by line', async () => {
@@ -82,7 +89,7 @@ describe('createFakeTransport', () => {
 		await expect(transport.exec(command`sleep 100`)).resolves.toMatchObject({ exitCode: null, stopReason: 'timeout' });
 		await expect(transport.exec(command`uptime`, { signal: AbortSignal.abort() })).resolves.toMatchObject({ stopReason: 'aborted' });
 		// an aborted command never starts, like with the real transports
-		expect(transport.scripts()).toEqual(['sleep 100']);
+		expect(transport.texts()).toEqual(['sleep 100']);
 	});
 
 	it('records sync calls and answers with the configured changes', async () => {

@@ -46,8 +46,11 @@ export interface ExecResult extends StepResult {
 	readonly stderr: string;
 }
 
-// Only options before the template, no modifier methods. A secret is rejected by the type.
-export type CommandTag = <const Values extends readonly CommandValue[]>(
-	strings: TemplateStringsArray,
-	...values: CheckedArguments<Values>
-) => Promise<ExecResult>;
+/**
+ * remote(ctx)`cmd ${value}` or remote(ctx)(['cmd', value]), the array form: every string of it is one word, no shell code.
+ * Only options before it, no modifier methods. A secret is rejected by the type.
+ */
+export interface CommandTag {
+	<const Values extends readonly CommandValue[]>(strings: TemplateStringsArray, ...values: CheckedArguments<Values>): Promise<ExecResult>;
+	<const Values extends readonly CommandValue[]>(words: CheckedArguments<Values> & Values): Promise<ExecResult>;
+}

@@ -3,15 +3,17 @@ import { mkdir, mkdtemp, readFile, rm, stat } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { RawShell, rawShell } from 'taskop-shell';
+import { rawShell, toScript } from 'taskop-shell';
 import type { CommandValue } from 'taskop-shell';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import type { CommandStream } from '../../run-model/index.ts';
 
 import { createLocalTransport } from './local-transport.ts';
-import { createRemoteCommand } from './remote-command.ts';
+import type { ProcessRunner } from './process/index.ts';
+import { createRemoteCommand, toStrictScript } from './remote-command.ts';
 import type { RemoteCommand } from './remote-command.ts';
+import type { Transport } from './transport.types.ts';
 
 const command = (strings: TemplateStringsArray, ...values: readonly CommandValue[]): RemoteCommand => (
 	createRemoteCommand(rawShell(strings, ...values))
@@ -118,7 +120,7 @@ describe('createLocalTransport', () => {
 			await mkdir(path.dirname(localPath), { recursive: true });
 
 			const result = await transport.download(
-				new RawShell(String.raw`printf '\000\012\015\200\377'; printf 'warning\n' >&2`, false),
+				command`printf '\\000\\012\\015\\200\\377'; printf 'warning\\n' >&2`,
 				localPath,
 				{ onLine: (stream, line) => lines.push([stream, line]) },
 			);
@@ -131,6 +133,44 @@ describe('createLocalTransport', () => {
 				exitCode: 0,
 			});
 			expect(lines).toEqual([['stderr', 'warning']]);
+		});
+	});
+
+	describe('what runs', () => {
+		const recordingTransport = (): { readonly calls: (readonly string[])[]; readonly transport: Transport } => {
+			const calls: (readonly string[])[] = [];
+			const runProcess: ProcessRunner = async (program, args) => {
+				calls.push([program, ...args]);
+
+				return Promise.resolve({ exitCode: 0, stdout: '', stderr: '' });
+			};
+
+			return { calls, transport: createLocalTransport({ runProcess }) };
+		};
+
+		it('runs the script of a command with values, never its text', async () => {
+			const { calls, transport: recording } = recordingTransport();
+			const shell = rawShell`cat ${'/srv/my app/notes'} ${`it's`}`;
+
+			await recording.exec(createRemoteCommand(shell));
+			await recording.exec(createRemoteCommand(shell, { viaStdin: true }));
+			await recording.download(createRemoteCommand(shell), path.join(directory, 'notes'));
+
+			expect(calls).toEqual([
+				['bash', '-c', toStrictScript(toScript(shell))],
+				['bash', '-s'],
+				['bash', '-c', toStrictScript(toScript(shell))],
+			]);
+			expect(toScript(shell)).not.toBe(shell.text);
+		});
+
+		it('passes hostile values to bash as data', async () => {
+			const values = ['$(touch pwned)', `'; touch pwned; '`, '"; touch pwned; "', 'a\nb'];
+			const result = await transport.exec(command`printf '%s\\0' ${values} "${values}"`);
+
+			// an array inside double quotes is one word, as "$@" would not be: its items joined by spaces
+			expect(result.stdout.split('\0').slice(0, -1)).toEqual([...values, values.join(' ')]);
+			await expect(stat(path.join(process.cwd(), 'pwned'))).rejects.toThrow();
 		});
 	});
 

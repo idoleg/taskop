@@ -12,10 +12,10 @@ import { filesTask, loginTask, upTask } from './tasks.ts';
 const Password = 'registry-password-42';
 
 const writtenContents = (transport: FakeTransport): (string | undefined)[] =>
-	transport.calls.flatMap((call) => (call.kind === 'exec' && matches(fileWrite)(call.script) ? [call.input] : []));
+	transport.calls.flatMap((call) => (call.kind === 'exec' && matches(fileWrite)(call.text) ? [call.input] : []));
 
-const ran = (transport: FakeTransport, matcher: (script: string) => boolean): boolean =>
-	transport.scripts().some((script) => matcher(script));
+const ran = (transport: FakeTransport, matcher: (text: string) => boolean): boolean =>
+	transport.texts().some((text) => matcher(text));
 
 const upToDate = { running: '1.4.1', files: '1.4.1', loggedIn: true, healthy: true };
 
@@ -31,12 +31,12 @@ describe('login', () => {
 	it('logs in with the password through stdin, masked everywhere', async () => {
 		const transport = appHost({ ...upToDate, loggedIn: false });
 		const { events } = await runTestTask(loginTask, { transport });
-		const login = transport.calls.find((call) => call.kind === 'exec' && matches(dockerLogin)(call.script));
+		const login = transport.calls.find((call) => call.kind === 'exec' && matches(dockerLogin)(call.text));
 		// what the login check reads from stdin: the stored `auth` of docker's config.json
 		const auth = Buffer.from(`deploy:${Password}`).toString('base64');
 
 		expect(login).toMatchObject({ input: `deploy\n${Password}` });
-		expect(transport.scripts().join('\n')).not.toContain(Password);
+		expect(transport.texts().join('\n')).not.toContain(Password);
 		expect(JSON.stringify(events)).not.toContain(Password);
 		expect(JSON.stringify(events)).not.toContain(auth);
 	});

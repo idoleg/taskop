@@ -43,7 +43,7 @@ describe('symlink(ctx).points', () => {
 		const result = await symlink(ctx).points({ path: CurrentPath, target: 'releases/1.0.0' });
 
 		expect(result.status).toBe('changed');
-		expect(transport.scripts().filter(matches(pointSymlink))).toEqual([`ln -sfn -- releases/1.0.0 ${CurrentPath}`]);
+		expect(transport.texts().filter(matches(pointSymlink))).toEqual([`ln -sfn -- releases/1.0.0 ${CurrentPath}`]);
 	});
 
 	it('leaves a link that already points at the target: ok, nothing changed', async () => {
@@ -53,7 +53,7 @@ describe('symlink(ctx).points', () => {
 		const result = await symlink(ctx).points({ path: CurrentPath, target: 'releases/1.0.0' });
 
 		expect(result.status).toBe('ok');
-		expect(transport.scripts().some(matches(pointSymlink))).toBe(false);
+		expect(transport.texts().some(matches(pointSymlink))).toBe(false);
 	});
 
 	it('refuses a directory in the way instead of linking inside it', async () => {
@@ -61,7 +61,7 @@ describe('symlink(ctx).points', () => {
 		const { ctx } = createTestContext({ transport });
 
 		await expect(symlink(ctx).points({ path: CurrentPath, target: 'releases/1.0.0' })).rejects.toThrow('is not a symlink');
-		expect(transport.scripts().some(matches(pointSymlink))).toBe(false);
+		expect(transport.texts().some(matches(pointSymlink))).toBe(false);
 	});
 
 	it('check mode with diff: would-change, the old target against the new one, nothing changed', async () => {
@@ -72,6 +72,6 @@ describe('symlink(ctx).points', () => {
 
 		expect(result.status).toBe('would-change');
 		expect(result.diff?.hunks[0]?.lines).toEqual(['-releases/1.0.0', '+releases/1.1.0']);
-		expect(transport.scripts().some(matches(pointSymlink))).toBe(false);
+		expect(transport.texts().some(matches(pointSymlink))).toBe(false);
 	});
 });

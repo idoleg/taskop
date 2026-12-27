@@ -17,7 +17,7 @@ describe('docker.exec', () => {
 
 		expect(await docker(ctx).exec(options)).toMatchObject({ status: 'changed' });
 		expect(await docker(ctx).exec({ ...options, readOnly: true })).toMatchObject({ status: 'ok' });
-		expect(transport.scripts()[0]).not.toContain('secret');
+		expect(transport.texts()[0]).not.toContain('secret');
 		expect(transport.calls[0]).toMatchObject({ input: 'secret\nselect 1;\n' });
 
 		const checkTransport = createFakeTransport();
@@ -25,6 +25,6 @@ describe('docker.exec', () => {
 
 		expect(await docker(checkCtx).exec(options)).toMatchObject({ status: 'would-change' });
 		expect(await docker(checkCtx).exec({ ...options, readOnly: true })).toMatchObject({ status: 'ok' });
-		expect(checkTransport.scripts()).toHaveLength(1);
+		expect(checkTransport.texts()).toHaveLength(1);
 	});
 });

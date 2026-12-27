@@ -2,7 +2,7 @@
 
 ▸ apt dist-upgrade
   ▸ apt update
-    $ apt update age: echo $(( $(date +%s) - $(stat -c %Y /var/lib/apt/periodic/update-success-stamp 2>/dev/null || echo 0) ))  [read]
+    $ apt update age: stamp=$(stat -c %Y /var/lib/apt/periodic/update-success-stamp 2>/dev/null || echo 0); echo $(( $(date +%s) - stamp ))  [read]
       → ok
     = ok
   $ apt-get -s: apt-get -o DPkg::Lock::Timeout=300 -s dist-upgrade  [read]
