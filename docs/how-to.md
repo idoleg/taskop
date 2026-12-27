@@ -94,9 +94,9 @@ Log: .taskop/logs/2026-12-25T15-00-50.225Z-system.ndjson
 
 Each value in a template stays exactly one argument: `` remote(ctx)`git -C /srv/app checkout ${release}` `` is safe
 for any `release`. A command without shell syntax can also be an array of its words, here and in `local`:
-`remote(ctx)(['git', '-C', '/srv/app', 'checkout', release])`; more in [shell-safety.md](shell-safety.md). What check mode does exactly is described in
-[context-and-primitives.md](context-and-primitives.md#check-mode), and the run's output and log in
-[cli.md](cli.md#what-the-console-shows).
+`remote(ctx)(['git', '-C', '/srv/app', 'checkout', release])`; more in [shell-safety.md](shell-safety.md). What check
+mode does exactly is described in [context-and-primitives.md](context-and-primitives.md#check-mode), and the run's
+output and log in [cli.md](cli.md#what-the-console-shows).
 
 ## 3. A module: tasks, hosts, vars
 

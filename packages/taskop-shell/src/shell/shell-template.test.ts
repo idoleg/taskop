@@ -356,6 +356,14 @@ describe('joinCommands', () => {
 			.toThrow(expect.objectContaining({ code: 'shell.interpolation.comment', details: { position: 2 } }));
 	});
 
+	it('reads broken code with many open tests in no time', () => {
+		const startedAt = performance.now();
+
+		expect(rawShell`${raw('[[ a -eq b '.repeat(2000))} ${'value'}`.parts).toHaveLength(3);
+		// generous: backtracking over every `[[` took several seconds
+		expect(performance.now() - startedAt).toBeLessThan(2000);
+	});
+
 	it('joins thousands of commands and renders the script in linear time', () => {
 		const commands = Array.from({ length: 2000 }, (_, index) => rawShell`mkdir -p ${`/srv/app ${index}`} && chown ${'app'} ${index}`);
 		const startedAt = performance.now();

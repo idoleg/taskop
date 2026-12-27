@@ -152,6 +152,13 @@ export const LegitTemplates: readonly LegitTemplate[] = [
 		printed: () => ['matched'],
 	},
 	{
+		// without the quotes bash doesn't match an empty value glued to text (docs/shell-safety.md)
+		name: 'a value glued to text in a quoted case word',
+		shells: AllShells,
+		build: (value) => rawShell`case "app${value}" in app) printf '%s\\0' empty;; *) printf '%s\\0' other;; esac`,
+		printed: (value) => [value === '' ? 'empty' : 'other'],
+	},
+	{
 		name: 'a value glued to a redirect',
 		shells: AllShells,
 		build: (value) => rawShell`printf '%s\\0' ${value} ${'2'}>out; cat out`,

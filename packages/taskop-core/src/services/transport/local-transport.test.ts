@@ -139,8 +139,10 @@ describe('createLocalTransport', () => {
 	describe('what runs', () => {
 		const recordingTransport = (): { readonly calls: (readonly string[])[]; readonly transport: Transport } => {
 			const calls: (readonly string[])[] = [];
-			const runProcess: ProcessRunner = async (program, args) => {
-				calls.push([program, ...args]);
+			const runProcess: ProcessRunner = async (program, args, options) => {
+				const input = options?.input === undefined ? [] : [`stdin: ${options.input.toString()}`];
+
+				calls.push([program, ...args, ...input]);
 
 				return Promise.resolve({ exitCode: 0, stdout: '', stderr: '' });
 			};
@@ -158,7 +160,7 @@ describe('createLocalTransport', () => {
 
 			expect(calls).toEqual([
 				['bash', '-c', toStrictScript(toScript(shell))],
-				['bash', '-s'],
+				['bash', '-s', `stdin: ${toStrictScript(toScript(shell))}`],
 				['bash', '-c', toStrictScript(toScript(shell))],
 			]);
 			expect(toScript(shell)).not.toBe(shell.text);

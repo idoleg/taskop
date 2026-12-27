@@ -28,8 +28,11 @@ const LeadingTabsPattern = /^\t+/;
 
 const ArithmeticPattern = /\$?\(\(/y;
 
-// a whole `[[ … -eq … ]]`: bash evaluates its operands; `[` and `test` compare numbers without that
-const NumericTestPattern = /\[\[\s(?:(?!\s\]\])[\s\S])*?\s-(?:eq|ge|gt|le|lt|ne)\s[\s\S]*?\s\]\]/y;
+const TestStartPattern = /\[\[\s/y;
+
+const TestEndPattern = /\s\]\]/g;
+
+const NumericOperatorPattern = /\s-(?:eq|ge|gt|le|lt|ne)\s/;
 
 const matchAt = (pattern: RegExp, code: string, at: number): RegExpExecArray | null => {
 	pattern.lastIndex = at;
@@ -55,6 +58,9 @@ const heredocEnd = (code: string, start: number, { delimiter, stripTabs }: Hered
 
 	return code.length;
 };
+
+// Whether `[[ … ]]` from `start` to `end` compares numbers: bash evaluates its operands then, `[` and `test` don't.
+const isNumericTest = (code: string, start: number, end: number): boolean => NumericOperatorPattern.test(code.slice(start, end));
 
 /**
  * Those of `offsets` in shell code where a value may not go. It finds the usual mistakes and lets through what it
@@ -87,10 +93,11 @@ export const unsafeContextsAt = (code: string, offsets: ReadonlySet<number>): Ma
 		const comment = wordStart && !arithmetic ? matchAt(CommentPattern, code, index) : null;
 		// `<<` is a shift in arithmetic
 		const heredoc = arithmetic ? null : matchAt(HeredocPattern, code, index);
-		const numericTest = wordStart ? matchAt(NumericTestPattern, code, index) : null;
+		const testStart = wordStart ? matchAt(TestStartPattern, code, index) : null;
+		const testEnd = testStart === null ? null : matchAt(TestEndPattern, code, index);
 
-		if (numericTest !== null) {
-			mark(index, index + numericTest[0].length, 'arithmetic');
+		if (testEnd !== null && isNumericTest(code, index, testEnd.index + 1)) {
+			mark(index, testEnd.index, 'arithmetic');
 		}
 
 		if (quotes !== null) {

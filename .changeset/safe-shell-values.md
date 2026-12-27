@@ -14,3 +14,7 @@ Breaking: `transport.scripts()` of the fake transport is `texts()`, and its call
 to `script` (what runs); a `RemoteCommand` has both too, and `Transport.download` takes one. The `RawShell` constructor
 takes parts; run `toScript(shell)`, never `shell.text`. The code `shell.interpolation.double-quotes` is gone,
 `shell.interpolation.escaped`, `shell.interpolation.arithmetic` and `shell.command.empty` are new.
+
+Check your templates for two things. A value in the double quotes of a script for another shell, `sh -c "ls ${path}"`, was
+an error and is now accepted, and that shell runs what is in the value: use `toScript` or pass it as an argument. A
+function with a value in its body loses the value in another shell (`declare -f`, `export -f`): pass it as an argument.

@@ -14,7 +14,7 @@ The code: [`shell-template.ts`](../packages/taskop-shell/src/shell/shell-templat
 
 - **The template text is code, every `${}` is data.** Put everything that varies — vars, facts, files, another
   command's output, what a person typed — in as `${}`, never by building a string yourself.
-- **Many values and no shell syntax? Use the array form**: there is no code in it to get wrong.
+- **Many values and no shell syntax? Use the array form**: there is no shell syntax in it to get wrong.
 - **Keep values plain arguments** of a command named in the template. Never put a string where the shell evaluates it:
   `$((…))`, `let`, a subscript, `eval`, the script of `sh -c`.
 - **Compute in TypeScript**: numbers, conditions, paths. Pass the result.
@@ -55,8 +55,9 @@ in as it is. An empty array is an error (`shell.command.empty`): there is no pro
 
 **For plain arguments both forms are equally safe**: in `` `docker run --name ${name} ${image}` `` and in
 `['docker', 'run', '--name', name, image]` a value reaches docker as the same one word. What the array adds is that
-there is no shell code around the values, so the places where a value doesn't work or bash evaluates it — single quotes,
-`$((…))`, a subscript — can't be written at all.
+there is no shell syntax around the values: no single quotes, heredoc, `$((…))` or `a[…]=` to put one into. It doesn't
+make a dangerous command safe: `eval`, `sh -c`, and builtins that evaluate their arguments, like `let`, `test -v` or
+`printf -v`, do the same with a value in both forms ([below](#what-stays-dangerous)).
 
 **The two mix.** An array inside `${}` becomes several words, so shell syntax stays in the template and the arguments
 in arrays:
@@ -87,6 +88,9 @@ as dangerous as in a template ([below](#what-stays-dangerous)).
 | to compare numbers | in TypeScript, or `` `[ ${count} -gt 5 ]` `` | `[[ ${count} -gt 5 ]]` with a string: an error |
 | `~` of a user | `` `/home/${user}/app` `` | `~${user}`: a value is never expanded, `~` stays a character |
 | a glob next to a value | `` remote(ctx)`ls -- ${directory}/*.log` `` | `${'*.log'}`: the text `*.log` |
+| a range | a number, `` `{1..${3}}` ``, or an array built in TypeScript | `{1..${'3'}}` with a string: not expanded |
+| a number before a redirect | a space: `` `echo ${2} > ${path}` `` | `${2}>`: the shell reads `2>`, a file descriptor |
+| to match a word with a value glued to text | quotes: `` `case "app${suffix}" in app) …` `` | `case app${suffix} in`: bash doesn't match it when `suffix` is empty |
 | code chosen from your own constants | `` rawShell`echo ${line} ${raw(append ? '>>' : '>')} ${path}` `` | `raw()` of anything from outside |
 | a script for another shell | [`toScript`](#a-script-for-another-shell) | the script glued together from strings |
 
@@ -103,8 +107,8 @@ await remote(ctx)`git -C /srv/app checkout ${release} --`;
 
 ## A script for another shell
 
-`sh -c`, `su -c`, `docker exec app sh -c`, `ssh` take a script as one argument, and the other shell parses it as code. Two safe
-ways:
+`sh -c`, `su -c`, `docker exec app sh -c`, `ssh` take a script as one argument, and the other shell parses it as code.
+Two safe ways:
 
 ```ts
 // a constant script, the values as its arguments
@@ -141,12 +145,14 @@ A `RawShell` keeps its code and its values apart (`parts`) and has two rendering
 
   `${__tq1+"$__tq1"}` is the exact value as one word both in plain code and inside double quotes. The prologue is a line
   of its own: bash quotes the line of a syntax error, and an error in the code must not show the values. A command
-  without values is its text itself, unchanged and unchecked. The names `__tq<N>` are reserved.
+  without values is its text itself, unchanged and unchecked. The names `__tq<N>` are reserved. The one exception to
+  "exact" is bash's own: an empty value glued to text in an unquoted `case` word or pattern doesn't match; quote it.
 
 - **`text`, for people**: the command with every value quoted, as the console, the log, `--check`, errors and the fake
   transport see it. **Never run it**: inside double quotes, for example, it doesn't mean the same.
 
-The transports run the script ([execution-and-transports.md](execution-and-transports.md#what-runs)).
+The transports run the script ([execution-and-transports.md](execution-and-transports.md#what-runs)). It has a line
+break in it, which `csh` and `tcsh` don't accept in quotes: the login shell of the remote user must be a POSIX one.
 
 ## Where a value may go
 
@@ -198,6 +204,13 @@ only the forms of the table above, not these:
 | `let x=${v}`, `$[${v}]`, `declare -i x=${v}` | compute in TypeScript, pass a number |
 | `a[${v}]=1`, `unset "a[${v}]"`, `"${a[${v}]}"`, `${s:${v}}` | a number, or keep the array in TypeScript |
 | `[ -v ${v} ]`, `[[ -v ${v} ]]`, `read ${v}`, `printf -v ${v}`, `declare ${v}=1`, `unset ${v}`, `${!name}` | constant names |
+
+**The value is lost**, silently: it lives in a variable of the shell that runs the command, and another shell doesn't
+have it.
+
+| Form | Do instead |
+|---|---|
+| a function with a value in its body, passed to another shell: `` f() { ls ${v}; }; bash -c "$(declare -f f); f" ``, `export -f f` | pass the value as an argument, `ls "$1"` and `f ${v}`, or [`toScript`](#a-script-for-another-shell) |
 
 **The value is an argument with another meaning:**
 
