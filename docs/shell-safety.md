@@ -53,6 +53,11 @@ const run = rawShell(['docker', 'run', '-d', '--name', name, image]);
 An item of an array takes what `${}` takes: a string or a number is one word, a nested array several, a `RawShell` goes
 in as it is. An empty array is an error (`shell.command.empty`): there is no program to run.
 
+**For plain arguments both forms are equally safe**: in `` `docker run --name ${name} ${image}` `` and in
+`['docker', 'run', '--name', name, image]` a value reaches docker as the same one word. What the array adds is that
+there is no shell code around the values, so the places where a value doesn't work or bash evaluates it — single quotes,
+`$((…))`, a subscript — can't be written at all.
+
 **The two mix.** An array inside `${}` becomes several words, so shell syntax stays in the template and the arguments
 in arrays:
 
