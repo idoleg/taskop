@@ -31,6 +31,7 @@ const describeRsync = (hostName: string, options: RsyncOptions): string =>
 		...(options.delete ? ['--delete'] : []),
 		...(options.dryRun ? ['--dry-run'] : []),
 		...(options.exclude ?? []).map((pattern) => `--exclude ${quoteShellArgument(pattern)}`),
+		'--',
 		quoteShellArgument(`${options.localDirectory}/`),
 		quoteShellArgument(`${hostName}:${options.remoteDirectory}/`),
 	].join(' ');

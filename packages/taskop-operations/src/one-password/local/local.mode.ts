@@ -105,7 +105,7 @@ export const createLocalOnePassword = ({ name, account }: OnePasswordLocalOption
 
 	const readReference = async (ctx: AnyContext, reference: string): Promise<OnePasswordReadFailure | [string, string]> => {
 		// `secretStdout`: the value must not reach events before `maskSecret` registers it
-		const result = await op(ctx, { secretStdout: true })`op ${['read', '--no-newline', ...accountArguments, reference]}`;
+		const result = await op(ctx, { secretStdout: true })`op ${['read', '--no-newline', ...accountArguments, '--', reference]}`;
 
 		if (result.exitCode !== 0) {
 			return { code: 'operations.one-password.read-failed', params: { reference, detail: result.stderr.trim() } };
