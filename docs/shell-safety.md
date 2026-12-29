@@ -29,18 +29,18 @@ As `CMD` in a Dockerfile, a command can be written as shell code or as an array 
 
 ```ts
 // a template: shell code with values in it
-await remote(ctx)`docker run -d --name ${name} ${image}`;
+await remote(ctx)`docker run -d --name ${name} -- ${image}`;
 await local(ctx)`git -C ${directory} rev-parse HEAD`;
 
 // an array: the program and its arguments, no shell code at all
-await remote(ctx)(['docker', 'run', '-d', '--name', name, image]);
+await remote(ctx)(['docker', 'run', '-d', '--name', name, '--', image]);
 await local(ctx)(['git', '-C', directory, 'rev-parse', 'HEAD']);
 
 // options go in the same place
 await remote(ctx, { readOnly: true })(['test', '-d', directory]);
 
 // a command to pass on: to a `build` function, `unless`, another command
-const run = rawShell(['docker', 'run', '-d', '--name', name, image]);
+const run = rawShell(['docker', 'run', '-d', '--name', name, '--', image]);
 ```
 
 | | Template `` `…` `` | Array `([…])` |
@@ -66,7 +66,7 @@ in arrays:
 await remote(ctx)`${['tar', '-czf', '-', '--', directory]} | gzip > ${archive}`;
 
 const flags = ['--restart', 'unless-stopped', ...ports.flatMap((port) => ['-p', port])];
-await remote(ctx)`docker run -d ${flags} ${image}`;
+await remote(ctx)`docker run -d ${flags} -- ${image}`;
 ```
 
 The array form protects from the shell, not from the program: `['sh', '-c', value]` and `['rm', value]` with `-rf` are
@@ -78,7 +78,7 @@ as dangerous as in a template ([below](#what-stays-dangerous)).
 |---|---|---|
 | a path with spaces, any string | `` remote(ctx)`cp -- ${from} ${to}` `` | quotes around it are not needed; `'${from}'` is an error |
 | a value inside a longer word | `` `--name=${name}` ``, `` `"${directory}/current"` ``, `` `${user}:${group}` `` | |
-| a list of arguments | `` remote(ctx)`apt-get install -y ${packages}` `` | `packages.join(' ')`: one word with spaces in it |
+| a list of arguments | `` remote(ctx)`apt-get install -y -- ${packages}` `` | `packages.join(' ')`: one word with spaces in it |
 | an optional argument | `` remote(ctx)`docker compose up -d ${force ? ['--force-recreate'] : []}` `` | `force ? '--force-recreate' : ''`: an empty argument |
 | a variable of the host | `` remote(ctx)`cp ${file} "$HOME/.config/"` `` | `${'$HOME'}`: the text `$HOME` |
 | the output of a host command | `` remote(ctx)`kill -- "$(cat ${pidFile})"` `` | |

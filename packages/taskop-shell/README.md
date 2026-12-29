@@ -121,7 +121,7 @@ Rules for what a command is:
   checks every catalog command); structured output where the program has it (`--format`, `--output`, `-p`).
 - **`--` before operands**: a path, a name or a URL that starts with `-` would become an option, and quoting doesn't
   help. Options go before the `--`; a program without it (`find`) gets a path that starts with `./` or `/`.
-  `src/option-like-values.test.ts` checks the commands whose operands may come from outside.
+  `src/option-like-values.test.ts` checks every command: a new one goes into its list.
 
 ### Code rules
 

@@ -1,10 +1,12 @@
 import { createFakeTransport, snapshotSteps } from 'taskop-core/testing';
-import { fixture } from 'taskop-shell/testing';
+import { hostname as hostnameCommand } from 'taskop-shell';
+import { fixture, matches } from 'taskop-shell/testing';
 import { describe, expect, it } from 'vitest';
 
 import { hostname } from '../hostname.operation.ts';
 
-const host = (): ReturnType<typeof createFakeTransport> => createFakeTransport().on('hostname;', { stdout: fixture('hostname/default') });
+const host = (): ReturnType<typeof createFakeTransport> =>
+	createFakeTransport().on(matches(hostnameCommand), { stdout: fixture('hostname/default') });
 
 describe('hostname.set', () => {
 	it('matches', async () => {
