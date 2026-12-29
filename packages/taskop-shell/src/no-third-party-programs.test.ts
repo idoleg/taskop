@@ -173,5 +173,6 @@ describe('the scripts of the commands', () => {
 		});
 
 		expect(failed).toEqual([]);
-	});
+	// a process per command: slow when the tests of every package run at once
+	}, 30_000);
 });
