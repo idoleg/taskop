@@ -43,6 +43,9 @@ const findExcludeArguments = (exclude: readonly string[]): RawShell[] =>
 			rawShell`\\) -prune -o`,
 		];
 
+// `<hash>  ./app/file` → `<hash>  app/file`; `sha256sum` puts a `\` before the hash when it escapes the name
+const StripCurrentDirectory = String.raw`s|^\(\\\{0,1\}[0-9a-f]*  \)\./|\1|`;
+
 const Sha256Pattern = /^[a-f0-9]{64}$/;
 
 /**
@@ -57,11 +60,13 @@ export const fileContentHash = defineCommand({
 	build: ({ path: target, exclude = [] }: ArchiveArgs) => {
 		const { directory, basename } = splitArchivePath(target);
 
+		// find has no `--`: a name like `-delete` would be its action, so the path starts with `./`
 		return rawShell`
 manifest=$(mktemp);
 trap 'rm -f "$manifest"' EXIT;
 cd -- ${directory};
-find ${basename} ${findExcludeArguments(exclude)} -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum -- > "$manifest";
+find ${`./${basename}`} ${findExcludeArguments(exclude)} -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum -- \\
+| sed ${StripCurrentDirectory} > "$manifest";
 sha256sum < "$manifest" | cut -d ' ' -f 1;
 wc -l < "$manifest"`;
 	},

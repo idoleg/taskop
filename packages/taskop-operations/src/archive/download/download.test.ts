@@ -160,6 +160,27 @@ const expectedContentHash = async (directory: string, files: readonly string[]):
 };
 
 describe('contentHashCommand', () => {
+	it('reads a name that starts with `-` as a path, not as an action of find', async () => {
+		const directory = await mkdtemp(path.join(os.tmpdir(), 'taskop-content-hash-'));
+
+		try {
+			await mkdir(path.join(directory, '-delete'));
+			await writeFile(path.join(directory, '-delete', 'inside.txt'), 'inside');
+			await writeFile(path.join(directory, 'neighbour.txt'), 'neighbour');
+
+			const script = toScript(contentHashCommand(path.join(directory, '-delete')));
+			const stdout = execFileSync('bash', ['-c', script], { encoding: 'utf8' });
+
+			expect(parseContentHash(stdout)).toEqual({
+				sha256: await expectedContentHash(directory, ['-delete/inside.txt']),
+				files: 1,
+			});
+			expect((await readdir(directory)).toSorted()).toEqual(['-delete', 'neighbour.txt']);
+		} finally {
+			await rm(directory, { recursive: true, force: true });
+		}
+	});
+
 	it('hashes the regular files by their archive paths, without symlinks and the excluded ones', async () => {
 		const directory = await mkdtemp(path.join(os.tmpdir(), 'taskop-content-hash-'));
 		const write = async (file: string, content: string): Promise<void> => {

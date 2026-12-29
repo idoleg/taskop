@@ -178,7 +178,7 @@ interface ContentHash {
 }
 ```
 
-Runs `mktemp`, `find`, `sort`, `xargs`, `sha256sum`, `cut`, `wc` ([script](src/commands/archive/archive.ts)) · read-only · errors: exit code ≠ 0, `shell.output.not-number` `{ field: string }`, `shell.output.no-sha256`, `shell.archive.invalid-path` `{ path: string }`
+Runs `mktemp`, `find`, `sort`, `xargs`, `sed`, `sha256sum`, `cut`, `wc` ([script](src/commands/archive/archive.ts)) · read-only · errors: exit code ≠ 0, `shell.output.not-number` `{ field: string }`, `shell.output.no-sha256`, `shell.archive.invalid-path` `{ path: string }`
 
 Result on `file/content-hash.directory`:
 
