@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 
 import * as commands from './commands/catalog.ts';
 import { RawShell, rawShell, toScript } from './shell/index.ts';
+import { matches } from './testing.ts';
 
 import type { Command, OnePasswordAuth } from './index.ts';
 
@@ -123,6 +124,15 @@ describe('the commands of the package', () => {
 	it.each(catalog)('%s declares a readable name', (_, command) => {
 		expect(command.name).not.toBe('');
 		expect(command.signature).not.toBe('');
+	});
+
+	it.each(catalog)('%s is found by `matches` without arguments', (name, command) => {
+		expect(matches(command)(samples[name]().text)).toBe(true);
+	});
+
+	it('a command with another script without an option is found by `matches` too', () => {
+		expect(matches(commands.fileReplace)(commands.fileReplace.build({ source: '/tmp/a', target: '/tmp/b' }).text)).toBe(true);
+		expect(matches(commands.fileWrite)(commands.fileWrite.build({ path: '/tmp/a' }).text)).toBe(true);
 	});
 });
 

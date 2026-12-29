@@ -26,6 +26,10 @@ describe('matches', () => {
 		expect(rule('echo systemctl show')).toBe(false);
 	});
 
+	it.each([';', ' ;', '&&', '|', ')'])('takes the command before %j', (separator) => {
+		expect(matches(systemctlShow)(`systemctl show${separator} true`)).toBe(true);
+	});
+
 	it('finds the command after the assignments of `env`', () => {
 		expect(matches(systemctlShow)(`TOKEN='value'\nexport TOKEN\n${systemctlShow.build(['docker']).text}`)).toBe(true);
 	});

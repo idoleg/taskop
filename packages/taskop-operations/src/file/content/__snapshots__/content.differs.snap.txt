@@ -9,7 +9,8 @@ $ file state: [ -e /etc/ssh/sshd_config.d/10-taskop.conf ] || exit 0
     | Port 2222
     | PasswordAuthentication no
     → changed
-  $ replace file: if [ -e /etc/ssh/sshd_config.d/10-taskop.conf ]; then cp -a -- /etc/ssh/sshd_config.d/10-taskop.conf /etc/ssh/sshd_config.d/10-taskop.conf.<time>.bak; fi && mv -f -- /etc/ssh/sshd_config.d/.10-taskop.conf.taskop-XXXX /etc/ssh/sshd_config.d/10-taskop.conf
+  $ replace file: if [ -e /etc/ssh/sshd_config.d/10-taskop.conf ]; then cp -a -- /etc/ssh/sshd_config.d/10-taskop.conf /etc/ssh/sshd_config.d/10-taskop.conf.<time>.bak; fi &&
+    mv -f -- /etc/ssh/sshd_config.d/.10-taskop.conf.taskop-XXXX /etc/ssh/sshd_config.d/10-taskop.conf
     → changed
   = changed
 
