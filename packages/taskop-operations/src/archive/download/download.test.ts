@@ -208,6 +208,9 @@ describe('contentHashCommand', () => {
 				files: 3,
 			});
 			expect(parseContentHash(run([]))?.files).toBe(6);
+			// a pattern from the archived directory itself, as tar matches it
+			expect(parseContentHash(run(['app/cache']))).toEqual(parseContentHash(run(['cache'])));
+			expect(parseContentHash(run(['*/cache']))).toEqual(parseContentHash(run(['cache'])));
 
 			const singleFile = execFileSync('bash', ['-c', toScript(contentHashCommand(path.join(directory, 'app', 'b.txt')))], {
 				encoding: 'utf8',
