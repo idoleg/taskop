@@ -6,12 +6,12 @@ import { rawShell } from 'taskop-shell';
 import type { CommandValue } from 'taskop-shell';
 import { describe, expect, it } from 'vitest';
 
-import { createRemoteCommand } from './remote-command.ts';
-import type { RemoteCommand } from './remote-command.ts';
+import { createTransportCommand } from './transport-command.ts';
+import type { TransportCommand } from './transport-command.ts';
 import { createFakeTransport } from './transport.fake.ts';
 
-const command = (strings: TemplateStringsArray, ...values: readonly CommandValue[]): RemoteCommand => (
-	createRemoteCommand(rawShell(strings, ...values))
+const command = (strings: TemplateStringsArray, ...values: readonly CommandValue[]): TransportCommand => (
+	createTransportCommand(rawShell(strings, ...values))
 );
 
 describe('createFakeTransport', () => {

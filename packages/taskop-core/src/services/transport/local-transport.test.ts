@@ -11,12 +11,12 @@ import type { CommandStream } from '../../run-model/index.ts';
 
 import { createLocalTransport } from './local-transport.ts';
 import type { ProcessRunner } from './process/index.ts';
-import { createRemoteCommand, toStrictScript } from './remote-command.ts';
-import type { RemoteCommand } from './remote-command.ts';
+import { createTransportCommand, toStrictScript } from './transport-command.ts';
+import type { TransportCommand } from './transport-command.ts';
 import type { Transport } from './transport.types.ts';
 
-const command = (strings: TemplateStringsArray, ...values: readonly CommandValue[]): RemoteCommand => (
-	createRemoteCommand(rawShell(strings, ...values))
+const command = (strings: TemplateStringsArray, ...values: readonly CommandValue[]): TransportCommand => (
+	createTransportCommand(rawShell(strings, ...values))
 );
 
 describe('createLocalTransport', () => {
@@ -39,7 +39,7 @@ describe('createLocalTransport', () => {
 		});
 
 		it('runs a script from stdin in the same strict mode', async () => {
-			const script = createRemoteCommand(rawShell`VALUE=${`it's`}; export VALUE; printf %s "$VALUE"; false | true; echo reached`, {
+			const script = createTransportCommand(rawShell`VALUE=${`it's`}; export VALUE; printf %s "$VALUE"; false | true; echo reached`, {
 				viaStdin: true,
 			});
 			const result = await transport.exec(script);
@@ -154,9 +154,9 @@ describe('createLocalTransport', () => {
 			const { calls, transport: recording } = recordingTransport();
 			const shell = rawShell`cat ${'/srv/my app/notes'} ${`it's`}`;
 
-			await recording.exec(createRemoteCommand(shell));
-			await recording.exec(createRemoteCommand(shell, { viaStdin: true }));
-			await recording.download(createRemoteCommand(shell), path.join(directory, 'notes'));
+			await recording.exec(createTransportCommand(shell));
+			await recording.exec(createTransportCommand(shell, { viaStdin: true }));
+			await recording.download(createTransportCommand(shell), path.join(directory, 'notes'));
 
 			expect(calls).toEqual([
 				['bash', '-c', toStrictScript(toScript(shell))],

@@ -6,8 +6,8 @@ import type { CommandStopReason } from '../events/index.ts';
 
 import { createLineSplitter } from './process/index.ts';
 import type { ProcessRunner } from './process/index.ts';
-import type { RemoteCommand } from './remote-command.ts';
 import type { RemoteTransportRequest, Runtime } from './runtime.ts';
+import type { TransportCommand } from './transport-command.ts';
 import type {
 	CommandResult,
 	KeptConnections,
@@ -32,7 +32,7 @@ export type FakeCall
 	= { readonly kind: 'disconnect' }
 		| {
 			readonly kind: 'exec';
-			// as in `RemoteCommand`: `text` for people, what the rules match; `script` what a real transport would run
+			// as in `TransportCommand`: `text` for people, what the rules match; `script` what a real transport would run
 			readonly text: string;
 			readonly script: string;
 			readonly input?: string;
@@ -118,7 +118,7 @@ export const createFakeTransport = (): FakeTransport => {
 		return Promise.resolve(result);
 	};
 	const download: Transport['download'] = async (
-		command: RemoteCommand,
+		command: TransportCommand,
 		localPath: string,
 		options: TransportDownloadOptions = {},
 	): Promise<TransportDownloadResult> => {

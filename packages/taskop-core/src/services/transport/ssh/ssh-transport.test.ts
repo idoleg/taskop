@@ -6,8 +6,8 @@ import { rawShell } from 'taskop-shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ProcessOptions, ProcessRunner } from '../process/index.ts';
-import { createRemoteCommand, toBashCommand, toStrictScript } from '../remote-command.ts';
 import { SyncError } from '../transfer/index.ts';
+import { createTransportCommand, toBashCommand, toStrictScript } from '../transport-command.ts';
 import type { CommandResult } from '../transport.types.ts';
 
 import type { SshConnection } from './ssh-args.ts';
@@ -64,7 +64,7 @@ describe('createSshTransport', () => {
 		const transport = createSshTransport({ connection: web1, controlDirectory, runProcess });
 		const signal = new AbortController().signal;
 
-		await transport.exec(createRemoteCommand(rawShell`cat ${'/etc/os-release'}`), { signal, timeoutMs: 1000 });
+		await transport.exec(createTransportCommand(rawShell`cat ${'/etc/os-release'}`), { signal, timeoutMs: 1000 });
 
 		expect(calls).toHaveLength(1);
 		expect(calls[0].command).toBe('ssh');
@@ -83,7 +83,7 @@ describe('createSshTransport', () => {
 		const signal = new AbortController().signal;
 		const localPath = path.join(os.tmpdir(), 'archive.tar.gz.part');
 
-		await transport.download(createRemoteCommand(rawShell`tar -czf - ${'/var/lib/my app'}`), localPath, { signal });
+		await transport.download(createTransportCommand(rawShell`tar -czf - ${'/var/lib/my app'}`), localPath, { signal });
 
 		expect(calls).toHaveLength(1);
 		expect(calls[0].command).toBe('ssh');
@@ -99,7 +99,7 @@ describe('createSshTransport', () => {
 	it('creates the control socket directory with private permissions', async () => {
 		const { runProcess } = createRecordingRunner();
 
-		await createSshTransport({ connection: web1, controlDirectory, runProcess }).exec(createRemoteCommand(rawShell`uptime`));
+		await createSshTransport({ connection: web1, controlDirectory, runProcess }).exec(createTransportCommand(rawShell`uptime`));
 
 		expect((await stat(controlDirectory)).mode & 0o777).toBe(0o700);
 	});
@@ -130,7 +130,7 @@ describe('createSshTransport', () => {
 		const { calls, runProcess } = createRecordingRunner();
 		const transport = createSshTransport({ connection: { ...web1, become: true }, controlDirectory, runProcess });
 
-		await transport.exec(createRemoteCommand(rawShell`TOKEN=${'secret-value'}`, { viaStdin: true }));
+		await transport.exec(createTransportCommand(rawShell`TOKEN=${'secret-value'}`, { viaStdin: true }));
 
 		expect(calls[0].args.at(-1)).toBe('sudo -n bash -s');
 		expect(calls[0].args.join(' ')).not.toContain('secret-value');
@@ -141,7 +141,7 @@ describe('createSshTransport', () => {
 		const { calls, runProcess } = createRecordingRunner();
 		const transport = createSshTransport({ connection: { ...web1, become: true }, controlDirectory, runProcess });
 
-		await transport.exec(createRemoteCommand(rawShell`id -u`));
+		await transport.exec(createTransportCommand(rawShell`id -u`));
 
 		expect(calls.map((call) => call.args.at(-1))).toEqual([toBashCommand('id -u', true)]);
 	});
@@ -162,7 +162,7 @@ describe('createSshTransport', () => {
 			return succeed();
 		};
 		const transport = createSshTransport({ connection: web1, controlDirectory, runProcess, maxParallelChannels: 2 });
-		const command = createRemoteCommand(rawShell`uptime`);
+		const command = createTransportCommand(rawShell`uptime`);
 		const commands = [
 			...Array.from({ length: 5 }, async () => transport.exec(command)),
 			transport.exec(command, { multiplex: false }),
@@ -183,7 +183,7 @@ describe('createSshTransport', () => {
 		const { calls, runProcess } = createRecordingRunner();
 		const transport = createSshTransport({ connection: web1, controlDirectory, runProcess });
 
-		await transport.exec(createRemoteCommand(rawShell`uptime`), { multiplex: false });
+		await transport.exec(createTransportCommand(rawShell`uptime`), { multiplex: false });
 
 		expect(calls[0].args).toContain('ControlPath=none');
 	});
@@ -207,7 +207,7 @@ describe('createSshTransport', () => {
 		const connection = { ...web1, name: 'web1' };
 		const transport = createSshTransport({ connection, controlDirectory, keepConnections: '600s', runProcess });
 
-		await transport.exec(createRemoteCommand(rawShell`true`));
+		await transport.exec(createTransportCommand(rawShell`true`));
 		await transport.close();
 
 		expect(calls).toHaveLength(1);

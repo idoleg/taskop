@@ -125,7 +125,7 @@ The contract is in [events-and-reporting.md](../../docs/events-and-reporting.md#
 
 | Entry point | For |
 |---|---|
-| `taskop-core` | Configs, tasks and your own operations: `define*`, primitives, error classes, types; also the facade and the engine, and `createRemoteCommand` for your own `Transport`. |
+| `taskop-core` | Configs, tasks and your own operations: `define*`, primitives, error classes, types; also the facade and the engine, and `createTransportCommand` for your own `Transport`. |
 | `taskop-core/client` | Frontends: `createTaskop`, `nonInteractive`, `createRunState`/`reduceRunState`, events and their types, errors. |
 | `taskop-core/testing` | Tests: `createFakeTransport`, `createTestContext`, `runTestTask`, `runTestCheck`, `snapshotSteps`, `scriptedInteraction`, `createFakeClock`, `answerFacts`, … — [testing.md](../../docs/testing.md). |
 

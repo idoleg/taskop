@@ -1,7 +1,7 @@
 import { runProcess as defaultRunProcess } from './process/index.ts';
 import type { ProcessRunner } from './process/index.ts';
-import { toStrictScript } from './remote-command.ts';
 import { downloadViaProcess, syncViaRsync } from './transfer/index.ts';
+import { toStrictScript } from './transport-command.ts';
 import type { KeptConnections, Transport } from './transport.types.ts';
 
 export interface LocalTransportOptions {

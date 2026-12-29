@@ -2,7 +2,7 @@ import { readFile, rebootRequiredFile } from 'taskop-shell';
 import { describe, expect, it } from 'vitest';
 
 import { createTestContext } from '../../runner/testing/context.fake.ts';
-import { createLocalTransport, createRemoteCommand, InteractionRequiredError, nonInteractive } from '../../services/index.ts';
+import { createLocalTransport, createTransportCommand, InteractionRequiredError, nonInteractive } from '../../services/index.ts';
 import { scriptedInteraction } from '../../services/interaction/interaction.fake.ts';
 import { createFakeTransport } from '../../services/transport/transport.fake.ts';
 
@@ -65,7 +65,7 @@ describe('rebootStatus', () => {
 
 	it('every command runs in strict bash of the login shell on this machine', async () => {
 		const results = await Promise.all([rebootRequiredFile.build(), readFile.build(RebootReasonsPath)]
-			.map(async (command) => createLocalTransport().exec(createRemoteCommand(command))));
+			.map(async (command) => createLocalTransport().exec(createTransportCommand(command))));
 
 		expect(results.map(({ exitCode }) => exitCode)).toEqual([0, 2]);
 	});

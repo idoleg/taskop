@@ -4,8 +4,8 @@ import { limitConcurrency } from '../../../shared/index.ts';
 
 import { runProcess as defaultRunProcess } from '../process/index.ts';
 import type { ProcessEnvironment, ProcessRunner } from '../process/index.ts';
-import { toBashCommand, toBashStdinCommand, toStrictScript } from '../remote-command.ts';
 import { downloadViaProcess, syncViaRsync } from '../transfer/index.ts';
+import { toBashCommand, toBashStdinCommand, toStrictScript } from '../transport-command.ts';
 import type { KeptConnections, SyncResult, Transport } from '../transport.types.ts';
 
 import {

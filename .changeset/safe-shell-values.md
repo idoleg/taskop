@@ -10,10 +10,11 @@ values also work inside double quotes: `` remote(ctx)`echo "file: ${path}"` ``. 
 its words, `remote(ctx)(['docker', 'run', '--name', name, image])`, in `remote`, `local` and `rawShell`. A string right
 after `\` or `$`, or in `$((…))`, `((…))` and `[[ … -eq … ]]`, is now an error.
 
-Breaking: `transport.scripts()` of the fake transport is `texts()`, and its calls have `text` (the command as shown) next
-to `script` (what runs); a `RemoteCommand` has both too, and `Transport.download` takes one. The `RawShell` constructor
-takes parts; run `toScript(shell)`, never `shell.text`. The code `shell.interpolation.double-quotes` is gone,
-`shell.interpolation.escaped`, `shell.interpolation.arithmetic` and `shell.command.empty` are new.
+Breaking: `transport.scripts()` of the fake transport is `texts()`, and its calls have `text` (the command as shown)
+next to `script` (what runs); `RemoteCommand` is now `TransportCommand` (`createTransportCommand`) and has both too, and
+`Transport.download` takes one. The `RawShell` constructor takes parts; run `toScript(shell)`, never `shell.text`. The
+code `shell.interpolation.double-quotes` is gone, `shell.interpolation.escaped`, `shell.interpolation.arithmetic` and
+`shell.command.empty` are new.
 
 Check your templates for two things. A value in the double quotes of a script for another shell, `sh -c "ls ${path}"`, was
 an error and is now accepted, and that shell runs what is in the value: use `toScript` or pass it as an argument. A

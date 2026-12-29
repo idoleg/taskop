@@ -45,8 +45,8 @@ command throws `CommandFailedError` with the command, the exit code and the tail
 
 ### What runs
 
-A transport gets a `RemoteCommand` (`createRemoteCommand(shell)`,
-[`services/transport/remote-command.ts`](../packages/taskop-core/src/services/transport/remote-command.ts)): `text`, the
+A transport gets a `TransportCommand` (`createTransportCommand(shell)`,
+[`services/transport/transport-command.ts`](../packages/taskop-core/src/services/transport/transport-command.ts)): `text`, the
 command as written with its values quoted, which the console, the log, `--check`, errors and the fake transport see;
 and `script`, `toScript` of it, which runs — the values in a prologue of variables, the code referring to them, so no
 value is parsed as code ([shell-safety.md](shell-safety.md#what-runs)). The executed script is not logged; its
@@ -73,8 +73,8 @@ failure), and `quiet`, `secretStdout`, `signature`.
 
 ```ts
 interface Transport {
-	exec(command: RemoteCommand, { input?, signal?, timeoutMs?, onLine?, multiplex? }): Promise<CommandResult>;
-	download(command: RemoteCommand, localPath, { signal?, timeoutMs?, onLine? }): Promise<TransportDownloadResult>;
+	exec(command: TransportCommand, { input?, signal?, timeoutMs?, onLine?, multiplex? }): Promise<CommandResult>;
+	download(command: TransportCommand, localPath, { signal?, timeoutMs?, onLine? }): Promise<TransportDownloadResult>;
 	sync(…);
 	keptConnections(); disconnect(); close();
 }

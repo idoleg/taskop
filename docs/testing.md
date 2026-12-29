@@ -47,7 +47,7 @@ Test **your decisions**, not taskop's:
   - `createFakeTransport()` — answers commands by rules: `.on(matcher, response)` where a matcher is a substring, a
     `RegExp` or a function that takes the command text, and a response is `{ stdout, stderr, exitCode, stopReason }` (or a
     function that takes the text); the **first** matching rule wins, in the order of `.on` calls; commands without a rule
-    succeed with empty output; `calls`, `texts()`, `isClosed()` show what ran. As in a `RemoteCommand`, a call's
+    succeed with empty output; `calls`, `texts()`, `isClosed()` show what ran. As in a `TransportCommand`, a call's
     `text` is the command for people, values quoted, as the log shows it, and what rules and `texts()` see; its
     `script` is what a real transport would run, `toScript` of the command ([shell-safety.md](shell-safety.md#what-runs));
     `setSyncChanges`, `setKeptConnections` fake rsync and kept connections

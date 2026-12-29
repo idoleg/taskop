@@ -2,7 +2,7 @@ import { rawShell } from 'taskop-shell';
 import type { CommandValue, RawShell } from 'taskop-shell';
 
 import type { AnyContext, HostContext, RunServices } from '../context/index.ts';
-import { createRemoteCommand } from '../services/index.ts';
+import { createTransportCommand } from '../services/index.ts';
 import type { CommandResult, MemoStore, Transport } from '../services/index.ts';
 import { CoreError, parseDuration } from '../shared/index.ts';
 
@@ -57,7 +57,7 @@ const executeProcess = async (
 		condition,
 		viaStdin,
 	});
-	const result = await transport.exec(createRemoteCommand(script, { viaStdin }), {
+	const result = await transport.exec(createTransportCommand(script, { viaStdin }), {
 		input,
 		timeoutMs,
 		signal: ctx.signal,

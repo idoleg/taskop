@@ -3,7 +3,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import { rawShell } from 'taskop-shell';
 import { describe, expect, it } from 'vitest';
 
-import { createRemoteCommand, toBashCommand } from './remote-command.ts';
+import { createTransportCommand, toBashCommand } from './transport-command.ts';
 
 // Login shells that may parse the ssh command on a host; the ones missing on this machine are skipped.
 const LoginShells = ['sh', 'bash', 'dash', 'zsh'].filter((shell) => spawnSync('which', [shell]).status === 0);
@@ -17,7 +17,7 @@ const runAsSsh = (loginShell: string, script: string): string => (
 // `printf '%s\0'` prints every argument followed by NUL, so the exact argv can be compared.
 // Literals are cooked like in any JS template, so the backslash for printf is doubled.
 const receivedArguments = (loginShell: string, values: readonly string[]): string[] => {
-	const output = runAsSsh(loginShell, createRemoteCommand(rawShell`printf '%s\\0' ${values}`).script);
+	const output = runAsSsh(loginShell, createTransportCommand(rawShell`printf '%s\\0' ${values}`).script);
 
 	return output.split('\0').slice(0, -1);
 };
@@ -85,9 +85,9 @@ describe('toBashCommand', () => {
 	});
 });
 
-describe('createRemoteCommand', () => {
+describe('createTransportCommand', () => {
 	it('keeps the text for people, the script to run and whether it contains raw fragments', () => {
-		expect(createRemoteCommand(rawShell`cat ${'/etc/ssh/sshd_config'}`)).toEqual({
+		expect(createTransportCommand(rawShell`cat ${'/etc/ssh/sshd_config'}`)).toEqual({
 			text: 'cat /etc/ssh/sshd_config',
 			script: `__tq1=/etc/ssh/sshd_config\ncat \${__tq1+"$__tq1"}`,
 			unescaped: false,

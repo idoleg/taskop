@@ -2,7 +2,7 @@ import { quoteShellArgument, toScript } from 'taskop-shell';
 import type { RawShell } from 'taskop-shell';
 
 /** A command for a transport: `script` is what runs, `text` what people see of it. */
-export interface RemoteCommand {
+export interface TransportCommand {
 	// the command as written in the task, with values quoted: logs, `--check`, errors, the rules of the fake transport
 	readonly text: string;
 	// what runs: the values in a prologue of variables, the code referring to them (`toScript`)
@@ -13,7 +13,7 @@ export interface RemoteCommand {
 }
 
 /** The command a transport gets for a `RawShell`: its text for people and `toScript` of it to run. */
-export const createRemoteCommand = (shell: RawShell, options: { viaStdin?: boolean } = {}): RemoteCommand => {
+export const createTransportCommand = (shell: RawShell, options: { viaStdin?: boolean } = {}): TransportCommand => {
 	const viaStdin = options.viaStdin === true ? true : undefined;
 
 	return { text: shell.text, script: toScript(shell), unescaped: shell.unescaped, viaStdin };

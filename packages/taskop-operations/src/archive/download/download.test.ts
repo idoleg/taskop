@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, readdir, readFile, rm, symlink, writeFile } from 'node:
 import os from 'node:os';
 import path from 'node:path';
 
-import { createRemoteCommand } from 'taskop-core';
+import { createTransportCommand } from 'taskop-core';
 import { createFakeTransport, createLocalTransport, createTestContext } from 'taskop-core/testing';
 import { fileContentHash, rawShell, tarArchive, toScript } from 'taskop-shell';
 import type { ContentHash, RawShell } from 'taskop-shell';
@@ -90,7 +90,7 @@ describe('archive.download', () => {
 		const command = rawShell`tar() { printf archive; return ${tarExitCode}; }; ${archiveCommand('/var/lib/app')}`;
 
 		try {
-			const result = await createLocalTransport().download(createRemoteCommand(command), path.join(directory, 'backup.tar.gz'));
+			const result = await createLocalTransport().download(createTransportCommand(command), path.join(directory, 'backup.tar.gz'));
 
 			expect(result.exitCode).toBe(exitCode);
 			expect(result.stderr).toContain(stderr);

@@ -8,9 +8,9 @@ import { describe, expect, it } from 'vitest';
 import type { ConnectionEndpoint } from '../../run-model/index.ts';
 
 import { createHostTransport, isNotEstablished, isSameEndpoint } from './host-transport.ts';
-import { createRemoteCommand } from './remote-command.ts';
-import type { RemoteCommand } from './remote-command.ts';
 import type { SshConnection } from './ssh/index.ts';
+import { createTransportCommand } from './transport-command.ts';
+import type { TransportCommand } from './transport-command.ts';
 import { createFakeTransport } from './transport.fake.ts';
 import type { FakeResponse, FakeTransport } from './transport.fake.ts';
 
@@ -19,7 +19,7 @@ const Refused: FakeResponse = { exitCode: 255, stderr: 'ssh: connect to host 10.
 const bootstrapConnection: SshConnection = { host: '10.0.0.1', port: 22, user: 'root' };
 const regularConnection: SshConnection = { host: '10.0.0.1', port: 2222, user: 'root' };
 
-const command = (script: string): RemoteCommand => createRemoteCommand(new RawShell([{ kind: 'code', text: script }], false));
+const command = (script: string): TransportCommand => createTransportCommand(new RawShell([{ kind: 'code', text: script }], false));
 
 interface Harness {
 	readonly bootstrap: FakeTransport;
