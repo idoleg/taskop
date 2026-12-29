@@ -13,10 +13,10 @@ export const userState = defineCommand({
 	name: 'user state',
 	readOnly: true,
 	signature: 'entry="$(getent passwd',
-	build: (name: string) => rawShell`entry="$(getent passwd ${name})" || exit 0
+	build: (name: string) => rawShell`entry="$(getent passwd -- ${name})" || exit 0
 printf 'passwd=%s\\n' "$entry"
-printf 'group=%s\\n' "$(id -gn ${name})"
-printf 'groups=%s\\n' "$(id -Gn ${name})"`,
+printf 'group=%s\\n' "$(id -gn -- ${name})"
+printf 'groups=%s\\n' "$(id -Gn -- ${name})"`,
 	parse: ({ stdout }): UserAccount | null => {
 		if (stdout.trim() === '') {
 			return null;
@@ -50,7 +50,7 @@ export const useradd = defineCommand({
 		'--create-home',
 		...(shell === undefined ? [] : ['--shell', shell]),
 		...(groups === undefined || groups.length === 0 ? [] : groupsArguments(groups)),
-	]} ${name}`,
+	]} -- ${name}`,
 });
 
 /** Changes a user: `groups` replaces every supplementary group, an empty list removes them all. */
@@ -60,5 +60,5 @@ export const usermod = defineCommand({
 	build: ({ name, shell, groups }: UsermodOptions) => rawShell`usermod ${[
 		...groupsArguments(groups),
 		...(shell === undefined ? [] : ['--shell', shell]),
-	]} ${name}`,
+	]} -- ${name}`,
 });

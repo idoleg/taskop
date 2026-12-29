@@ -1,6 +1,6 @@
 # test-host: test-host:22, become: no
 
-$ docker run: docker run --rm -v /srv:/srv:ro alpine true
+$ docker run: docker run --rm -v /srv:/srv:ro -- alpine true
   → changed
 
 result: {

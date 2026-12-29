@@ -3,7 +3,7 @@
 ▸ systemd docker
   $ systemctl show: systemctl show -p Id,UnitFileState,ActiveState,SubState -- docker  [read]
     → ok
-  $ systemctl: systemctl mask --now docker
+  $ systemctl: systemctl mask --now -- docker
     → changed
   = changed
 

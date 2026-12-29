@@ -23,8 +23,8 @@ $ copy files: rm -rf -- /root/app/stacks/monitoring-agent.taskop-staging && mkdi
   = changed
 ▸ apply /root/app/stacks/monitoring-agent
   $ move files: for file in compose.yml vector/vector.yaml; do
-    	mkdir -p /root/app/stacks/monitoring-agent/"$(dirname "$file")"
-    	mv -f /root/app/stacks/monitoring-agent.taskop-staging/"$file" /root/app/stacks/monitoring-agent/"$file"
+    	mkdir -p -- /root/app/stacks/monitoring-agent/"$(dirname -- "$file")"
+    	mv -f -- /root/app/stacks/monitoring-agent.taskop-staging/"$file" /root/app/stacks/monitoring-agent/"$file"
     done
     chown -- deploy /root/app/stacks/monitoring-agent /root/app/stacks/monitoring-agent/vector
     rm -rf -- /root/app/stacks/monitoring-agent.taskop-staging

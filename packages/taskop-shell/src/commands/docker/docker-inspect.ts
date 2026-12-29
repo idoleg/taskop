@@ -38,7 +38,7 @@ export const dockerInspect = defineCommand({
 	name: 'docker inspect',
 	readOnly: true,
 	exitCodes: [0, 1],
-	build: (names: readonly string[]) => rawShell`docker inspect --format ${InspectFormat} ${names}`,
+	build: (names: readonly string[]) => rawShell`docker inspect --format ${InspectFormat} -- ${names}`,
 	parse: ({ stdout }): ContainerState[] => (
 		parseJson(stdout, InspectedContainer, { lines: true })
 			.map(({ Name, State }) => ({

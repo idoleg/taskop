@@ -22,8 +22,8 @@ $ copy files: rm -rf -- /root/app/stacks/monitoring-agent.taskop-staging && mkdi
   = changed
 ▸ apply /root/app/stacks/monitoring-agent
   $ move files: for file in vector/vector.yaml .env; do
-    	mkdir -p /root/app/stacks/monitoring-agent/"$(dirname "$file")"
-    	mv -f /root/app/stacks/monitoring-agent.taskop-staging/"$file" /root/app/stacks/monitoring-agent/"$file"
+    	mkdir -p -- /root/app/stacks/monitoring-agent/"$(dirname -- "$file")"
+    	mv -f -- /root/app/stacks/monitoring-agent.taskop-staging/"$file" /root/app/stacks/monitoring-agent/"$file"
     done
     true
     rm -rf -- /root/app/stacks/monitoring-agent.taskop-staging

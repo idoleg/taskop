@@ -12,6 +12,6 @@ export const systemctl = defineCommand({
 	name: 'systemctl',
 	readOnly: false,
 	build: (actions: readonly SystemctlAction[]) => joinCommands(actions.map(({ verb, unit, now = false }) => (
-		now ? rawShell`systemctl ${verb} --now ${unit}` : rawShell`systemctl ${verb} ${unit}`
+		now ? rawShell`systemctl ${verb} --now -- ${unit}` : rawShell`systemctl ${verb} -- ${unit}`
 	))),
 });

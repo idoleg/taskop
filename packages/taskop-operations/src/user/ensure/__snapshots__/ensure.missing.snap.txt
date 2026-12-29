@@ -1,17 +1,17 @@
 # test-host: test-host:22, become: no
 
 ▸ user deploy
-  $ user state: entry="$(getent passwd deploy)" || exit 0
+  $ user state: entry="$(getent passwd -- deploy)" || exit 0
     printf 'passwd=%s\n' "$entry"
-    printf 'group=%s\n' "$(id -gn deploy)"
-    printf 'groups=%s\n' "$(id -Gn deploy)"  [read]
+    printf 'group=%s\n' "$(id -gn -- deploy)"
+    printf 'groups=%s\n' "$(id -Gn -- deploy)"  [read]
     → ok
-  $ useradd: useradd --create-home --shell /bin/bash --groups sudo,docker deploy
+  $ useradd: useradd --create-home --shell /bin/bash --groups sudo,docker -- deploy
     → changed
-  $ user state: entry="$(getent passwd deploy)" || exit 0
+  $ user state: entry="$(getent passwd -- deploy)" || exit 0
     printf 'passwd=%s\n' "$entry"
-    printf 'group=%s\n' "$(id -gn deploy)"
-    printf 'groups=%s\n' "$(id -Gn deploy)"  [read]
+    printf 'group=%s\n' "$(id -gn -- deploy)"
+    printf 'groups=%s\n' "$(id -Gn -- deploy)"  [read]
     → ok
   = changed
 ▸ user deploy: groups sudo, docker

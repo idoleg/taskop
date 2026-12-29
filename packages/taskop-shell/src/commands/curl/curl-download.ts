@@ -24,10 +24,10 @@ export const curlDownload = defineCommand({
 		const temporary = `${target}.download`;
 
 		return joinCommands([
-			rawShell`install -d -m 0755 ${path.posix.dirname(target)}`,
-			rawShell`curl -fsSL ${url} -o ${temporary}`,
-			rawShell`chmod ${mode} ${temporary}`,
-			rawShell`mv -f ${temporary} ${target}`,
+			rawShell`install -d -m 0755 -- ${path.posix.dirname(target)}`,
+			rawShell`curl -fsSL -o ${temporary} -- ${url}`,
+			rawShell`chmod -- ${mode} ${temporary}`,
+			rawShell`mv -f -- ${temporary} ${target}`,
 		]);
 	},
 });

@@ -1,6 +1,6 @@
 ---
 command: |
-  OP_SERVICE_ACCOUNT_TOKEN="$(cat /etc/op/token)"
+  OP_SERVICE_ACCOUNT_TOKEN="$(cat -- /etc/op/token)"
   export OP_SERVICE_ACCOUNT_TOKEN
   op whoami > /dev/null
 date: 2026-11-06

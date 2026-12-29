@@ -40,10 +40,10 @@ describe('userState', () => {
 
 describe('useradd and usermod', () => {
 	it('only the given options', () => {
-		expect(useradd.build({ name: 'deploy' }).text).toBe('useradd --create-home deploy');
+		expect(useradd.build({ name: 'deploy' }).text).toBe('useradd --create-home -- deploy');
 		expect(useradd.build({ name: 'deploy', shell: '/bin/bash', groups: ['sudo', 'docker'] }).text)
-			.toBe('useradd --create-home --shell /bin/bash --groups sudo,docker deploy');
-		expect(usermod.build({ name: 'deploy', groups: [] }).text).toBe(`usermod --groups '' deploy`);
-		expect(usermod.build({ name: 'deploy', shell: '/bin/zsh' }).text).toBe('usermod --shell /bin/zsh deploy');
+			.toBe('useradd --create-home --shell /bin/bash --groups sudo,docker -- deploy');
+		expect(usermod.build({ name: 'deploy', groups: [] }).text).toBe(`usermod --groups '' -- deploy`);
+		expect(usermod.build({ name: 'deploy', shell: '/bin/zsh' }).text).toBe('usermod --shell /bin/zsh -- deploy');
 	});
 });

@@ -100,7 +100,7 @@ describe('restart-ssh', () => {
 
 		await restartSsh.run(ctx, []);
 
-		expect(transport.texts()).toEqual(['sshd -t', expect.stringMatching(/systemctl restart ssh/)]);
+		expect(transport.texts()).toEqual(['sshd -t', expect.stringMatching(/systemctl restart -- ssh/)]);
 	});
 
 	it('keeps the running sshd when the config is broken', async () => {

@@ -25,7 +25,7 @@
     | ***
     \ No newline at end of file
     → exit 1, ok
-  $ docker login: read -r username && docker login registry.example.com --username "$username" --password-stdin
+  $ docker login: read -r username && docker login --username "$username" --password-stdin -- registry.example.com
     | deployer
     | ***
     \ No newline at end of file

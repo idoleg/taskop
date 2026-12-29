@@ -1,6 +1,6 @@
 # test-host: test-host:22, become: no
 
-$ docker compose restart: cd /srv/demo && docker compose  restart api worker
+$ docker compose restart: cd /srv/demo && docker compose  restart -- api worker
   → changed
 
 result: {

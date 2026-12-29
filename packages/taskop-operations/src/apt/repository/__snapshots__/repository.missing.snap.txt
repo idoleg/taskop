@@ -5,7 +5,7 @@
     → exit 1, ok
   $ missing programs: for program in curl; do command -v "$program" > /dev/null 2>&1 || printf '%s\n' "$program"; done  [read]
     → ok
-  $ curl download: install -d -m 0755 /etc/apt/keyrings && curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc.download && chmod 0644 /etc/apt/keyrings/docker.asc.download && mv -f /etc/apt/keyrings/docker.asc.download /etc/apt/keyrings/docker.asc
+  $ curl download: install -d -m 0755 -- /etc/apt/keyrings && curl -fsSL -o /etc/apt/keyrings/docker.asc.download -- https://download.docker.com/linux/debian/gpg && chmod -- 0644 /etc/apt/keyrings/docker.asc.download && mv -f -- /etc/apt/keyrings/docker.asc.download /etc/apt/keyrings/docker.asc
     → changed
   = changed
 $ file state: [ -e /etc/apt/sources.list.d/docker.sources ] || exit 0

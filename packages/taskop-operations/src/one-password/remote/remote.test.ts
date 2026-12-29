@@ -57,16 +57,16 @@ describe('createOnePassword, remote mode', () => {
 
 		expect(commands[0]).toBe([
 			'export OP_CONNECT_HOST=http://10.0.0.2:8080',
-			`OP_CONNECT_TOKEN="$(cat ${TokenFile})"`,
+			`OP_CONNECT_TOKEN="$(cat -- ${TokenFile})"`,
 			'export OP_CONNECT_TOKEN',
-			'DATABASE_URL="$(op read op://Server/.env.app-api/DATABASE_URL)"',
+			'DATABASE_URL="$(op read -- op://Server/.env.app-api/DATABASE_URL)"',
 			'export DATABASE_URL',
 			'docker compose up -d app-api',
 		].join('\n'));
 		expect(checkScripts(transport)).toEqual([
 			missingPrograms.build(['op']).text,
 			`test -r ${TokenFile}`,
-			'curl -fsS --max-time 10 http://10.0.0.2:8080/heartbeat > /dev/null',
+			'curl -fsS --max-time 10 -- http://10.0.0.2:8080/heartbeat > /dev/null',
 			expect.stringContaining('for reference in op://Server/.env.app-api/DATABASE_URL; do'),
 		]);
 		expect(JSON.stringify(events)).toContain('DATABASE_URL=<remote:server-op:op://Server/.env.app-api/DATABASE_URL>');
@@ -116,7 +116,7 @@ describe('createOnePassword, remote mode', () => {
 		await secrets.host?.(ctx, {});
 
 		expect(transport.texts().at(-1)).toBe([
-			'OP_SERVICE_ACCOUNT_TOKEN="$(cat /etc/taskop/op-service-account-token)"',
+			'OP_SERVICE_ACCOUNT_TOKEN="$(cat -- /etc/taskop/op-service-account-token)"',
 			'export OP_SERVICE_ACCOUNT_TOKEN',
 			'op whoami > /dev/null',
 		].join('\n'));
@@ -136,7 +136,7 @@ describe('createOnePassword, remote mode', () => {
 		const injectCall = changed.calls.find((call) => call.kind === 'exec' && call.text.includes('op inject'));
 
 		expect(injectCall).toMatchObject({ input: 'DATABASE_URL={{ op://Server/Db/url }}\n' });
-		expect(injectCall?.kind === 'exec' && injectCall.text).toContain('chmod 0600 /run/app-env/app-api.env');
+		expect(injectCall?.kind === 'exec' && injectCall.text).toContain('chmod -- 0600 /run/app-env/app-api.env');
 
 		const same = createFakeTransport();
 		const { ctx: sameCtx } = createTestContext({ transport: same, vars: { connectHost: '10.0.0.2' } });

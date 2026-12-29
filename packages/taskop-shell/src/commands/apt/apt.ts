@@ -17,7 +17,7 @@ export const dpkgQueryInstalled = defineCommand({
 	name: 'dpkg-query',
 	readOnly: true,
 	exitCodes: [0, UnknownPackage],
-	build: (names: readonly string[]) => rawShell`dpkg-query -W -f='\${Package} \${db:Status-Status}\\n' ${names} 2>/dev/null`,
+	build: (names: readonly string[]) => rawShell`dpkg-query -W -f='\${Package} \${db:Status-Status}\\n' -- ${names} 2>/dev/null`,
 	parse: ({ stdout }): string[] => (
 		parseRows(stdout, ['name', 'status'], { separator: 'whitespace' })
 			.filter(({ status }) => status === 'installed')
@@ -75,7 +75,7 @@ export const aptGetInstall = defineCommand({
 	name: 'apt-get install',
 	readOnly: false,
 	signature: `${NoninteractiveSignature} install`,
-	build: (names: readonly string[]) => noninteractive(rawShell`apt-get ${AptLockTimeoutOptions} install -y ${names}`),
+	build: (names: readonly string[]) => noninteractive(rawShell`apt-get ${AptLockTimeoutOptions} install -y -- ${names}`),
 });
 
 // `confdef`/`confold`: a config file changed on the host is kept instead of a question nobody can answer.

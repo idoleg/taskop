@@ -1,6 +1,6 @@
 # test-host: test-host:22, become: no
 
-$ systemctl: systemctl restart ssh
+$ systemctl: systemctl restart -- ssh
   → changed
 
 result: {

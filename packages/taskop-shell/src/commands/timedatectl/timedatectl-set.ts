@@ -13,5 +13,5 @@ export const timedatectlSetNtp = defineCommand({
 export const timedatectlSetTimezone = defineCommand({
 	name: 'timedatectl set-timezone',
 	readOnly: false,
-	build: (timezone: string) => rawShell`timedatectl set-timezone ${timezone}`,
+	build: (timezone: string) => rawShell`timedatectl set-timezone -- ${timezone}`,
 });

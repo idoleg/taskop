@@ -38,10 +38,12 @@ const waitArguments = (waitSeconds: number | undefined): string[] => {
 	return ['--wait'];
 };
 
+const serviceArguments = (services: readonly string[]): string[] => (services.length === 0 ? [] : ['--', ...services]);
+
 const upArguments = ({ pull, waitSeconds, services = [] }: Pick<ComposeUpArgs, 'pull' | 'services' | 'waitSeconds'>): string[] => [
 	...(pull ? ['--pull', pull] : []),
 	...waitArguments(waitSeconds),
-	...services,
+	...serviceArguments(services),
 ];
 
 // `up` prints container events to stderr; "Running" alone means everything was already up to date.
@@ -159,7 +161,7 @@ export const dockerComposeContainers = defineCommand({
 	signature: 'ids=$(cd',
 	build: (project: ComposeProject) => rawShell`ids=$(${composeCommand(project)} ps -a -q)
 [ -n "$ids" ] || exit 0
-docker inspect --format ${ContainerFormat} $ids`,
+docker inspect --format ${ContainerFormat} -- $ids`,
 	parse: ({ stdout }): ComposeContainer[] => (
 		parseJson(stdout, InspectedContainer, { lines: true })
 			.map(({ Name, Image, Reference, Service, ConfigHash }) => ({
@@ -178,7 +180,7 @@ export const dockerImageIds = defineCommand({
 	readOnly: true,
 	signature: 'for reference in',
 	build: (references: readonly string[]) => rawShell`for reference in ${references}; do
-	printf '%s\\t%s\\n' "$reference" "$(docker image inspect --format '{{.Id}}' "$reference" 2>/dev/null || true)"
+	printf '%s\\t%s\\n' "$reference" "$(docker image inspect --format '{{.Id}}' -- "$reference" 2>/dev/null || true)"
 done`,
 	parse: ({ stdout }): Map<string, string | null> => new Map(
 		parseRows(stdout, ['reference', 'id'])
@@ -200,8 +202,8 @@ export const dockerRegistryImages = defineCommand({
 	signature: ComposeSignature,
 	build: (project: ComposeProject) => rawShell`${composeCommand(project)} config --images \
 | sort -u | while read -r image; do
-	registry=$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "$image" 2>/dev/null || true)
-	pulled=$(docker image inspect --format '{{range .RepoDigests}}{{.}} {{end}}' "$image" 2>/dev/null || true)
+	registry=$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' -- "$image" 2>/dev/null || true)
+	pulled=$(docker image inspect --format '{{range .RepoDigests}}{{.}} {{end}}' -- "$image" 2>/dev/null || true)
 	printf '%s\\t%s\\t%s\\n' "$image" "$registry" "$pulled"
 done`,
 	parse: ({ stdout }): RegistryImage[] => (
@@ -219,7 +221,7 @@ export const dockerComposeRestart = defineCommand({
 	name: 'docker compose restart',
 	readOnly: false,
 	signature: ComposeSignature,
-	build: (args: ComposeServicesArgs) => rawShell`${composeCommand(args)} restart ${args.services}`,
+	build: (args: ComposeServicesArgs) => rawShell`${composeCommand(args)} restart ${serviceArguments(args.services)}`,
 });
 
 /** Validates the project: a broken compose file or a missing env file fails it. */
@@ -240,6 +242,7 @@ export const dockerComposeExec = defineCommand({
 			'-T',
 			...(user ? ['--user', user] : []),
 			...envArguments(env),
+			'--',
 			service,
 			...withSecretEnv(secretEnvNames, command),
 		];

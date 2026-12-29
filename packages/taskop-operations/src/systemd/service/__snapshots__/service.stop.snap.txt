@@ -3,7 +3,7 @@
 ▸ systemd docker
   $ systemctl show: systemctl show -p Id,UnitFileState,ActiveState,SubState -- docker  [read]
     → ok
-  $ systemctl: systemctl disable docker && systemctl stop docker
+  $ systemctl: systemctl disable -- docker && systemctl stop -- docker
     → changed
   = changed
 

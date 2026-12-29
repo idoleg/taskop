@@ -1,8 +1,8 @@
 ---
 command: |
   cd /root/app && docker compose  config --images | sort -u | while read -r image; do
-  	registry=$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' "$image" 2>/dev/null || true)
-  	pulled=$(docker image inspect --format '{{range .RepoDigests}}{{.}} {{end}}' "$image" 2>/dev/null || true)
+  	registry=$(docker buildx imagetools inspect --format '{{.Manifest.Digest}}' -- "$image" 2>/dev/null || true)
+  	pulled=$(docker image inspect --format '{{range .RepoDigests}}{{.}} {{end}}' -- "$image" 2>/dev/null || true)
   	printf '%s\t%s\t%s\n' "$image" "$registry" "$pulled"
   done
 date: 2026-10-31

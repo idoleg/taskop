@@ -49,7 +49,7 @@ value() {
 	esac
 }
 case "$1" in
-	read) value "$2" ;;
+	read) value "$3" ;;
 	inject)
 		output="$4"
 		content="$(cat)"

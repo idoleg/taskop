@@ -1,5 +1,5 @@
 ---
-command: docker inspect --format '{"Name":{{json .Name}},"State":{{json .State}}}' demo-api-1 demo-worker-1
+command: docker inspect --format '{"Name":{{json .Name}},"State":{{json .State}}}' -- demo-api-1 demo-worker-1
 date: 2026-11-04
 os: macOS, arm64
 description: Only `.Name` and `.State`. Docker Desktop 29.8.2, Compose 5.6.0; api has a healthcheck, worker doesn't.

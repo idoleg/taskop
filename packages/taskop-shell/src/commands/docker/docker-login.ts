@@ -48,5 +48,5 @@ export const dockerLogin = defineCommand({
 	name: 'docker login',
 	readOnly: false,
 	signature: 'read -r username',
-	build: (registry: string) => rawShell`read -r username && docker login ${registry} --username "$username" --password-stdin`,
+	build: (registry: string) => rawShell`read -r username && docker login --username "$username" --password-stdin -- ${registry}`,
 });

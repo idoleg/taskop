@@ -9,7 +9,7 @@ const output = (stdout: string, exitCode = 0): { stdout: string; stderr: string;
 describe('dpkgQueryInstalled', () => {
 	it('asks for the status of every package, an unknown one is not an error', () => {
 		expect(dpkgQueryInstalled.build(['ufw', 'fail2ban']).text)
-			.toBe(`dpkg-query -W -f='\${Package} \${db:Status-Status}\\n' ufw fail2ban 2>/dev/null`);
+			.toBe(`dpkg-query -W -f='\${Package} \${db:Status-Status}\\n' -- ufw fail2ban 2>/dev/null`);
 		expect(dpkgQueryInstalled.exitCodes).toEqual([0, 1]);
 	});
 
