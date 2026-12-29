@@ -51,6 +51,7 @@ export type ShellErrorDetails = {
 	readonly 'shell.value.type': { readonly position: number; readonly type: ShellValueType };
 	readonly 'shell.command.empty': Readonly<Record<string, never>>;
 	readonly 'shell.programs.invalid-names': { readonly names: readonly string[] };
+	readonly 'shell.docker.invalid-env-names': { readonly names: readonly string[] };
 	readonly 'shell.archive.invalid-path': { readonly path: string };
 };
 

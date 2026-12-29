@@ -488,7 +488,7 @@ interface DockerVolume {
 }
 ```
 
-Runs `docker run --rm alpine:3.22 echo hello` · changes the host · errors: exit code ≠ 0
+Runs `docker run --rm alpine:3.22 echo hello` · changes the host · errors: exit code ≠ 0, `shell.docker.invalid-env-names` `{ names: string[] }`
 
 ## docker-compose
 
@@ -644,7 +644,7 @@ interface ComposeExecArgs extends ComposeProject {
 
 Types above: [`ComposeProject`](#dockercomposeconfig).
 
-Runs `cd /srv/demo && docker compose  exec -T worker echo hello` · changes the host · errors: exit code ≠ 0
+Runs `cd /srv/demo && docker compose  exec -T worker echo hello` · changes the host · errors: exit code ≠ 0, `shell.docker.invalid-env-names` `{ names: string[] }`
 
 ### `dockerComposeRestart`
 

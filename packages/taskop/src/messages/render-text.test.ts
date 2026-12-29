@@ -44,6 +44,7 @@ const ShellSamples: Samples<ShellErrorDetails> = {
 	'shell.value.type': { position: 1, type: 'object' },
 	'shell.command.empty': {},
 	'shell.programs.invalid-names': { names: ['ss; rm'] },
+	'shell.docker.invalid-env-names': { names: ['1BAD'] },
 	'shell.archive.invalid-path': { path: '../etc' },
 };
 

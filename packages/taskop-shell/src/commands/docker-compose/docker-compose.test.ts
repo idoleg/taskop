@@ -249,6 +249,17 @@ describe('docker commands', () => {
 		expect(dockerRun.build({ image: 'postgres:16-alpine', command: ['psql', '-c', 'select 1'], secretEnvNames: ['PGPASSWORD'] }).text)
 			.toBe(`docker run --rm -i postgres:16-alpine sh -c 'read -r PGPASSWORD; export PGPASSWORD; exec "$@"' sh psql -c 'select 1'`);
 	});
+	it('rejects a secret name that is not a variable name: the names are code of the script', () => {
+		const error: unknown = expect.objectContaining({
+			code: 'shell.docker.invalid-env-names',
+			details: { names: ['A; id', '1A'] },
+		});
+		const secretEnvNames = ['TOKEN', 'A; id', '1A'];
+
+		expect(() => dockerRun.build({ image: 'alpine', command: ['true'], secretEnvNames })).toThrow(error);
+		expect(() => dockerComposeExec.build({ projectDirectory: '/srv/app', service: 'db', command: ['true'], secretEnvNames }))
+			.toThrow(error);
+	});
 
 	it('published ports: host addresses and ports, ranges expanded, exposed-only ports skipped', () => {
 		expect(dockerPublishedPorts.build().text).toBe(`docker ps --format '{{.Names}}\t{{.Ports}}'`);
