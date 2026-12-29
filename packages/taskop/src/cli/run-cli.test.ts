@@ -331,7 +331,7 @@ describe('runCli', () => {
 			expect(stdout).toContain('Summary:');
 			expect(logs).toEqual([expect.stringMatching(/-base_packages\.ndjson$/)]);
 			expect(stdout).toContain(`Log: ${path.join('.taskop/logs', logs[0])}`);
-			expect(transports.web1.scripts().some((script) => script.includes('apt-get install -y ufw'))).toBe(true);
+			expect(transports.web1.texts().some((script) => script.includes('apt-get install -y ufw'))).toBe(true);
 		});
 
 		it('prints how the config was loaded and writes it to the log', async () => {
@@ -484,7 +484,7 @@ describe('runCli', () => {
 			expect(stdout).toContain('Without the question: taskop run docker:status --hosts web2\n');
 			expect(stdout).toContain('Plan:\n  [web2] docker:status\n');
 			expect(transports.web1.calls).toEqual([]);
-			expect(transports.web2.scripts()).toContain('docker ps');
+			expect(transports.web2.texts()).toContain('docker ps');
 		});
 
 		it('quotes the repeated command for the shell', async () => {
@@ -522,7 +522,7 @@ describe('runCli', () => {
 			);
 
 			expect(exitCode).toBe(0);
-			expect(transports.web1.scripts()).toContain('docker ps');
+			expect(transports.web1.texts()).toContain('docker ps');
 		});
 	});
 
@@ -532,7 +532,7 @@ describe('runCli', () => {
 
 			expect(exitCode).toBe(0);
 			expect(stdout).toContain('Plan:\n  [web1] exec:command');
-			expect(transports.web1.scripts().some((script) => script.includes('docker compose ps | grep -c Up'))).toBe(true);
+			expect(transports.web1.texts().some((script) => script.includes('docker compose ps | grep -c Up'))).toBe(true);
 			expect(transports.web2.calls).toEqual([]);
 			expect(readdirSync(path.join(directory, '.taskop/logs'))).toEqual([expect.stringMatching(/-exec\.ndjson$/)]);
 		});

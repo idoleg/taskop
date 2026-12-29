@@ -3,8 +3,8 @@ import { describe, expect, it } from 'vitest';
 
 import { createClock } from '../clock/index.ts';
 
-import { createRemoteCommand } from './remote-command.ts';
 import { completeRuntime, createDefaultRuntime } from './runtime.ts';
+import { createTransportCommand } from './transport-command.ts';
 import { createFakeTransport } from './transport.fake.ts';
 
 describe('runtime', () => {
@@ -12,7 +12,7 @@ describe('runtime', () => {
 		const transport = createDefaultRuntime().createTransport({ kind: 'local' });
 
 		try {
-			const result = await transport.exec(createRemoteCommand(rawShell`printf %s ${'local'}`));
+			const result = await transport.exec(createTransportCommand(rawShell`printf %s ${'local'}`));
 
 			expect(result).toMatchObject({ exitCode: 0, stdout: 'local' });
 		} finally {

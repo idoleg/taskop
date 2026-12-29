@@ -88,8 +88,8 @@ describe('connection(ctx).useRegular', () => {
 		expect(result.status).toBe('changed');
 		expect(bootstrap.calls).toEqual([{ kind: 'disconnect' }]);
 		expect(regular.calls).toEqual([
-			{ kind: 'exec', script: 'true', input: undefined, multiplex: false },
-			{ kind: 'exec', script: 'echo after', input: undefined },
+			{ kind: 'exec', text: 'true', script: 'true', input: undefined, multiplex: false },
+			{ kind: 'exec', text: 'echo after', script: 'echo after', input: undefined },
 		]);
 		expect(events.filter((event) => event.type === 'host.reconnected')).toMatchObject([{
 			hostName: 'test-host',
@@ -108,7 +108,7 @@ describe('connection(ctx).useRegular', () => {
 		const result = await connection(ctx).useRegular({ interval: '1ms', timeout: '1m' });
 
 		expect(result.status).toBe('changed');
-		expect(regular.scripts()).toEqual(['true', 'true', 'true']);
+		expect(regular.texts()).toEqual(['true', 'true', 'true']);
 	});
 
 	it('the regular connection doesn\'t answer: fails, and the commands stay on the bootstrap one', async () => {
@@ -130,8 +130,8 @@ describe('connection(ctx).useRegular', () => {
 		});
 		await remote(ctx)`echo still`;
 
-		expect(regular.scripts()).toEqual(['true', 'true', 'true']);
-		expect(bootstrap.calls).toEqual([{ kind: 'exec', script: 'echo still', input: undefined }]);
+		expect(regular.texts()).toEqual(['true', 'true', 'true']);
+		expect(bootstrap.calls).toEqual([{ kind: 'exec', text: 'echo still', script: 'echo still', input: undefined }]);
 		expect(events.some((event) => event.type === 'host.reconnected')).toBe(false);
 	});
 
@@ -146,7 +146,7 @@ describe('connection(ctx).useRegular', () => {
 				code: 'core.connection.regular-rejected',
 				details: { hostName: 'test-host', endpoint: 'test-host:2222', stderr: 'root@test-host: Permission denied (publickey).' },
 			});
-		expect(regular.scripts()).toEqual(['true']);
+		expect(regular.texts()).toEqual(['true']);
 	});
 
 	it('a changed host key fails at once, with the new fingerprint and how to drop the old key', async () => {
@@ -175,7 +175,7 @@ describe('connection(ctx).useRegular', () => {
 				offending: '/home/me/.ssh/known_hosts:3',
 			},
 		});
-		expect(regular.scripts()).toEqual(['true']);
+		expect(regular.texts()).toEqual(['true']);
 	});
 
 	it('--check: would-change without probing or switching', async () => {
@@ -203,7 +203,7 @@ describe('connection(ctx).useRegular', () => {
 		await remote(ctx)`echo first`;
 
 		expect((await connection(ctx).useRegular()).status).toBe('ok');
-		expect(regular.scripts()).toEqual(['echo first']);
+		expect(regular.texts()).toEqual(['echo first']);
 		expect(events.filter((event) => event.type === 'host.reconnected')).toMatchObject([{ reason: 'fallback' }]);
 	});
 
@@ -223,7 +223,7 @@ describe('connection(ctx).useRegular', () => {
 		await reboot(ctx).now(Fast);
 
 		expect(bootstrap.calls).toEqual([{ kind: 'disconnect' }]);
-		expect(regular.scripts().filter((script) => script.includes('boot_id'))).toHaveLength(3);
+		expect(regular.texts().filter((script) => script.includes('boot_id'))).toHaveLength(3);
 		expect(regular.calls.filter((call) => call.kind === 'disconnect')).toHaveLength(1);
 	});
 });

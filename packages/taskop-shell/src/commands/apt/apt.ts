@@ -29,8 +29,9 @@ export const dpkgQueryInstalled = defineCommand({
 export const aptUpdateAge = defineCommand({
 	name: 'apt update age',
 	readOnly: true,
-	signature: 'echo $((',
-	build: () => rawShell`echo $(( $(date +%s) - $(stat -c %Y ${AptUpdateStampPath} 2>/dev/null || echo 0) ))`,
+	signature: 'stamp=$(stat',
+	// the path outside the arithmetic: the check rejects a value whose output arithmetic would evaluate
+	build: () => rawShell`stamp=$(stat -c %Y ${AptUpdateStampPath} 2>/dev/null || echo 0); echo $(( $(date +%s) - stamp ))`,
 	parse: ({ stdout }): number => {
 		const seconds = Number(stdout.trim());
 

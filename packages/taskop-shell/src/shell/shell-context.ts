@@ -1,24 +1,11 @@
-import type { ShellContext } from './shell-context.types.ts';
+import type { UnsafeShellContext } from './shell-context.types.ts';
 
-interface CodeFrame {
-	readonly kind: 'code';
-	// what ends this code: `)` of `$(…)`, a backtick; the top level has nothing
-	readonly closer?: ')' | '`';
-	// `(` inside `$(…)` that are not closed yet: a subshell or arithmetic
-	depth: number;
+// What is open at a place of the code: double quotes, or `(` of `$(…)`, a subshell, arithmetic.
+interface Frame {
+	readonly closer: '"' | ')';
+	// inside `$((…))` or `((…))`, however deep: the output of a nested `$(…)` is evaluated there too
+	readonly arithmetic: boolean;
 }
-
-interface QuoteFrame {
-	readonly kind: 'double-quotes' | 'single-quotes';
-	// `$'…'` knows backslash escapes, `'…'` does not
-	readonly escapes: boolean;
-}
-
-interface CommentFrame {
-	readonly kind: 'comment';
-}
-
-type Frame = CodeFrame | CommentFrame | QuoteFrame;
 
 interface Heredoc {
 	readonly delimiter: string;
@@ -27,197 +14,157 @@ interface Heredoc {
 }
 
 // After these a new word starts, so `#` there opens a comment.
-const WordBoundaryPattern = /[\s;&|()<>]/;
+const WordBoundaryPattern = /[ \t\n;&|()<>]/;
 
-const QuotesInDelimiterPattern = /['"\\]/g;
+const SingleQuotesPattern = /'[^']*'?|\$'(?:\\[\s\S]|[^'\\])*'?/y;
+
+const CommentPattern = /#[^\n]*/y;
+
+const HeredocPattern = /<<(-?)[ \t]*((?:'[^']*'|"[^"]*"|\\.|[^ \t\n;&|()<>'"\\])+)/y;
+
+const DelimiterQuotesPattern = /['"\\]/g;
 
 const LeadingTabsPattern = /^\t+/;
 
-const lineEndOf = (code: string, from: number): number => {
-	const lineEnd = code.indexOf('\n', from);
+const ArithmeticPattern = /\$?\(\(/y;
 
-	return lineEnd === -1 ? code.length : lineEnd;
+const TestStartPattern = /\[\[\s/y;
+
+const TestEndPattern = /\s\]\]/g;
+
+const NumericOperatorPattern = /\s-(?:eq|ge|gt|le|lt|ne)\s/;
+
+const matchAt = (pattern: RegExp, code: string, at: number): RegExpExecArray | null => {
+	pattern.lastIndex = at;
+
+	return pattern.exec(code);
 };
 
+// The index after the delimiter line of a heredoc whose body starts at `start`.
+const heredocEnd = (code: string, start: number, { delimiter, stripTabs }: Heredoc): number => {
+	let lineStart = start;
+
+	while (lineStart < code.length) {
+		const newline = code.indexOf('\n', lineStart);
+		const lineEnd = newline === -1 ? code.length : newline;
+		const line = code.slice(lineStart, lineEnd);
+
+		lineStart = lineEnd + 1;
+
+		if ((stripTabs ? line.replace(LeadingTabsPattern, '') : line) === delimiter) {
+			return lineStart;
+		}
+	}
+
+	return code.length;
+};
+
+// Whether `[[ … ]]` from `start` to `end` compares numbers: bash evaluates its operands then, `[` and `test` don't.
+const isNumericTest = (code: string, start: number, end: number): boolean => NumericOperatorPattern.test(code.slice(start, end));
+
 /**
- * The context of each of `offsets` in shell code: code, quotes, a comment or a heredoc body.
- * A small POSIX lexer, not a parser: enough to tell whether a quoted value stays one argument there.
- * Known gap: `)` of a `case` pattern inside `$(…)` closes the substitution early.
+ * Those of `offsets` in shell code where a value may not go. It finds the usual mistakes and lets through what it
+ * doesn't recognize: a value is never parsed as code whatever this says (`toScript`), so a miss is not an injection
+ * through quoting. Keep it small: don't teach it more of the shell grammar.
  */
-export const shellContextsAt = (code: string, offsets: ReadonlySet<number>): Map<number, ShellContext> => {
-	const contexts = new Map<number, ShellContext>();
-	const root: CodeFrame = { kind: 'code', depth: 0 };
-	const frames: Frame[] = [root];
+export const unsafeContextsAt = (code: string, offsets: ReadonlySet<number>): Map<number, UnsafeShellContext> => {
+	const contexts = new Map<number, UnsafeShellContext>();
+	const frames: Frame[] = [];
+	// opened by `<<` on the current line; their bodies start at its end
 	let heredocs: Heredoc[] = [];
-	let wordStart = true;
 	let index = 0;
 
-	const markRange = (from: number, to: number, context: ShellContext): void => {
-		offsets.forEach((offset) => {
-			if (offset >= from && offset < to && !contexts.has(offset)) {
+	const mark = (from: number, to: number, context: UnsafeShellContext): void => {
+		for (let offset = from; offset < to; offset += 1) {
+			if (offsets.has(offset)) {
 				contexts.set(offset, context);
 			}
-		});
+		}
 	};
 
-	// From the line after `<<`: every pending heredoc body, one after another.
-	const skipHeredocBodies = (start: number): number => {
-		const end = heredocs.reduce(
-			(lineStart, { delimiter, stripTabs }) => {
-				let cursor = lineStart;
-
-				while (cursor < code.length) {
-					const lineEnd = lineEndOf(code, cursor);
-					const line = code.slice(cursor, lineEnd);
-
-					markRange(cursor, lineEnd, 'heredoc');
-					cursor = lineEnd + 1;
-
-					if ((stripTabs ? line.replace(LeadingTabsPattern, '') : line) === delimiter) {
-						break;
-					}
-				}
-
-				return cursor;
-			},
-			start,
-		);
-
-		heredocs = [];
-
-		return end;
+	const skipTo = (end: number, context: UnsafeShellContext): void => {
+		mark(index, end, context);
+		index = end;
 	};
 
-	// At `<<`: remembers the delimiter, the body starts on the next line.
-	const readHeredocDelimiter = (start: number): number => {
-		let cursor = start + 2;
-		const stripTabs = code[cursor] === '-';
+	const stepCode = (char: string, arithmetic: boolean): void => {
+		const wordStart = index === 0 || WordBoundaryPattern.test(code.charAt(index - 1));
+		const quotes = matchAt(SingleQuotesPattern, code, index);
+		const comment = wordStart && !arithmetic ? matchAt(CommentPattern, code, index) : null;
+		// `<<` is a shift in arithmetic
+		const heredoc = arithmetic ? null : matchAt(HeredocPattern, code, index);
+		const testStart = wordStart ? matchAt(TestStartPattern, code, index) : null;
+		const testEnd = testStart === null ? null : matchAt(TestEndPattern, code, index);
 
-		if (stripTabs) {
-			cursor += 1;
+		if (testEnd !== null && isNumericTest(code, index, testEnd.index + 1)) {
+			mark(index, testEnd.index, 'arithmetic');
 		}
 
-		while (code[cursor] === ' ' || code[cursor] === '\t') {
-			cursor += 1;
-		}
-
-		const wordFrom = cursor;
-
-		while (cursor < code.length && !WordBoundaryPattern.test(code.charAt(cursor))) {
-			cursor += 1;
-		}
-
-		heredocs.push({ delimiter: code.slice(wordFrom, cursor).replace(QuotesInDelimiterPattern, ''), stripTabs });
-		markRange(start, cursor, 'code');
-
-		return cursor;
-	};
-
-	const stepCode = (frame: CodeFrame): void => {
-		const char = code.charAt(index);
-		const next = code.charAt(index + 1);
-
-		if (char === '\\') {
-			index += 2;
-			wordStart = false;
-
-			return;
-		}
-
-		if (char === '#' && wordStart) {
-			frames.push({ kind: 'comment' });
-			index += 1;
-
-			return;
-		}
-
-		if (char === '<' && next === '<') {
-			// `<<<` is a here-string: a word, not a heredoc
-			index = code.charAt(index + 2) === '<' ? index + 3 : readHeredocDelimiter(index);
-			wordStart = false;
-
-			return;
-		}
-
-		if (char === '\n') {
-			index = heredocs.length > 0 ? skipHeredocBodies(index + 1) : index + 1;
-			wordStart = true;
-
-			return;
-		}
-
-		if (char === '$' && (next === '(' || next === `'`)) {
-			frames.push(next === '(' ? { kind: 'code', closer: ')', depth: 0 } : { kind: 'single-quotes', escapes: true });
-			index += 2;
-			wordStart = next === '(';
-
-			return;
-		}
-
-		if (char === `'` || char === '"') {
-			frames.push({ kind: char === `'` ? 'single-quotes' : 'double-quotes', escapes: char === '"' });
-		} else if (char === '`') {
-			if (frame.closer === '`') {
-				frames.pop();
-			} else {
-				frames.push({ kind: 'code', closer: '`', depth: 0 });
-			}
-		} else if (char === '(' && frame.closer === ')') {
-			frame.depth += 1;
-		} else if (char === ')' && frame.closer === ')') {
-			if (frame.depth > 0) {
-				frame.depth -= 1;
-			} else {
-				frames.pop();
-			}
-		}
-
-		wordStart = WordBoundaryPattern.test(char) || (char === '`' && frame.closer !== '`');
-		index += 1;
-	};
-
-	const stepQuotes = (frame: QuoteFrame): void => {
-		const char = code.charAt(index);
-
-		if (char === '\\' && frame.escapes) {
-			index += 2;
-
-			return;
-		}
-
-		if (frame.kind === 'single-quotes' ? char === `'` : char === '"') {
-			frames.pop();
-			wordStart = false;
-		} else if (frame.kind === 'double-quotes' && char === '$' && code.charAt(index + 1) === '(') {
-			frames.push({ kind: 'code', closer: ')', depth: 0 });
-			index += 1;
-		} else if (frame.kind === 'double-quotes' && char === '`') {
-			frames.push({ kind: 'code', closer: '`', depth: 0 });
-		}
-
-		index += 1;
-	};
-
-	const stepComment = (): void => {
-		// the newline itself belongs to the code: it may start heredoc bodies
-		if (code.charAt(index) === '\n') {
-			frames.pop();
+		if (quotes !== null) {
+			skipTo(index + quotes[0].length, 'single-quotes');
+		} else if (comment !== null) {
+			skipTo(index + comment[0].length, 'comment');
+		} else if (heredoc !== null) {
+			heredocs.push({ delimiter: heredoc[2].replace(DelimiterQuotesPattern, ''), stripTabs: heredoc[1] === '-' });
+			skipTo(index + heredoc[0].length, 'heredoc');
+		} else if (code.startsWith('<<<', index)) {
+			// a here-string: a word, not a heredoc
+			index += 3;
 		} else {
+			if (char === '(') {
+				frames.push({ closer: ')', arithmetic });
+			} else if (char === ')' && frames.at(-1)?.closer === ')') {
+				frames.pop();
+			}
+
 			index += 1;
+
+			if (char === '\n') {
+				heredocs.forEach((opened) => {
+					skipTo(heredocEnd(code, index, opened), 'heredoc');
+				});
+				heredocs = [];
+			}
 		}
 	};
 
 	while (index < code.length) {
-		const frame = frames.at(-1) ?? root;
+		const char = code.charAt(index);
+		const next = code.charAt(index + 1);
+		const frame = frames.at(-1);
+		const arithmetic = frame?.arithmetic === true;
+		const quoted = frame?.closer === '"';
+		const arithmeticOpening = quoted && char !== '$' ? null : matchAt(ArithmeticPattern, code, index);
 
-		markRange(index, index + 1, frame.kind);
+		if (arithmetic) {
+			mark(index, index + 1, 'arithmetic');
+		}
 
-		if (frame.kind === 'code') {
-			stepCode(frame);
-		} else if (frame.kind === 'comment') {
-			stepComment();
+		if (char === '\\' || (char === '$' && offsets.has(index + 1))) {
+			mark(index + 1, index + 2, 'escaped');
+			index += 2;
+		} else if (char === '$' && next === '$') {
+			// the pid: a whole expansion, what follows is not glued to a `$`
+			index += 2;
+		} else if (arithmeticOpening !== null) {
+			// one frame for each `(`
+			frames.push({ closer: ')', arithmetic: true }, { closer: ')', arithmetic: true });
+			index += arithmeticOpening[0].length;
+		} else if (char === '$' && next === '(') {
+			frames.push({ closer: ')', arithmetic });
+			index += 2;
+		} else if (char === '"') {
+			if (quoted) {
+				frames.pop();
+			} else {
+				frames.push({ closer: '"', arithmetic });
+			}
+
+			index += 1;
+		} else if (quoted) {
+			index += 1;
 		} else {
-			stepQuotes(frame);
+			stepCode(char, arithmetic);
 		}
 	}
 

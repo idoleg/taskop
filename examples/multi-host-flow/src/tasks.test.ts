@@ -12,8 +12,8 @@ import { healthTask, migrateTask, releaseTask } from './tasks.ts';
 const vars = { appVersion: '2.3.0', appPort: 8080, dbHost: '203.0.113.12' };
 const CurrentRelease = releaseEnv(vars);
 
-const ran = (transport: FakeTransport, matcher: (script: string) => boolean): boolean =>
-	transport.scripts().some((script) => matcher(script));
+const ran = (transport: FakeTransport, matcher: (text: string) => boolean): boolean =>
+	transport.texts().some((text) => matcher(text));
 
 describe('preflight', () => {
 	it('disk-space passes with enough free space', async () => {
@@ -41,7 +41,7 @@ describe('db:migrate', () => {
 
 		await runTestTask(migrateTask, { transport, vars });
 
-		expect(ran(transport, (script) => script.includes('bin/migrate'))).toBe(false);
+		expect(ran(transport, (text) => text.includes('bin/migrate'))).toBe(false);
 	});
 
 	it('migrates an older schema, the version as one argument', async () => {
@@ -49,7 +49,7 @@ describe('db:migrate', () => {
 
 		await runTestTask(migrateTask, { transport, vars });
 
-		expect(transport.scripts()).toContain('/srv/app/bin/migrate --to 2.3.0');
+		expect(transport.texts()).toContain('/srv/app/bin/migrate --to 2.3.0');
 	});
 });
 
@@ -59,7 +59,7 @@ describe('web:release', () => {
 
 		await runTestTask(releaseTask, { transport, vars });
 
-		const written = transport.calls.flatMap((call) => (call.kind === 'exec' && matches(fileWrite)(call.script) ? [call.input] : []));
+		const written = transport.calls.flatMap((call) => (call.kind === 'exec' && matches(fileWrite)(call.text) ? [call.input] : []));
 
 		expect(written).toEqual([CurrentRelease]);
 		expect(ran(transport, matches(systemctl))).toBe(true);
@@ -80,6 +80,6 @@ describe('web:health', () => {
 
 		await runTestTask(healthTask, { transport, vars: { appPort: 8081 } });
 
-		expect(ran(transport, (script) => script.includes('http://127.0.0.1:8081/health'))).toBe(true);
+		expect(ran(transport, (text) => text.includes('http://127.0.0.1:8081/health'))).toBe(true);
 	});
 });

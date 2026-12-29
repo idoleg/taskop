@@ -80,7 +80,7 @@ const OutputDetailsPattern = /^OutputFormatDetails(?:<(.*)>)?$/s;
 // `rawShell` checks every value it puts into a script and every place of one in a template: its codes are common to
 // all commands, told once in the intro, and its code is not followed.
 const CommonErrorDirectory = 'src/shell';
-const CommonErrorCodePattern = /^shell\.(?:value|interpolation)\./;
+const CommonErrorCodePattern = /^shell\.(?:command|interpolation|value)\./;
 const TypeFormat = ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope;
 const DefaultArgsName = 'args';
 const MaxScriptLines = 3;
@@ -474,7 +474,8 @@ const ReferenceIntro = [
 	'answer is a `CommandFailedError`; an output `parse` cannot read is an `OutputFormatError` with a `shell.output.*`',
 	'code, its details also name the command and the host. Every command with args may throw `shell.value.nul` or',
 	'`shell.value.type` for an argument that can\'t go into a script (a NUL, a value that is not text or a number);',
-	'`shell.interpolation.*` is a value put inside quotes, a comment or a heredoc of a script template.',
+	'`shell.interpolation.*` is a value put where it doesn\'t work as one exact word: inside single quotes, a comment,',
+	'a heredoc or arithmetic of a script template, or right after `\\` or `$`.',
 ].join('\n');
 
 const renderCommand = (source: CommandSource, facts: CommandFacts, typeLink: (name: string) => string): string => {

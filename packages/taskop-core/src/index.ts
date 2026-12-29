@@ -151,6 +151,7 @@ export type {
 } from './runner/index.ts';
 export {
 	createDefaultRuntime,
+	createTransportCommand,
 	InteractionRequiredError,
 	nonInteractive,
 } from './services/index.ts';
@@ -165,6 +166,7 @@ export type {
 	RemoteTransportRequest,
 	Runtime,
 	Transport,
+	TransportCommand,
 	TransportRequest,
 } from './services/index.ts';
 export type * from './services/interaction/interaction.types.ts';

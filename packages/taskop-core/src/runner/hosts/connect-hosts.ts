@@ -12,7 +12,7 @@ import {
 import {
 	assertSshEndpoint,
 	createHostTransport,
-	createRemoteCommand,
+	createTransportCommand,
 	isSameConnection,
 } from '../../services/index.ts';
 import { mapSequential, parseDuration, serializeError } from '../../shared/index.ts';
@@ -149,7 +149,7 @@ const openHostTransport = async (
 
 	// asked before the first command, which would open the connection itself
 	const kept = await transport.keptConnections();
-	const result = await transport.exec(createRemoteCommand(rawShell`true`), { signal });
+	const result = await transport.exec(createTransportCommand(rawShell`true`), { signal });
 
 	if (result.exitCode !== 0) {
 		throw new ConnectionError(describeConnectFailure(host.name, result, current().become ?? false));

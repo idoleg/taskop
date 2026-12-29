@@ -97,7 +97,7 @@ describe('invoke', () => {
 			});
 
 			expect(await invoke(ctx, failing)).toEqual({ executed: false, status: 'would-change', changed: false });
-			expect(transport.scripts()).toEqual([]);
+			expect(transport.texts()).toEqual([]);
 		});
 
 		it('a failure with `ignoreErrors` is not parsed', async () => {
@@ -114,7 +114,7 @@ describe('invoke', () => {
 
 			expect(await invoke(ctx, restartUnit, 'docker', { creates: '/srv/.taskop' }))
 				.toEqual({ executed: false, status: 'ok', changed: false });
-			expect(transport.scripts().some((script) => script.includes('systemctl restart'))).toBe(false);
+			expect(transport.texts().some((script) => script.includes('systemctl restart'))).toBe(false);
 		});
 	});
 
@@ -153,8 +153,8 @@ describe('invoke', () => {
 			await invoke(ctx, certificate);
 			await invoke(createContext('task', 'next'), certificate);
 
-			expect(transport.scripts().filter((script) => script.includes('command -v'))).toHaveLength(1);
-			expect(transport.scripts().filter((script) => script === 'openssl x509')).toHaveLength(2);
+			expect(transport.texts().filter((script) => script.includes('command -v'))).toHaveLength(1);
+			expect(transport.texts().filter((script) => script === 'openssl x509')).toHaveLength(2);
 		});
 
 		it('a missing one is `MissingProgramsError` before the command', async () => {
@@ -164,7 +164,7 @@ describe('invoke', () => {
 			await expect(invoke(ctx, certificate)).rejects.toThrow(MissingProgramsError);
 			await expect(invoke(ctx, certificate)).rejects
 				.toMatchObject({ details: { programs: ['openssl'], hostName: 'test-host', by: 'openssl x509' } });
-			expect(transport.scripts().filter((script) => script === 'openssl x509')).toEqual([]);
+			expect(transport.texts().filter((script) => script === 'openssl x509')).toEqual([]);
 		});
 	});
 
@@ -193,8 +193,8 @@ describe('invoke', () => {
 
 			await invoke(ctx, certificate, undefined, { where: 'local' });
 
-			expect(localTransport.scripts()).toEqual(['openssl x509']);
-			expect(transport.scripts()).toEqual([]);
+			expect(localTransport.texts()).toEqual(['openssl x509']);
+			expect(transport.texts()).toEqual([]);
 		});
 	});
 
@@ -205,7 +205,7 @@ describe('invoke', () => {
 			const token: string = maskSecret(ctx, 'very-secret');
 
 			await expect(invoke(ctx, unitState, token)).rejects.toThrow(SecretArgumentError);
-			expect(transport.scripts()).toEqual([]);
+			expect(transport.texts()).toEqual([]);
 		});
 	});
 

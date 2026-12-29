@@ -251,8 +251,8 @@ describe.each(implementations)('createTaskop (%s)', (_, create) => {
 			const events = collectEvents(run);
 			const result = await run.getResult();
 
-			expect(transports.web2.scripts()).toContainEqual(expect.stringContaining('apt-get install -y ufw'));
-			expect(transports.web1.scripts()).toEqual([]);
+			expect(transports.web2.texts()).toContainEqual(expect.stringContaining('apt-get install -y ufw'));
+			expect(transports.web1.texts()).toEqual([]);
 			expect(events.every((event) => event.timestamp === FixedClock.timestamp)).toBe(true);
 			expect(result.durationMs).toBe(0);
 		});
@@ -281,7 +281,7 @@ describe.each(implementations)('createTaskop (%s)', (_, create) => {
 			const result = await run.getResult();
 
 			expect(result.hosts.map((host) => host.name)).toEqual(['web1']);
-			expect(transports.web1.scripts()).toContainEqual(expect.stringContaining('docker ps'));
+			expect(transports.web1.texts()).toContainEqual(expect.stringContaining('docker ps'));
 			expect(events.find((event) => event.type === 'run.started')).toMatchObject({
 				request: { kind: 'run', selection: { selectors: ['docker'], hosts: ['web1'] } },
 			});
@@ -313,7 +313,7 @@ describe.each(implementations)('createTaskop (%s)', (_, create) => {
 			await (await (await open()).run({ selectors: ['prompt:ask'] }, { interaction })).getResult();
 
 			expect(interaction.requests.map(({ request }) => request.message)).toEqual(['Continue?']);
-			expect(transports.web1.scripts()).toContainEqual(expect.stringContaining('echo confirmed'));
+			expect(transports.web1.texts()).toContainEqual(expect.stringContaining('echo confirmed'));
 		});
 
 		it('stops when the signal is aborted', async () => {
@@ -331,7 +331,7 @@ describe.each(implementations)('createTaskop (%s)', (_, create) => {
 			const result = await run.getResult();
 
 			expect(result.aborted).toBe(true);
-			expect(transports.web1.scripts()).not.toContainEqual(expect.stringContaining('echo confirmed'));
+			expect(transports.web1.texts()).not.toContainEqual(expect.stringContaining('echo confirmed'));
 		});
 	});
 
@@ -343,7 +343,7 @@ describe.each(implementations)('createTaskop (%s)', (_, create) => {
 			const result = await run.getResult();
 
 			expect(result.hosts.map((host) => host.name)).toEqual(['web1']);
-			expect(transports.web1.scripts()).toContainEqual(expect.stringContaining('uptime'));
+			expect(transports.web1.texts()).toContainEqual(expect.stringContaining('uptime'));
 			expect(events.find((event) => event.type === 'run.started')).toMatchObject({ request: { kind: 'exec', exec } });
 		});
 

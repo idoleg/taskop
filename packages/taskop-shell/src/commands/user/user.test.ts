@@ -2,6 +2,7 @@ import { execFileSync } from 'node:child_process';
 
 import { describe, expect, it } from 'vitest';
 
+import { toScript } from '../../shell/index.ts';
 import { fixture } from '../../testing.ts';
 
 import { useradd, usermod, userState } from './user.ts';
@@ -29,7 +30,7 @@ describe('userState', () => {
 	});
 
 	it('a missing user is no output and exit code 0 under set -e', () => {
-		const script = `set -euo pipefail; ${userState.build('taskop-no-such-user').text}`;
+		const script = `set -euo pipefail; ${toScript(userState.build('taskop-no-such-user'))}`;
 		const stdout = execFileSync('bash', ['-c', script], { encoding: 'utf8' });
 
 		expect(stdout).toBe('');

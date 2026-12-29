@@ -28,6 +28,15 @@ describe('createSecretMasker', () => {
 		expect(masker.mask('-----BEGIN KEY-----\nMIIEvgIBADANBg\n-----END KEY-----')).toBe('***');
 	});
 
+	it('masks a secret with a quote also as the text of a command quotes it', () => {
+		const masker = createSecretMasker();
+
+		masker.register(`it's-secret`);
+
+		expect(masker.mask(`login --password 'it'\\''s-secret'`)).toBe(`login --password '***'`);
+		expect(masker.mask(`it's-secret`)).toBe('***');
+	});
+
 	it('masks longer secrets first so that a shorter one does not leave a tail', () => {
 		const masker = createSecretMasker();
 

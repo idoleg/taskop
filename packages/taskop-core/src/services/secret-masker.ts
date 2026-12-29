@@ -31,10 +31,12 @@ export const createSecretMasker = (): SecretMasker => {
 			return false;
 		}
 
+		// the text of a command quotes a value with `'` as `it'\''s`, and bash may echo a line of the script on an error
+		const forms = value.includes(`'`) ? [value, value.replaceAll(`'`, `'\\''`)] : [value];
 		// output arrives line by line, so each line of a multi-line secret must be masked on its own
-		const lines = value.split(/\r?\n/).filter((line) => line.length >= MinMaskedSecretLength);
+		const lines = forms.flatMap((form) => form.split(/\r?\n/)).filter((line) => line.length >= MinMaskedSecretLength);
 
-		[value, ...lines].forEach((secret) => secrets.add(secret));
+		[...forms, ...lines].forEach((secret) => secrets.add(secret));
 		secretsLongestFirst = [...secrets].sort((left, right) => right.length - left.length);
 
 		return true;

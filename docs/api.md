@@ -45,7 +45,7 @@ the check's `host` function.
 | `name(ctx).method(…)` | operations, built-in and your own | `file(ctx).content({ … })`, `apt(ctx).packages(['nginx'])`, `systemd(ctx).restart('nginx')` |
 | `primitive(ctx, …)` | core primitives that act | `ensure(ctx, { … })`, `defer(ctx, action)`, `invoke(ctx, command, args)` |
 | `primitive(ctx).method(…)` | core primitives with several members | `log(ctx).info('…')`, `ask(ctx).confirm({ … })`, `reboot(ctx).ifRequired()` |
-| `` tag(ctx, options?)`…` `` | plain commands | `` remote(ctx)`systemctl reload nginx` ``, `` local(ctx)`git rev-parse HEAD` `` |
+| `` tag(ctx, options?)`…` `` or `tag(ctx, options?)([…])` | plain commands | `` remote(ctx)`systemctl reload nginx` ``, `remote(ctx)(['docker', 'run', '--name', name, image])`, `` local(ctx)`git rev-parse HEAD` ``, `local(ctx)(['git', '-C', directory, 'pull'])` |
 
 ```ts
 import { defer, defineDeferredAction, defineTask, invoke, log, remote } from 'taskop-core';
@@ -79,7 +79,7 @@ export const siteTask = defineTask({
 
 		log(ctx).info(`time zone: ${time?.timezone ?? 'unknown'}`);
 
-		// a plain command: the value is quoted as one argument
+		// a plain command: the value is one argument
 		const release = 'v1.2.3';
 
 		await remote(ctx)`git -C /srv/app checkout ${release}`;
@@ -87,10 +87,22 @@ export const siteTask = defineTask({
 });
 ```
 
-**Tagged templates are safe.** In `` remote(ctx)`…` `` and `` local(ctx)`…` `` every interpolated value is quoted as one
-shell argument, and an array becomes several; only `raw(…)` and a nested `RawShell` go in as they are. A path with
-spaces or a value with `;` can't break the command. A secret can't be interpolated at all: pass it through `env` or
-`input` (see [execution-and-transports.md](execution-and-transports.md#commands) and [secrets.md](secrets.md#masking)).
+**Commands are safe to put values into.** In `` remote(ctx)`…` `` and `` local(ctx)`…` `` every interpolated value stays one
+shell argument, and an array becomes several; only `raw(…)` and a nested `RawShell` go in as they are. Values reach
+the host as variables, never parsed as code; the log shows them quoted ([shell-safety.md](shell-safety.md#what-runs)).
+A path with spaces or a value with `;` can't break the command. A secret can't be interpolated at all: pass it through
+`env` or `input` (see [execution-and-transports.md](execution-and-transports.md#commands) and
+[secrets.md](secrets.md#masking)).
+
+With many values and no shell syntax, write the command as an array of its words instead, like the array form of `CMD`
+in a Dockerfile; every string is one word, and pipes, `$HOME` or `*` in it are plain text:
+
+```ts
+await remote(ctx)(['docker', 'run', '-d', '--name', name, image]);
+await local(ctx)(['git', '-C', directory, 'pull']);
+```
+
+Which form when, recipes and what stays dangerous: [shell-safety.md](shell-safety.md).
 
 ## What calls return
 

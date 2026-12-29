@@ -5,6 +5,8 @@ import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { toScript } from '../../shell/index.ts';
+
 import { rebootMarked } from './reboot-mark.ts';
 import { RebootRequiredPath } from './reboot.constants.ts';
 
@@ -15,7 +17,7 @@ describe('rebootMarked through bash', () => {
 
 	// the mark lives in /run: the script is run with it moved into a temporary directory
 	const exitCodeOf = (reason?: string): number | null => {
-		const script = rebootMarked.build({ reasonsPath, reason }).text.replaceAll(RebootRequiredPath, markPath);
+		const script = toScript(rebootMarked.build({ reasonsPath, reason })).replaceAll(RebootRequiredPath, markPath);
 
 		return spawnSync('bash', ['-c', `set -euo pipefail; ${script}`], { encoding: 'utf8' }).status;
 	};

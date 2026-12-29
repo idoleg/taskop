@@ -30,7 +30,7 @@ describe('ufw.rules', () => {
 		});
 
 		expect(result).toMatchObject({ status: 'changed', changed: true });
-		expect(transport.scripts().filter((script) => !script.includes('show added') && !script.includes('DEFAULT_'))).toEqual([
+		expect(transport.texts().filter((script) => !script.includes('show added') && !script.includes('DEFAULT_'))).toEqual([
 			'ufw allow 443/tcp',
 			'ufw delete allow 80',
 			'ufw delete allow from 192.168.1.0/24 to any port 5432 proto tcp',
@@ -43,7 +43,7 @@ describe('ufw.rules', () => {
 		const { ctx, events } = createTestContext({ transport });
 
 		expect(await ufw(ctx).rules({ rules: [{ port: 2222, proto: 'tcp' }] })).toMatchObject({ status: 'changed' });
-		expect(transport.scripts().some((script) => script.startsWith('ufw delete'))).toBe(false);
+		expect(transport.texts().some((script) => script.startsWith('ufw delete'))).toBe(false);
 
 		const warnings = events.flatMap((event) => (event.type === 'log' && event.level === 'warn' ? [event.message] : []));
 
@@ -61,7 +61,7 @@ describe('ufw.rules', () => {
 
 		await ufw(ctx).rules({ rules: [{ port: 2222, proto: 'tcp' }] });
 
-		expect(bootstrap.scripts().some((script) => script.startsWith('ufw delete'))).toBe(false);
+		expect(bootstrap.texts().some((script) => script.startsWith('ufw delete'))).toBe(false);
 		expect(events).toContainEqual(expect.objectContaining({
 			type: 'log',
 			level: 'warn',
@@ -71,7 +71,7 @@ describe('ufw.rules', () => {
 		await connection(ctx).useRegular({ interval: '1ms', timeout: '1m' });
 		await ufw(ctx).rules({ rules: [{ port: 2222, proto: 'tcp' }] });
 
-		expect(regular.scripts()).toContain('ufw delete allow 22/tcp');
+		expect(regular.texts()).toContain('ufw delete allow 22/tcp');
 	});
 
 	it('--check --diff: deletions are would-change steps with a patch, nothing is run', async () => {
@@ -79,7 +79,7 @@ describe('ufw.rules', () => {
 		const { ctx, events } = createTestContext({ transport, mode: { check: true, diff: true } });
 
 		expect(await ufw(ctx).rules({ rules: [{ port: 2222, proto: 'tcp' }, { port: 80 }] })).toMatchObject({ status: 'would-change' });
-		expect(transport.scripts()).toEqual(['ufw show added']);
+		expect(transport.texts()).toEqual(['ufw show added']);
 
 		// read-only commands are `ok` steps of their own
 		const finished = events.flatMap((event) => (event.type === 'step.finished' && event.status !== 'ok' ? [event] : []));

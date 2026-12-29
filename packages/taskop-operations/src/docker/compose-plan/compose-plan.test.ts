@@ -135,7 +135,7 @@ describe('docker.composePlan', () => {
 
 		await docker(ctx).composePlan({ ...Demo, pull: 'always', wait: '5m' });
 
-		expect(transport.scripts()).toContain('cd /srv/demo && docker compose  --dry-run up -d --remove-orphans ');
+		expect(transport.texts()).toContain('cd /srv/demo && docker compose  --dry-run up -d --remove-orphans ');
 	});
 
 	it('fails when the dry run fails', async () => {

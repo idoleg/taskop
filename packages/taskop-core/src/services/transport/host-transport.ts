@@ -2,8 +2,8 @@ import { rawShell } from 'taskop-shell';
 
 import type { ConnectionEndpoint } from '../events/index.ts';
 
-import { createRemoteCommand } from './remote-command.ts';
 import type { SshConnection } from './ssh/index.ts';
+import { createTransportCommand } from './transport-command.ts';
 import type { CommandResult, Transport } from './transport.types.ts';
 
 // A switch of a `--bootstrap` run that hasn't happened yet.
@@ -133,7 +133,7 @@ export const createHostTransport = ({ connection, regular, createTransport, onFa
 	// download and rsync report a failed connection their own way: a trivial command picks the connection first
 	const ensureConnection = async (signal: AbortSignal | undefined): Promise<void> => {
 		if (pendingTarget() !== undefined) {
-			await exec(createRemoteCommand(rawShell`true`), { signal });
+			await exec(createTransportCommand(rawShell`true`), { signal });
 		}
 	};
 

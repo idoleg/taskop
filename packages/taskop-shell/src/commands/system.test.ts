@@ -6,6 +6,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 import { OutputFormatError } from '../output/index.ts';
+import { toScript } from '../shell/index.ts';
 import { fixture } from '../testing.ts';
 
 import { ProgramNotFound } from './command.constants.ts';
@@ -124,7 +125,7 @@ describe('invokingUser', () => {
 			);
 
 			try {
-				return execFileSync('bash', ['-c', invokingUser.build().text], {
+				return execFileSync('bash', ['-c', toScript(invokingUser.build())], {
 					env: { PATH: `${directory}:${process.env.PATH ?? ''}`, ...environment },
 				}).toString();
 			} finally {

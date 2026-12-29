@@ -21,7 +21,7 @@ const machineWithOpenssl = (): FakeTransport =>
 	createFakeTransport().on('openssl passwd', { stdout: `${Hash}\n` });
 
 const writtenContents = (transport: FakeTransport): (string | undefined)[] =>
-	transport.calls.flatMap((call) => (call.kind === 'exec' && matches(fileWrite)(call.script) ? [call.input] : []));
+	transport.calls.flatMap((call) => (call.kind === 'exec' && matches(fileWrite)(call.text) ? [call.input] : []));
 
 describe('basic-auth', () => {
 	it('hashes the password locally and writes only the hash, masked in the events and the diff', async () => {
@@ -33,7 +33,7 @@ describe('basic-auth', () => {
 
 		// the password reaches openssl through stdin, never in the command line
 		expect(localTransport.calls).toMatchObject([{ kind: 'exec', input: `${Password}\n` }]);
-		expect(localTransport.scripts().join('\n')).not.toContain(Password);
+		expect(localTransport.texts().join('\n')).not.toContain(Password);
 		expect(writtenContents(transport)).toEqual([`admin:${Hash}\n`]);
 
 		const serialized = JSON.stringify(events);

@@ -2,12 +2,12 @@ import { mkdtemp, rm, stat } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 
-import { RawShell, rawShell } from 'taskop-shell';
+import { rawShell } from 'taskop-shell';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { ProcessOptions, ProcessRunner } from '../process/index.ts';
-import { createRemoteCommand, toBashCommand, toStrictScript } from '../remote-command.ts';
 import { SyncError } from '../transfer/index.ts';
+import { createTransportCommand, toBashCommand, toStrictScript } from '../transport-command.ts';
 import type { CommandResult } from '../transport.types.ts';
 
 import type { SshConnection } from './ssh-args.ts';
@@ -64,11 +64,14 @@ describe('createSshTransport', () => {
 		const transport = createSshTransport({ connection: web1, controlDirectory, runProcess });
 		const signal = new AbortController().signal;
 
-		await transport.exec(createRemoteCommand(rawShell`cat ${'/etc/os-release'}`), { signal, timeoutMs: 1000 });
+		await transport.exec(createTransportCommand(rawShell`cat ${'/etc/os-release'}`), { signal, timeoutMs: 1000 });
 
 		expect(calls).toHaveLength(1);
 		expect(calls[0].command).toBe('ssh');
-		expect(calls[0].args.slice(-3)).toEqual(['root@203.0.113.10', '--', toBashCommand('cat /etc/os-release')]);
+
+		const script = `__tq1=/etc/os-release\ncat \${__tq1+"$__tq1"}`;
+
+		expect(calls[0].args.slice(-3)).toEqual(['root@203.0.113.10', '--', toBashCommand(script)]);
 		expect(calls[0].args).toContain(`ControlPath=${path.join(controlDirectory, '%C')}`);
 		expect(calls[0].options).toMatchObject({ signal, timeoutMs: 1000 });
 		expect(Object.keys(calls[0].options?.env ?? {}).some((key) => key === 'LANG' || key.startsWith('LC_'))).toBe(false);
@@ -80,14 +83,14 @@ describe('createSshTransport', () => {
 		const signal = new AbortController().signal;
 		const localPath = path.join(os.tmpdir(), 'archive.tar.gz.part');
 
-		await transport.download(new RawShell('tar -czf - /var/lib/app', false), localPath, { signal });
+		await transport.download(createTransportCommand(rawShell`tar -czf - ${'/var/lib/my app'}`), localPath, { signal });
 
 		expect(calls).toHaveLength(1);
 		expect(calls[0].command).toBe('ssh');
 		expect(calls[0].args.slice(-3)).toEqual([
 			'root@203.0.113.10',
 			'--',
-			toBashCommand('tar -czf - /var/lib/app', true),
+			toBashCommand(`__tq1='/var/lib/my app'\ntar -czf - \${__tq1+"$__tq1"}`, true),
 		]);
 		expect(calls[0].options).toMatchObject({ signal, stdoutFile: localPath });
 		expect(calls[0].options?.onStdoutChunk).toBeTypeOf('function');
@@ -96,7 +99,7 @@ describe('createSshTransport', () => {
 	it('creates the control socket directory with private permissions', async () => {
 		const { runProcess } = createRecordingRunner();
 
-		await createSshTransport({ connection: web1, controlDirectory, runProcess }).exec(createRemoteCommand(rawShell`uptime`));
+		await createSshTransport({ connection: web1, controlDirectory, runProcess }).exec(createTransportCommand(rawShell`uptime`));
 
 		expect((await stat(controlDirectory)).mode & 0o777).toBe(0o700);
 	});
@@ -127,18 +130,18 @@ describe('createSshTransport', () => {
 		const { calls, runProcess } = createRecordingRunner();
 		const transport = createSshTransport({ connection: { ...web1, become: true }, controlDirectory, runProcess });
 
-		await transport.exec(createRemoteCommand(rawShell`TOKEN=${'secret-value'}`, { viaStdin: true }));
+		await transport.exec(createTransportCommand(rawShell`TOKEN=${'secret-value'}`, { viaStdin: true }));
 
 		expect(calls[0].args.at(-1)).toBe('sudo -n bash -s');
 		expect(calls[0].args.join(' ')).not.toContain('secret-value');
-		expect(calls[0].options?.input).toBe(toStrictScript('TOKEN=secret-value'));
+		expect(calls[0].options?.input).toBe(toStrictScript(`__tq1=secret-value\nTOKEN=\${__tq1+"$__tq1"}`));
 	});
 
 	it('with become runs commands through sudo -n', async () => {
 		const { calls, runProcess } = createRecordingRunner();
 		const transport = createSshTransport({ connection: { ...web1, become: true }, controlDirectory, runProcess });
 
-		await transport.exec(createRemoteCommand(rawShell`id -u`));
+		await transport.exec(createTransportCommand(rawShell`id -u`));
 
 		expect(calls.map((call) => call.args.at(-1))).toEqual([toBashCommand('id -u', true)]);
 	});
@@ -159,7 +162,7 @@ describe('createSshTransport', () => {
 			return succeed();
 		};
 		const transport = createSshTransport({ connection: web1, controlDirectory, runProcess, maxParallelChannels: 2 });
-		const command = createRemoteCommand(rawShell`uptime`);
+		const command = createTransportCommand(rawShell`uptime`);
 		const commands = [
 			...Array.from({ length: 5 }, async () => transport.exec(command)),
 			transport.exec(command, { multiplex: false }),
@@ -180,7 +183,7 @@ describe('createSshTransport', () => {
 		const { calls, runProcess } = createRecordingRunner();
 		const transport = createSshTransport({ connection: web1, controlDirectory, runProcess });
 
-		await transport.exec(createRemoteCommand(rawShell`uptime`), { multiplex: false });
+		await transport.exec(createTransportCommand(rawShell`uptime`), { multiplex: false });
 
 		expect(calls[0].args).toContain('ControlPath=none');
 	});
@@ -204,7 +207,7 @@ describe('createSshTransport', () => {
 		const connection = { ...web1, name: 'web1' };
 		const transport = createSshTransport({ connection, controlDirectory, keepConnections: '600s', runProcess });
 
-		await transport.exec(createRemoteCommand(rawShell`true`));
+		await transport.exec(createTransportCommand(rawShell`true`));
 		await transport.close();
 
 		expect(calls).toHaveLength(1);

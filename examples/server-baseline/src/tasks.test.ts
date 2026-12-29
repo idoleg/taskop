@@ -26,8 +26,8 @@ const vars = { authorizedKeys: AuthorizedKeys };
 const stepStatuses = (events: readonly RunEvent[]): string[] =>
 	events.flatMap((event) => (event.type === 'step.finished' ? [event.status] : []));
 
-const indexOfScript = (transport: FakeTransport, matcher: (script: string) => boolean): number =>
-	transport.scripts().findIndex((script) => matcher(script));
+const indexOfScript = (transport: FakeTransport, matcher: (text: string) => boolean): number =>
+	transport.texts().findIndex((text) => matcher(text));
 
 // ufw installed, no rules yet, inactive
 const serverWithUfw = (): FakeTransport => createFakeTransport()
@@ -62,7 +62,7 @@ describe('firewall', () => {
 		const { events } = await runTestTask(firewallTask, { transport, mode: { check: true } });
 		const ufwMatchers = [matches(ufwShowAdded), matches(ufwStatus), matches(ufwAllow), matches(ufwEnable)];
 
-		expect(transport.scripts().filter((script) => ufwMatchers.some((matcher) => matcher(script)))).toEqual([]);
+		expect(transport.texts().filter((text) => ufwMatchers.some((matcher) => matcher(text)))).toEqual([]);
 		expect(events).toContainEqual(expect.objectContaining({ type: 'log', level: 'warn' }));
 	});
 });
@@ -71,12 +71,12 @@ describe('sshd', () => {
 	it('checks the drop-in on its own, then the whole config, and defers the restart', async () => {
 		const transport = freshServer();
 		const { deferredRequests } = await runTestTask(sshdTask, { transport });
-		const written = transport.calls.flatMap((call) => (call.kind === 'exec' && matches(fileWrite)(call.script) ? [call.input] : []));
-		const checkDropIn = transport.scripts().findIndex((script) => /^sshd -t -f \S*00-baseline\.conf\.taskop-/.test(script));
+		const written = transport.calls.flatMap((call) => (call.kind === 'exec' && matches(fileWrite)(call.text) ? [call.input] : []));
+		const checkDropIn = transport.texts().findIndex((text) => /^sshd -t -f \S*00-baseline\.conf\.taskop-/.test(text));
 
 		expect(written).toEqual([SshdHardening]);
 		expect(checkDropIn).toBeGreaterThan(-1);
-		expect(transport.scripts().lastIndexOf('sshd -t')).toBeGreaterThan(checkDropIn);
+		expect(transport.texts().lastIndexOf('sshd -t')).toBeGreaterThan(checkDropIn);
 		expect(deferredRequests()).toMatchObject([{ action: { name: 'restart-ssh' } }]);
 	});
 
@@ -100,7 +100,7 @@ describe('restart-ssh', () => {
 
 		await restartSsh.run(ctx, []);
 
-		expect(transport.scripts()).toEqual(['sshd -t', expect.stringMatching(/systemctl restart ssh/)]);
+		expect(transport.texts()).toEqual(['sshd -t', expect.stringMatching(/systemctl restart ssh/)]);
 	});
 
 	it('keeps the running sshd when the config is broken', async () => {
@@ -108,7 +108,7 @@ describe('restart-ssh', () => {
 		const { ctx } = createTestContext({ kind: 'deferred', transport });
 
 		await expect(restartSsh.run(ctx, [])).rejects.toThrow();
-		expect(transport.scripts().some((script) => matches(systemctl)(script))).toBe(false);
+		expect(transport.texts().some((text) => matches(systemctl)(text))).toBe(false);
 	});
 });
 
@@ -118,7 +118,7 @@ describe('deploy-user', () => {
 
 		await runTestTask(deployUserTask, { transport, vars });
 
-		expect(transport.scripts().some((script) => /^visudo -cf \S*\.deploy\.taskop-/.test(script))).toBe(true);
+		expect(transport.texts().some((text) => /^visudo -cf \S*\.deploy\.taskop-/.test(text))).toBe(true);
 	});
 });
 
@@ -128,7 +128,7 @@ describe('identity', () => {
 
 		await runTestTask(identityTask, { transport, hostName: 'web1' });
 
-		const written = transport.calls.flatMap((call) => (call.kind === 'exec' && matches(fileWrite)(call.script) ? [call.input] : []));
+		const written = transport.calls.flatMap((call) => (call.kind === 'exec' && matches(fileWrite)(call.text) ? [call.input] : []));
 
 		expect(written).toEqual(['127.0.0.1\tlocalhost\n127.0.1.1\tweb1\n']);
 	});

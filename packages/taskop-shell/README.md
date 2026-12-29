@@ -3,7 +3,8 @@
 The shell layer of taskop: it builds shell commands and parses their output, but runs nothing. Running a command — the
 transport, `become`, steps, events, masking, check mode — is the job of [`taskop-core`](../taskop-core/README.md).
 
-- `rawShell`, `raw`, `joinCommands` — commands from templates where every value is quoted as one argument;
+- `rawShell`, `raw`, `joinCommands` — commands from templates or arrays of words where every value stays one argument,
+  and `toScript`, the script that runs them with the values passed as variables;
 - parsing helpers (`parseJson`, `parseKeyValue`, `parseRows`, …) that check the format instead of returning a silent
   `undefined`;
 - `defineCommand` and the catalog of over 90 commands the core and the built-in operations run with `invoke`;
@@ -45,7 +46,7 @@ Contents: [How it's built and how to extend it](#how-its-built-and-how-to-extend
 
 ```
 src/
-  shell/           rawShell, raw, joinCommands, quoting, the check of where a value lands in the script
+  shell/           rawShell, raw, joinCommands, toScript, quoting, the check of where a value lands
   output/          parsers of command output, OutputFormatError, knownValue
   errors/          the entry point /errors: TaskopError, CodedText, ShellErrorDetails — no imports
   commands/
@@ -196,9 +197,9 @@ first fixture. Never edit it by hand.
 
 ### Building commands: `rawShell`
 
-**The template text is code; everything in `${}` is a value.** A value is quoted so that it stays one argument and
-can't become code; a safe value stays bare, so commands read well in logs. The result is a `RawShell`: pass it to
-`remote`, `local`, or into another command.
+**The template text is code; everything in `${}` is data** and stays exactly one argument — never code, never an
+expansion. `raw()` is the only way to put code in through `${}`. The text shows a value quoted, a safe value bare, so
+commands read well in logs. The result is a `RawShell`: pass it to `remote`, `local`, or into another command.
 
 ```ts
 rawShell`rm -f ${'/srv/my app/old.log'}`; // rm -f '/srv/my app/old.log'
@@ -209,8 +210,33 @@ rawShell`docker compose up -d ${force ? ['--force-recreate'] : []} ${service}`; 
 rawShell`echo "$HOME"`; // shell variables go into the text; rawShell`echo ${'$HOME'}` prints the text $HOME
 ```
 
-A `RawShell` inside another is inserted as it is, without second quoting, so commands are built from parts;
-`joinCommands([…])` joins commands with `&&`:
+With many values and no shell syntax, pass an array of words instead: every string is one word, and there is no code to
+put a value into the wrong place of. Its items take what `${}` takes; an empty array throws `shell.command.empty`:
+
+```ts
+rawShell(['docker', 'run', '--name', 'my app', image]); // docker run --name 'my app' nginx
+rawShell(['echo', '$HOME', '|', 'wc']); // echo '$HOME' '|' wc — no pipe and no variable, four words
+rawShell`${['tar', '-czf', '-', directory]} | gzip > ${archive}`; // an array in a template: shell syntax around it
+```
+
+A `RawShell` keeps code and values apart (`parts`). `text` shows it with every value quoted, for logs and errors;
+what runs is `toScript(shell)`: a prologue line that assigns each value to a variable, then the code referring to
+them, so no value is ever parsed as code. Never run `text`: pass the `RawShell` to `remote`/`local`, or `toScript` of
+it to a shell. The names `__tq<N>` of the prologue are reserved.
+
+```ts
+toScript(rawShell`cp ${'a b'} ${'/srv/app'}`);
+// __tq1='a b'; __tq2=/srv/app
+// cp ${__tq1+"$__tq1"} ${__tq2+"$__tq2"}
+toScript(rawShell`uptime`); // uptime — without values it is the text itself
+```
+
+A `RawShell` inside another is spread into it: its code stays code, its values stay values, so nesting never quotes
+twice. The outer template checks each of its values where it lands; its `unescaped` mark carries over too. The
+constructor runs the same check, so a `RawShell` built by hand from parts is checked like a template (pre-1.0: it takes
+parts now, not a text). An array may mix strings and ready commands. `joinCommands([…])` joins ready commands with
+`&&` and checks the joined code once. A script for `sh -c`, `su -c` and the like is `toScript(inner)`, an ordinary
+string value: that shell gets a prologue of its own. Never pass `inner.text`:
 
 ```ts
 const countErrors = rawShell`grep -c ${'error: disk'} ${'/var/log/app.log'}`;
@@ -218,28 +244,28 @@ const countErrors = rawShell`grep -c ${'error: disk'} ${'/var/log/app.log'}`;
 rawShell`errors="$(${countErrors} || true)"`; // errors="$(grep -c 'error: disk' /var/log/app.log || true)"
 joinCommands([rawShell`mkdir -p ${'/srv/my app'}`, rawShell`chown deploy ${'/srv/my app'}`]);
 // mkdir -p '/srv/my app' && chown deploy '/srv/my app'
+rawShell(['su', 'deploy', '-c', toScript(countErrors)]); // the values stay data in the shell of su too
 ```
 
-What is refused, at build time rather than as an odd command on the host:
+**What fails, and when.** Every check runs while the command is built, so a unit test of a `build` function catches
+it: a value that can't be an argument (`undefined`, an object, `NaN`, a string with NUL) throws `ShellArgumentError`
+(`shell.value.*`); a string value in a place of a template where it doesn't work or bash would evaluate it — single
+quotes, a comment, a heredoc, `$((…))`, `((…))`, `[[ … -eq … ]]`, right after `\` or `$` — throws
+`UnsafeInterpolationError` (`shell.interpolation.*`), whatever the value is:
 
-- **A value inside quotes, a comment or a heredoc body** of the template: there its quotes no longer hold, so
-  `` rawShell`echo "hello ${name}"` `` throws `UnsafeInterpolationError` (`shell.interpolation.double-quotes`,
-  `{ position: 1 }`) whatever the value is. Write `` rawShell`echo hello ${name}` `` — the quotes aren't needed — and
-  pass text through stdin (`input` of `remote`). Inside `$(…)` and backticks it is code again, so
-  `` rawShell`x="$(cat ${path})"` `` is fine; numbers, `raw()` and a ready command without values are allowed in quotes.
-- **A value that isn't text or a number** — `undefined`, `null`, an object, a `boolean`, `NaN`, a nested array — or a
-  string with NUL: `ShellArgumentError` (`shell.value.type`, `shell.value.nul`).
-- **A secret:** a value branded `NotAnArgument` (a `SecretValue`) is a type error, and the core checks the script text
-  again at run time. A secret goes through `env` or `input`, otherwise it shows in `ps` on the host:
-  `` remote(ctx, { env: { TOKEN: token } })`curl -H "Authorization: Bearer $TOKEN" ${url}` ``.
+```ts
+rawShell`echo "hello ${name}"`; // fine: a value in double quotes stays exactly the value
+rawShell`echo 'hello ${name}'`; // UnsafeInterpolationError: shell.interpolation.single-quotes, { position: 1 }
+rawShell`echo $(( ${count} + 1 ))`; // UnsafeInterpolationError: shell.interpolation.arithmetic — pass a number
+rawShell`echo $${'HOME'}`; // UnsafeInterpolationError: shell.interpolation.escaped — write rawShell`echo "$HOME"`
+```
 
-A value for another shell (`sh -c`, `docker exec … sh -c`) is passed as its argument, not spliced into the script text:
-`` rawShell`sh -c ${'grep -q "$1" /etc/hosts'} sh ${name}` ``.
+The check finds the usual mistakes and lets through what it doesn't recognize: `toScript` keeps values out of the code,
+not the check, so don't teach it more of the shell grammar. A command without values isn't checked at all.
 
-**`raw(text)`** inserts code without quoting and marks the whole command `unescaped` in the logs. Constant code belongs
-in the template; `raw` is for code chosen at run time — a glob (`` rawShell`ls -l ${raw(pattern)}` ``), an optional
-redirect, a command a person typed in full (`taskop exec`). **Only for your own code:** a value from vars or another
-command's output put through `raw` is an injection. `raw` doesn't bypass the secret check.
+**Read [shell-safety.md](../../docs/shell-safety.md) before writing commands:** recipes, which form when, and
+[what stays dangerous](../../docs/shell-safety.md#what-stays-dangerous) — `eval`, `sh -c` and `ssh` run their arguments
+as code, `let`, subscripts and variable names are evaluated by bash, and a value may be read as an option.
 
 ### Parsing output
 
