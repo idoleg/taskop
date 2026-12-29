@@ -4,7 +4,7 @@ import { buildRsyncArguments, parseItemizedChanges } from './sync.ts';
 
 describe('buildRsyncArguments', () => {
 	it('copies the contents of a directory locally', () => {
-		expect(buildRsyncArguments('/from', { destination: '/to' })).toEqual(['-az', '--itemize-changes', '/from/', '/to/']);
+		expect(buildRsyncArguments('/from', { destination: '/to' })).toEqual(['-az', '--itemize-changes', '--', '/from/', '/to/']);
 	});
 
 	it('adds --delete, --dry-run and excludes only when asked', () => {
@@ -15,6 +15,7 @@ describe('buildRsyncArguments', () => {
 			'--dry-run',
 			'--exclude', '*.tmp',
 			'--exclude', '.git',
+			'--',
 			'/from/',
 			'/to/',
 		]);

@@ -62,7 +62,7 @@ Installs packages without questions.
 const outcome = await invoke(ctx, aptGetInstall, names); // names: readonly string[] → InvokeOutcome<CommandOutput>
 ```
 
-Runs `export DEBIAN_FRONTEND=noninteractive; apt-get -o DPkg::Lock::Timeout=300 install -y tree` · changes the host · errors: exit code ≠ 0
+Runs `export DEBIAN_FRONTEND=noninteractive; apt-get -o DPkg::Lock::Timeout=300 install -y -- tree` · changes the host · errors: exit code ≠ 0
 
 ### `aptGetUpdate`
 
@@ -130,7 +130,7 @@ an error: it is simply not installed. `config-files` (removed, the config kept) 
 const result = await invoke(ctx, dpkgQueryInstalled, names); // names: readonly string[] → string[]
 ```
 
-Runs `dpkg-query -W -f='${Package} ${db:Status-Status}\n' docker-ce ufw no-such-package 2>/dev/null` · read-only · errors: exit code not in 0, 1, `shell.output.few-fields` `{ line: number; columns: number }`
+Runs `dpkg-query -W -f='${Package} ${db:Status-Status}\n' -- docker-ce ufw no-such-package 2>/dev/null` · read-only · errors: exit code not in 0, 1, `shell.output.few-fields` `{ line: number; columns: number }`
 
 Result on `dpkg-query/installed-and-absent` (exit 1):
 
@@ -178,7 +178,7 @@ interface ContentHash {
 }
 ```
 
-Runs `mktemp`, `find`, `sort`, `xargs`, `sha256sum`, `cut`, `wc` ([script](src/commands/archive/archive.ts)) · read-only · errors: exit code ≠ 0, `shell.output.not-number` `{ field: string }`, `shell.output.no-sha256`, `shell.archive.invalid-path` `{ path: string }`
+Runs `mktemp`, `find`, `sort`, `xargs`, `sed`, `sha256sum`, `cut`, `wc` ([script](src/commands/archive/archive.ts)) · read-only · errors: exit code ≠ 0, `shell.output.not-number` `{ field: string }`, `shell.output.no-sha256`, `shell.archive.invalid-path` `{ path: string }`
 
 Result on `file/content-hash.directory`:
 
@@ -240,7 +240,7 @@ HTTP status of a URL, requested from the host; `null` — no answer within 5 s. 
 const result = await invoke(ctx, curlHttpStatus, url); // url: string → number | null
 ```
 
-Runs `curl -s -o /dev/null -w '%{http_code}' --max-time 5 https://download.docker.com/linux/debian/gpg` · read-only · needs `curl` · errors: exit code not in 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99
+Runs `curl -s -o /dev/null -w '%{http_code}' --max-time 5 -- https://download.docker.com/linux/debian/gpg` · read-only · needs `curl` · errors: exit code not in 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99
 
 Result on `curl/http-status.ok`:
 
@@ -350,7 +350,7 @@ type ContainerStatus = 'created' | 'dead' | 'exited' | 'paused' | 'removing' | '
 type ContainerHealth = 'healthy' | 'none' | 'starting' | 'unhealthy' | 'unknown';
 ```
 
-Runs `docker inspect --format '{"Name":{{json .Name}},"State":{{json .State}}}' demo-api-1 demo-worker-1` · read-only · errors: exit code not in 0, 1, `shell.output.not-json` `{ line?: number }`, `shell.output.schema` `{ line?: number; errors: string }`
+Runs `docker` ([script](src/commands/docker/docker-inspect.ts)) · read-only · errors: exit code not in 0, 1, `shell.output.not-json` `{ line?: number }`, `shell.output.schema` `{ line?: number; errors: string }`
 
 Result on `docker/inspect.healthy-and-plain`:
 
@@ -488,7 +488,7 @@ interface DockerVolume {
 }
 ```
 
-Runs `docker run --rm alpine:3.22 echo hello` · changes the host · errors: exit code ≠ 0
+Runs `docker run --rm -- alpine:3.22 echo hello` · changes the host · errors: exit code ≠ 0, `shell.docker.invalid-env-names` `{ names: string[] }`
 
 ## docker-compose
 
@@ -644,7 +644,7 @@ interface ComposeExecArgs extends ComposeProject {
 
 Types above: [`ComposeProject`](#dockercomposeconfig).
 
-Runs `cd /srv/demo && docker compose  exec -T worker echo hello` · changes the host · errors: exit code ≠ 0
+Runs `cd /srv/demo && docker compose  exec -T -- worker echo hello` · changes the host · errors: exit code ≠ 0, `shell.docker.invalid-env-names` `{ names: string[] }`
 
 ### `dockerComposeRestart`
 
@@ -660,7 +660,7 @@ interface ComposeServicesArgs extends ComposeProject {
 
 Types above: [`ComposeProject`](#dockercomposeconfig).
 
-Runs `cd /srv/demo && docker compose  restart worker` · changes the host · errors: exit code ≠ 0
+Runs `cd /srv/demo && docker compose  restart -- worker` · changes the host · errors: exit code ≠ 0
 
 ### `dockerComposeUp`
 
@@ -775,7 +775,7 @@ interface PathAttributeOptions {
 }
 ```
 
-Runs `mkdir -p /srv/data/backups && chmod 0750 /srv/data/backups && chown www-data /srv/data/backups` · changes the host · errors: exit code ≠ 0
+Runs `mkdir`, `chmod`, `chown` ([script](src/commands/file/file-change.ts)) · changes the host · errors: exit code ≠ 0
 
 ### `directoryState`
 
@@ -1133,7 +1133,7 @@ Sets the hostname of the running system and /etc/hostname at once; /etc/hosts is
 const outcome = await invoke(ctx, hostnamectlSetHostname, name); // name: string → InvokeOutcome<CommandOutput>
 ```
 
-Runs `hostnamectl set-hostname node-1` · changes the host · errors: exit code ≠ 0
+Runs `hostnamectl set-hostname -- node-1` · changes the host · errors: exit code ≠ 0
 
 ## invoking-user
 
@@ -1336,7 +1336,7 @@ Whether the Connect server answers: `/heartbeat` needs no token. `null` — it d
 const result = await invoke(ctx, opConnectHeartbeat, url); // url: string → string | null
 ```
 
-Runs `curl -fsS --max-time 10 http://127.0.0.1:8080/heartbeat > /dev/null` · read-only · needs `curl` · errors: exit code not in 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99
+Runs `curl -fsS --max-time 10 -- http://127.0.0.1:8080/heartbeat > /dev/null` · read-only · needs `curl` · errors: exit code not in 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99
 
 Result on `op/connect-heartbeat.refused` (exit 7):
 
@@ -1443,7 +1443,7 @@ const result = await invoke(ctx, opWhoami, auth); // auth: OnePasswordAuth → s
 Types above: [`OnePasswordAuth`](#opinject).
 
 ```sh
-OP_SERVICE_ACCOUNT_TOKEN="$(cat /etc/op/token)"
+OP_SERVICE_ACCOUNT_TOKEN="$(cat -- /etc/op/token)"
 export OP_SERVICE_ACCOUNT_TOKEN
 op whoami > /dev/null
 ```
@@ -1814,7 +1814,7 @@ interface SystemctlAction {
 type SystemctlVerb = 'disable' | 'enable' | 'mask' | 'restart' | 'start' | 'stop' | 'unmask';
 ```
 
-Runs `systemctl enable ufw && systemctl start ufw` · changes the host · errors: exit code ≠ 0
+Runs `systemctl enable -- ufw && systemctl start -- ufw` · changes the host · errors: exit code ≠ 0
 
 ### `systemctlFailed`
 
@@ -1959,7 +1959,7 @@ Sets the time zone of the host: `Europe/Berlin`, `Etc/UTC`.
 const outcome = await invoke(ctx, timedatectlSetTimezone, timezone); // timezone: string → InvokeOutcome<CommandOutput>
 ```
 
-Runs `timedatectl set-timezone Europe/Berlin` · changes the host · errors: exit code ≠ 0
+Runs `timedatectl set-timezone -- Europe/Berlin` · changes the host · errors: exit code ≠ 0
 
 ### `timedatectlShow`
 
@@ -2210,7 +2210,7 @@ interface UseraddOptions {
 }
 ```
 
-Runs `useradd --create-home --shell /bin/bash --groups docker app` · changes the host · errors: exit code ≠ 0
+Runs `useradd --create-home --shell /bin/bash --groups docker -- app` · changes the host · errors: exit code ≠ 0
 
 ### `usermod`
 
@@ -2227,4 +2227,4 @@ interface UsermodOptions {
 }
 ```
 
-Runs `usermod --groups sudo,docker --shell /bin/bash deploy` · changes the host · errors: exit code ≠ 0
+Runs `usermod --groups sudo,docker --shell /bin/bash -- deploy` · changes the host · errors: exit code ≠ 0

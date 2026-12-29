@@ -2,7 +2,7 @@
 command: |
   ids=$(cd /root/app && docker compose  ps -a -q)
   [ -n "$ids" ] || exit 0
-  docker inspect --format '{"Name":{{json .Name}},"Image":{{json .Image}},"Reference":{{json .Config.Image}},"Service":{{json (index .Config.Labels "com.docker.compose.service")}},"ConfigHash":{{json (index .Config.Labels "com.docker.compose.config-hash")}}}' $ids
+  docker inspect --format '{"Name":{{json .Name}},"Image":{{json .Image}},"Reference":{{json .Config.Image}},"Service":{{json (index .Config.Labels "com.docker.compose.service")}},"ConfigHash":{{json (index .Config.Labels "com.docker.compose.config-hash")}}}' -- $ids
 date: 2026-10-31
 os: Ubuntu 26.04 (resolute), amd64
 description: A project of 16 services, all up to date. Compose 5.6.1. Assembled from the output of the earlier state script: the same `docker inspect` fields (name, service, config hash, image id, image reference) it printed tab-separated.

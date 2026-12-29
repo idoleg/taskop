@@ -234,6 +234,7 @@ describe('buildSshRsyncTarget', () => {
 			'-az',
 			'--itemize-changes',
 			'-e', target.remoteShell,
+			'--',
 			'./dumps/',
 			'root@10.0.0.2:/root/app/dumps/',
 		]);

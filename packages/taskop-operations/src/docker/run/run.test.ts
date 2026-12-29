@@ -35,7 +35,7 @@ describe('docker.run', () => {
 		const scripts = localTransport.texts();
 
 		expect(scripts.filter((script) => script.startsWith('docker info'))).toHaveLength(1);
-		expect(scripts[1]).toContain('-v /home/me/my-servers/local/backups:/backups postgres:16-alpine sh -c');
+		expect(scripts[1]).toContain('-v /home/me/my-servers/local/backups:/backups -- postgres:16-alpine sh -c');
 		expect(scripts[1]).not.toContain('secret');
 		expect(localTransport.calls[1]).toMatchObject({ input: 'secret\nselect 1;\n' });
 	});

@@ -48,7 +48,7 @@ describe('tcpConnect', () => {
 describe('curlHttpStatus', () => {
 	it('the status, `null` while nothing answers', () => {
 		expect(curlHttpStatus.build('http://10.0.0.2:8080/heartbeat').text)
-			.toBe(`curl -s -o /dev/null -w '%{http_code}' --max-time 5 http://10.0.0.2:8080/heartbeat`);
+			.toBe(`curl -s -o /dev/null -w '%{http_code}' --max-time 5 -- http://10.0.0.2:8080/heartbeat`);
 		expect(curlHttpStatus.parse(output(fixture('curl/http-status.ok')), '')).toBe(200);
 		expect(curlHttpStatus.parse(output(fixture('curl/http-status.no-listener'), 7), '')).toBeNull();
 	});

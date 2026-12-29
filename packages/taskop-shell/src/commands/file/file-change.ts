@@ -34,7 +34,9 @@ export const fileReplace = defineCommand({
 	build: ({ source, target, backup }: FileReplaceOptions) => (
 		backup === undefined
 			? rawShell`mv -f -- ${source} ${target}`
-			: rawShell`if [ -e ${target} ]; then cp -a -- ${target} ${backup}; fi && mv -f -- ${source} ${target}`
+			// `mv` on a line of its own, so that every script of the command has its signature at the start of a line
+			: rawShell`if [ -e ${target} ]; then cp -a -- ${target} ${backup}; fi &&
+mv -f -- ${source} ${target}`
 	),
 });
 

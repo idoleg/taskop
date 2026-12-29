@@ -8,6 +8,7 @@ import {
 	directoryState,
 	dpkgQueryInstalled,
 	fileState,
+	hostname,
 	readFile,
 	timedatectlShow,
 	ufwDefaults,
@@ -42,9 +43,6 @@ ufw allow 80/tcp
 ufw allow 443/tcp
 `;
 
-// `matches(hostname)` can't find `hostname; cat /etc/hostname`: its signature is followed by `;`, not a space
-const HostnameScript = 'hostname;';
-
 const HostsPath = '/etc/hosts';
 
 const sha256 = (text: string): string => createHash('sha256').update(text).digest('hex');
@@ -66,7 +64,7 @@ export const freshServer = (): FakeTransport => answerRebootStatus(withHostsFile
 		.on(matches(aptUpdateAge), { stdout: fixture('apt/update-age.two-hours') })
 		.on(matches(aptUpgradeSimulation), { stdout: UpgradeWithKernel })
 		.on(matches(dpkgQueryInstalled), { exitCode: 1 })
-		.on(HostnameScript, { stdout: 'debian\ndebian\n' })
+		.on(matches(hostname), { stdout: 'debian\ndebian\n' })
 		.on(matches(timedatectlShow), { stdout: fixture('timedatectl/show.container') })
 		.on(matches(userState), { stdout: fixture('user/state/missing') }),
 	'debian',
@@ -82,7 +80,7 @@ export const configuredServer = (authorizedKeys: readonly string[]): FakeTranspo
 			.on(matches(aptUpdateAge), { stdout: fixture('apt/update-age.fresh') })
 			.on(matches(aptUpgradeSimulation), { stdout: fixture('apt/upgrade-simulation.nothing') })
 			.on(matches(dpkgQueryInstalled), { stdout: 'sudo installed\nufw installed\n' })
-			.on(HostnameScript, { stdout: 'web1\nweb1\n' })
+			.on(matches(hostname), { stdout: 'web1\nweb1\n' })
 			.on(matches(timedatectlShow), { stdout: fixture('timedatectl/show.container') })
 			.on(matches(userState), { stdout: 'passwd=deploy:x:1000:1000::/home/deploy:/bin/bash\ngroup=deploy\ngroups=deploy sudo\n' })
 			.on(matches(directoryState, '/home/deploy/.ssh'), { stdout: 'type=directory\nmode=700\nowner=deploy\ngroup=deploy\n' })

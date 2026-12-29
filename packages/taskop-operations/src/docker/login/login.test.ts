@@ -69,7 +69,7 @@ describe('docker.login', () => {
 
 	it('the username and the password go through stdin', () => {
 		expect(dockerLogin.build('registry.example.com').text)
-			.toBe('read -r username && docker login registry.example.com --username "$username" --password-stdin');
+			.toBe('read -r username && docker login --username "$username" --password-stdin -- registry.example.com');
 		expect(loginInput('deployer', 'secret')).toBe('deployer\nsecret');
 		expect(() => loginInput('a\nb', 'secret'))
 			.toThrow(expect.objectContaining({ code: 'operations.docker.multiline-login-user', details: {} }));

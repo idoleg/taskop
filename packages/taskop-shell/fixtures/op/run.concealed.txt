@@ -1,7 +1,7 @@
 ---
 command: |
   export OP_CONNECT_HOST=http://op-connect.example.com:8080
-  OP_CONNECT_TOKEN="$(cat /etc/taskop/op-connect-token)"
+  OP_CONNECT_TOKEN="$(cat -- /etc/taskop/op-connect-token)"
   export OP_CONNECT_TOKEN
   op run --env-file <(printf '%s' 'DATABASE_URL=op://Vault/app/DATABASE_URL
   ') -- printenv DATABASE_URL

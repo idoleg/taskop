@@ -1,8 +1,10 @@
-import { rawShell } from '../../shell/index.ts';
+import { rawShell, ShellArgumentError } from '../../shell/index.ts';
 
 import type { RawShell } from '../../shell/index.ts';
 
 import type { ComposeProject } from './docker-compose.types.ts';
+
+const EnvNamePattern = /^[A-Za-z_]\w*$/;
 
 export const composeFileArguments = ({ files = [], envFiles = [] }: ComposeProject): string[] => [
 	...files.flatMap((file) => ['-f', file]),
@@ -17,6 +19,13 @@ export const composeCommand = (project: ComposeProject): RawShell =>
 export const withSecretEnv = (names: readonly string[], command: readonly string[]): string[] => {
 	if (names.length === 0) {
 		return [...command];
+	}
+
+	// the names are code of the script below
+	const invalid = names.filter((name) => !EnvNamePattern.test(name));
+
+	if (invalid.length > 0) {
+		throw new ShellArgumentError('shell.docker.invalid-env-names', { names: invalid });
 	}
 
 	const reads = names.map((name) => `read -r ${name}; export ${name}; `).join('');

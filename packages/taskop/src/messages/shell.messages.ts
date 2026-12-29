@@ -68,5 +68,6 @@ export const ShellMessages: MessageCatalog<ShellErrorDetails> = {
 	},
 	'shell.command.empty': () => 'The command is an empty array: its first item is the program to run',
 	'shell.programs.invalid-names': ({ names }) => `programs: invalid program names: ${formatNames(names)}`,
+	'shell.docker.invalid-env-names': ({ names }) => `secretEnvNames: invalid names of environment variables: ${formatNames(names)}`,
 	'shell.archive.invalid-path': ({ path }) => `archive: name a directory or a file, not «${path}»`,
 };

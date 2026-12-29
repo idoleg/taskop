@@ -7,10 +7,10 @@ $ sha256sum: [ -d /root/app/stacks/monitoring-agent ] || exit 0
 $ read file: [ -f /root/app/.taskop/manifest.monitoring-agent.json ] || exit 2; cat -- /root/app/.taskop/manifest.monitoring-agent.json  [read]
   → ok
 ▸ rsync <root>/dashboards → /root/app/stacks/monitoring-agent/dashboards
-  $ rsync -az --itemize-changes --delete --dry-run <root>/dashboards/ test-host:/root/app/stacks/monitoring-agent/dashboards/  [read]
+  $ rsync -az --itemize-changes --delete --dry-run -- <root>/dashboards/ test-host:/root/app/stacks/monitoring-agent/dashboards/  [read]
     ⇄ <root>/dashboards → /root/app/stacks/monitoring-agent/dashboards
     → ok
-  $ rsync -az --itemize-changes --delete <root>/dashboards/ test-host:/root/app/stacks/monitoring-agent/dashboards/
+  $ rsync -az --itemize-changes --delete -- <root>/dashboards/ test-host:/root/app/stacks/monitoring-agent/dashboards/
     ⇄ <root>/dashboards → /root/app/stacks/monitoring-agent/dashboards
     → changed
   = changed

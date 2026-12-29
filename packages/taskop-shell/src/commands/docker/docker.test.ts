@@ -11,7 +11,7 @@ const output = (stdout: string, exitCode = 0): { stdout: string; stderr: string;
 describe('dockerInspect', () => {
 	it('asks only for the name and the state', () => {
 		expect(dockerInspect.build(['demo-api-1']).text)
-			.toBe(`docker inspect --format '{"Name":{{json .Name}},"State":{{json .State}}}' demo-api-1`);
+			.toBe(`docker inspect --format '{"Name":{{json .Name}},"State":{{json .State}}}' -- demo-api-1`);
 	});
 
 	it('with and without a healthcheck', () => {

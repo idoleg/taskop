@@ -119,7 +119,9 @@ Rules for what a command is:
   without a healthcheck). Human-readable text (`subState`, the `status` of `docker ps`) stays a string.
 - **Only the base system.** No `jq`, `python` or other programs "for convenience" (`src/no-third-party-programs.test.ts`
   checks every catalog command); structured output where the program has it (`--format`, `--output`, `-p`).
-- **`--` before paths**: a path that starts with `-` would become an option, and quoting doesn't help.
+- **`--` before operands**: a path, a name or a URL that starts with `-` would become an option, and quoting doesn't
+  help. Options go before the `--`; a program without it (`find`) gets a path that starts with `./` or `/`.
+  `src/option-like-values.test.ts` checks every command: a new one goes into its list.
 
 ### Code rules
 

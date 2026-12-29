@@ -21,9 +21,9 @@ export const opTokenFile = (auth: OnePasswordAuth): string => (
 export const opEnvironment = (auth: OnePasswordAuth): RawShell => (
 	auth.kind === 'connect'
 		? rawShell`export OP_CONNECT_HOST=${auth.connect.url}
-OP_CONNECT_TOKEN="$(cat ${auth.connect.tokenFile})"
+OP_CONNECT_TOKEN="$(cat -- ${auth.connect.tokenFile})"
 export OP_CONNECT_TOKEN`
-		: rawShell`OP_SERVICE_ACCOUNT_TOKEN="$(cat ${auth.serviceAccount.tokenFile})"
+		: rawShell`OP_SERVICE_ACCOUNT_TOKEN="$(cat -- ${auth.serviceAccount.tokenFile})"
 export OP_SERVICE_ACCOUNT_TOKEN`
 );
 
@@ -32,7 +32,7 @@ export const opRead = defineCommand({
 	name: 'op read',
 	readOnly: true,
 	secretStdout: true,
-	build: (reference: string) => rawShell`op read ${reference}`,
+	build: (reference: string) => rawShell`op read -- ${reference}`,
 	parse: ({ stdout }): string => stdout,
 });
 
@@ -50,7 +50,7 @@ export const opConnectHeartbeat = defineCommand({
 	programs: ['curl'],
 	signature: 'curl -fsS',
 	exitCodes: CurlExitCodes,
-	build: (url: string) => rawShell`curl -fsS --max-time 10 ${`${url.replace(/\/+$/, '')}/heartbeat`} > /dev/null`,
+	build: (url: string) => rawShell`curl -fsS --max-time 10 -- ${`${url.replace(/\/+$/, '')}/heartbeat`} > /dev/null`,
 	parse: failureOf,
 });
 
@@ -74,7 +74,7 @@ export const opMissingReferences = defineCommand({
 	signature: 'for reference in',
 	build: ({ auth, references }: OpMissingReferencesArgs) => rawShell`${opEnvironment(auth)}
 for reference in ${references}; do
-	op read "$reference" > /dev/null 2>&1 || printf '%s\n' "$reference"
+	op read -- "$reference" > /dev/null 2>&1 || printf '%s\n' "$reference"
 done`,
 	parse: ({ stdout }): string[] => outputLines(stdout).filter((line) => line.trim() !== ''),
 });
@@ -91,14 +91,14 @@ export const opInject = defineCommand({
 	readOnly: false,
 	signature: 'rendered="$(mktemp',
 	build: ({ auth, output, mode, owner }: OpInjectArgs) => rawShell`${opEnvironment(auth)}
-rendered="$(mktemp ${path.posix.join(path.posix.dirname(output), '.taskop-inject.XXXXXX')})"
+rendered="$(mktemp -- ${path.posix.join(path.posix.dirname(output), '.taskop-inject.XXXXXX')})"
 trap 'rm -f "$rendered"' EXIT
 op inject --force -o "$rendered" > /dev/null
-chmod ${mode} "$rendered"
-${owner === undefined ? rawShell`true` : rawShell`chown ${owner} "$rendered"`}
-if ! cmp -s "$rendered" ${output}; then mv -f "$rendered" ${output}; echo ${InjectChangedMarker}; fi
-chmod ${mode} ${output}
-${owner === undefined ? rawShell`true` : rawShell`chown ${owner} ${output}`}`,
+chmod -- ${mode} "$rendered"
+${owner === undefined ? rawShell`true` : rawShell`chown -- ${owner} "$rendered"`}
+if ! cmp -s -- "$rendered" ${output}; then mv -f -- "$rendered" ${output}; echo ${InjectChangedMarker}; fi
+chmod -- ${mode} ${output}
+${owner === undefined ? rawShell`true` : rawShell`chown -- ${owner} ${output}`}`,
 	parse: ({ stdout }): boolean => stdout.includes(InjectChangedMarker),
 });
 

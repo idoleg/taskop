@@ -55,8 +55,8 @@ export const filesMove = defineCommand({
 	readOnly: false,
 	signature: 'for file in',
 	build: ({ from, to, paths, owner, ownedDirectories = [] }: FilesMoveOptions) => rawShell`for file in ${paths}; do
-	mkdir -p ${to}/"$(dirname "$file")"
-	mv -f ${from}/"$file" ${to}/"$file"
+	mkdir -p -- ${to}/"$(dirname -- "$file")"
+	mv -f -- ${from}/"$file" ${to}/"$file"
 done
 ${owner === undefined || ownedDirectories.length === 0 ? rawShell`true` : rawShell`chown -- ${owner} ${ownedDirectories}`}
 rm -rf -- ${from}`,

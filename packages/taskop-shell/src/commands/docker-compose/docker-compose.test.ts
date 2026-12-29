@@ -31,7 +31,7 @@ describe('dockerComposeUp', () => {
 	it('files and env files in order, --remove-orphans, a quiet pull and services', () => {
 		expect(dockerComposeUp.build({ ...Project, pull: 'always', services: ['app-api'] }).text).toBe([
 			'cd /root/app && docker compose -f compose.yml --env-file .env --env-file tags.env',
-			'up -d --remove-orphans --quiet-pull --pull always app-api',
+			'up -d --remove-orphans --quiet-pull --pull always -- app-api',
 		].join(' '));
 		expect(dockerComposeUp.build({ projectDirectory: '/root/app' }).text)
 			.toBe('cd /root/app && docker compose  up -d --remove-orphans --quiet-pull ');
@@ -178,10 +178,10 @@ describe('the scripts of the state through bash', () => {
 		"inspect --format")
 			echo '{"Name":"/app-api-1","Image":"sha256:1","Reference":"api:2","Service":"api","ConfigHash":"old-hash"}' ;;
 		"image inspect")
-			if [[ "$4" == *RepoDigests* ]]; then printf '%s@sha256:pulled ' "$5";
-			elif [ "$5" = api:2 ]; then echo sha256:2; else return 1; fi ;;
+			if [[ "$4" == *RepoDigests* ]]; then printf '%s@sha256:pulled ' "$6";
+			elif [ "$6" = api:2 ]; then echo sha256:2; else return 1; fi ;;
 		"buildx imagetools")
-			if [ "$6" = api:2 ]; then printf sha256:registry; else echo 'ERROR: failed to authorize' >&2; return 1; fi ;;
+			if [ "$7" = api:2 ]; then printf sha256:registry; else echo 'ERROR: failed to authorize' >&2; return 1; fi ;;
 	esac
 }`;
 
@@ -209,7 +209,7 @@ describe('the scripts of the state through bash', () => {
 describe('other compose commands', () => {
 	it('restart and config', () => {
 		expect(dockerComposeRestart.build({ ...Project, services: ['vector', 'traefik'] }).text)
-			.toBe('cd /root/app && docker compose -f compose.yml --env-file .env --env-file tags.env restart vector traefik');
+			.toBe('cd /root/app && docker compose -f compose.yml --env-file .env --env-file tags.env restart -- vector traefik');
 		expect(dockerComposeConfig.build({ projectDirectory: '/root/app/stacks.taskop-staging' }).text)
 			.toBe('cd /root/app/stacks.taskop-staging && docker compose  config -q');
 	});
@@ -223,11 +223,11 @@ describe('other compose commands', () => {
 			env: { PGDATABASE: 'app' },
 			secretEnvNames: ['PGPASSWORD'],
 		}).text).toBe([
-			'cd /home/me/app && docker compose  exec -T --user postgres -e PGDATABASE=app postgres',
+			'cd /home/me/app && docker compose  exec -T --user postgres -e PGDATABASE=app -- postgres',
 			`sh -c 'read -r PGPASSWORD; export PGPASSWORD; exec "$@"' sh psql -h 127.0.0.1 -c 'select 1'`,
 		].join(' '));
 		expect(dockerComposeExec.build({ ...Project, service: 'redis', command: ['redis-cli', 'ping'] }).text)
-			.toBe('cd /root/app && docker compose -f compose.yml --env-file .env --env-file tags.env exec -T redis redis-cli ping');
+			.toBe('cd /root/app && docker compose -f compose.yml --env-file .env --env-file tags.env exec -T -- redis redis-cli ping');
 	});
 });
 
@@ -240,14 +240,29 @@ describe('docker commands', () => {
 			env: { RESTIC_REPOSITORY: '/data/repo' },
 		}).text).toBe([
 			'docker run --rm -v /data:/data:ro -v /cache:/root/.cache -e RESTIC_REPOSITORY=/data/repo',
-			'restic/restic:0.17.3 snapshots',
+			'-- restic/restic:0.17.3 snapshots',
 		].join(' '));
-		expect(dockerRun.build({ image: 'alpine', interactive: true }).text).toBe('docker run --rm -i alpine');
+		expect(dockerRun.build({ image: 'alpine', interactive: true }).text).toBe('docker run --rm -i -- alpine');
 	});
 
 	it('run: secrets are read from stdin by sh, the command keeps its argv', () => {
 		expect(dockerRun.build({ image: 'postgres:16-alpine', command: ['psql', '-c', 'select 1'], secretEnvNames: ['PGPASSWORD'] }).text)
-			.toBe(`docker run --rm -i postgres:16-alpine sh -c 'read -r PGPASSWORD; export PGPASSWORD; exec "$@"' sh psql -c 'select 1'`);
+			.toBe([
+				'docker run --rm -i -- postgres:16-alpine',
+				`sh -c 'read -r PGPASSWORD; export PGPASSWORD; exec "$@"' sh psql -c 'select 1'`,
+			].join(' '));
+	});
+
+	it('rejects a secret name that is not a variable name: the names are code of the script', () => {
+		const error: unknown = expect.objectContaining({
+			code: 'shell.docker.invalid-env-names',
+			details: { names: ['A; id', '1A'] },
+		});
+		const secretEnvNames = ['TOKEN', 'A; id', '1A'];
+
+		expect(() => dockerRun.build({ image: 'alpine', command: ['true'], secretEnvNames })).toThrow(error);
+		expect(() => dockerComposeExec.build({ projectDirectory: '/srv/app', service: 'db', command: ['true'], secretEnvNames }))
+			.toThrow(error);
 	});
 
 	it('published ports: host addresses and ports, ranges expanded, exposed-only ports skipped', () => {

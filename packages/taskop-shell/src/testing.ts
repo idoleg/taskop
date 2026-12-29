@@ -41,9 +41,9 @@ const SpecialCharactersPattern = /[.*+?^${}()|[\]\\]/g;
 
 //// matches
 
-// At the start of a line: `env` puts its assignments before the command.
+// At the start of a line: `env` puts its assignments before the command. After it a space or the end of the command.
 const signaturePattern = (signature: string): RegExp =>
-	new RegExp(String.raw`(?:^|\n)\s*${signature.replaceAll(SpecialCharactersPattern, String.raw`\$&`)}(?:\s|$)`);
+	new RegExp(String.raw`(?:^|\n)\s*${signature.replaceAll(SpecialCharactersPattern, String.raw`\$&`)}(?:[\s;&|)]|$)`);
 
 /**
  * A rule for `FakeTransport.on`: matches the script of the command, so a change of its flags breaks no foreign test.

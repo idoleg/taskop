@@ -1,7 +1,7 @@
 ---
 command: |
   for reference in redis:7-alpine alpine:3.22 example/missing:latest; do
-  	printf '%s\t%s\n' "$reference" "$(docker image inspect --format '{{.Id}}' "$reference" 2>/dev/null || true)"
+  	printf '%s\t%s\n' "$reference" "$(docker image inspect --format '{{.Id}}' -- "$reference" 2>/dev/null || true)"
   done
 date: 2026-11-05
 os: Docker Desktop 29.8.2, Compose 5.7.0, arm64

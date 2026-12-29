@@ -30,6 +30,8 @@ export const buildRsyncArguments = (localDirectory: string, target: RsyncTarget,
 	...(options.exclude ?? []).flatMap((pattern) => ['--exclude', pattern]),
 	...(target.remoteShell ? ['-e', target.remoteShell] : []),
 	...(target.rsyncPath ? ['--rsync-path', target.rsyncPath] : []),
+	// a relative directory may start with `-`
+	'--',
 	withTrailingSlash(localDirectory),
 	withTrailingSlash(target.destination),
 ];

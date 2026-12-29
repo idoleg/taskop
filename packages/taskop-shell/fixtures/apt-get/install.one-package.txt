@@ -1,5 +1,5 @@
 ---
-command: export DEBIAN_FRONTEND=noninteractive; apt-get -o DPkg::Lock::Timeout=300 install -y tree
+command: export DEBIAN_FRONTEND=noninteractive; apt-get -o DPkg::Lock::Timeout=300 install -y -- tree
 date: 2026-11-05
 os: Debian 12 (bookworm), arm64
 stream: both

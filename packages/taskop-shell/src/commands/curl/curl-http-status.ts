@@ -12,7 +12,7 @@ export const curlHttpStatus = defineCommand({
 	programs: ['curl'],
 	signature: 'curl -s',
 	exitCodes: CurlExitCodes,
-	build: (url: string) => rawShell`curl -s -o /dev/null -w '%{http_code}' --max-time 5 ${url}`,
+	build: (url: string) => rawShell`curl -s -o /dev/null -w '%{http_code}' --max-time 5 -- ${url}`,
 	// `000` when nothing answered
 	parse: ({ stdout }): number | null => {
 		const status = Number(stdout.trim());

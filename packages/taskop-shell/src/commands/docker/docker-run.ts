@@ -14,6 +14,7 @@ export const dockerRun = defineCommand({
 		...(interactive || secretEnvNames.length > 0 ? ['-i'] : []),
 		...volumes.flatMap(({ source, target, readOnly }) => ['-v', `${source}:${target}${readOnly ? ':ro' : ''}`]),
 		...envArguments(env),
+		'--',
 		image,
 		...withSecretEnv(secretEnvNames, command),
 	]}`,

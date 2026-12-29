@@ -150,8 +150,8 @@ describe('createOnePassword, local mode', () => {
 
 		expect(await ip.read(ctx)).toBe('203.0.113.10');
 		expect(readCalls(op)).toEqual([
-			'op read --no-newline op://Server/Credentials/IP',
-			'op read --no-newline op://Server/Registry/deploy-token',
+			'op read --no-newline -- op://Server/Credentials/IP',
+			'op read --no-newline -- op://Server/Registry/deploy-token',
 		]);
 
 		expect(await token.read(createContext('task'))).toBe('glpat-deploy-token');
@@ -209,7 +209,7 @@ describe('createOnePassword, local mode', () => {
 		await secrets.run?.(ctx);
 
 		expect(secrets.name).toBe('client-op');
-		expect(readCalls(op)).toEqual(['op read --no-newline op://Server/Credentials/IP']);
+		expect(readCalls(op)).toEqual(['op read --no-newline -- op://Server/Credentials/IP']);
 	});
 
 	it('reports every missing key at once', async () => {
@@ -231,7 +231,7 @@ describe('createOnePassword, local mode', () => {
 		const broken = new TypeError('transport closed');
 		// the first matching rule answers: this one goes before the vault
 		const op = createFakeTransport()
-			.on('op read --no-newline op://Server/Db/user', () => {
+			.on('op read --no-newline -- op://Server/Db/user', () => {
 				throw broken;
 			})
 			.on('op read', () => ({ exitCode: 1, stderr: '[ERROR] could not find item' }));

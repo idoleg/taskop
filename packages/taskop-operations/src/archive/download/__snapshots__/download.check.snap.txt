@@ -6,7 +6,8 @@
   $ content hash: manifest=$(mktemp);
     trap 'rm -f "$manifest"' EXIT;
     cd -- /srv;
-    find app  -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum -- > "$manifest";
+    find ./app  -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum -- \
+    | sed 's|^\(\\\{0,1\}[0-9a-f]*  \)\./|\1|' > "$manifest";
     sha256sum < "$manifest" | cut -d ' ' -f 1;
     wc -l < "$manifest"  [read]
     → ok

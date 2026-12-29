@@ -1,8 +1,8 @@
 ---
 command: |
   for file in compose.yaml config/app.env; do
-  	mkdir -p /srv/app/"$(dirname "$file")"
-  	mv -f /srv/.app.taskop-staging/"$file" /srv/app/"$file"
+  	mkdir -p -- /srv/app/"$(dirname -- "$file")"
+  	mv -f -- /srv/.app.taskop-staging/"$file" /srv/app/"$file"
   done
   chown -- www-data /srv/app /srv/app/config
   rm -rf -- /srv/.app.taskop-staging

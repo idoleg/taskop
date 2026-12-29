@@ -157,7 +157,7 @@ const timezoneShow = defineCommand({
 const timezoneSet = defineCommand({
 	name: 'timedatectl set-timezone',
 	readOnly: false,
-	build: (zone: string) => rawShell`timedatectl set-timezone ${zone}`,
+	build: (zone: string) => rawShell`timedatectl set-timezone -- ${zone}`,
 });
 
 export const timezone = defineOperation((ctx) => ({

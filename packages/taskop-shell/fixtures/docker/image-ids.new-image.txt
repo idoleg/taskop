@@ -1,7 +1,7 @@
 ---
 command: |
   for reference in ghcr.io/example/notes:stable ghcr.io/example/metrics:v0.60.6 registry.example.com/acme/billing-api:latest registry.example.com/acme/billing-frontend:latest registry.example.com/acme/shop-api:latest registry.example.com/acme/shop-crawler:latest registry.example.com/acme/shop-frontend:latest example/proxy:v3.7 registry.example.com/acme/design-docs:latest example/logs:0.60.0-debian registry.example.com/acme/monitor:latest example/vpn:latest; do
-  	printf '%s\t%s\n' "$reference" "$(docker image inspect --format '{{.Id}}' "$reference" 2>/dev/null || true)"
+  	printf '%s\t%s\n' "$reference" "$(docker image inspect --format '{{.Id}}' -- "$reference" 2>/dev/null || true)"
   done
 date: 2026-11-06
 os: Ubuntu 26.04 (resolute), amd64

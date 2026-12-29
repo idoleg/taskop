@@ -1,4 +1,6 @@
 import { createFakeTransport, createTestContext } from 'taskop-core/testing';
+import { hostname as hostnameCommand } from 'taskop-shell';
+import { matches } from 'taskop-shell/testing';
 import { describe, expect, it } from 'vitest';
 
 import { hostname } from '../hostname.operation.ts';
@@ -9,7 +11,7 @@ describe('hostname', () => {
 		['set only until the reboot', 'web1\ncloud-vm-1234\n'],
 		['no /etc/hostname', 'web1\n'],
 	])('sets the name: %s', async (_, stdout) => {
-		const transport = createFakeTransport().on('hostname;', { stdout });
+		const transport = createFakeTransport().on(matches(hostnameCommand), { stdout });
 		const { ctx } = createTestContext({ transport });
 
 		expect(await hostname(ctx).set('web1')).toMatchObject({ status: 'changed' });

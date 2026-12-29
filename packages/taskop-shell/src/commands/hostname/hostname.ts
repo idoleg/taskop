@@ -26,5 +26,5 @@ export const hostname = defineCommand({
 export const hostnamectlSetHostname = defineCommand({
 	name: 'hostnamectl set-hostname',
 	readOnly: false,
-	build: (name: string) => rawShell`hostnamectl set-hostname ${name}`,
+	build: (name: string) => rawShell`hostnamectl set-hostname -- ${name}`,
 });

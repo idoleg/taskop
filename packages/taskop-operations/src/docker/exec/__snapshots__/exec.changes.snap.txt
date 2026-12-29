@@ -1,6 +1,6 @@
 # test-host: test-host:22, become: no
 
-$ docker compose exec: cd /srv/demo && docker compose  exec -T postgres sh -c 'read -r PGPASSWORD; export PGPASSWORD; exec "$@"' sh psql -h 127.0.0.1
+$ docker compose exec: cd /srv/demo && docker compose  exec -T -- postgres sh -c 'read -r PGPASSWORD; export PGPASSWORD; exec "$@"' sh psql -h 127.0.0.1
   | ***
   | select 1;
   → changed

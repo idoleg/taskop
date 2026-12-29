@@ -1,10 +1,10 @@
 # test-host: test-host:22, become: no
 
 ▸ rsync dumps → /root/dumps
-  $ rsync -az --itemize-changes --delete --dry-run --exclude '*.tmp' dumps/ test-host:/root/dumps/  [read]
+  $ rsync -az --itemize-changes --delete --dry-run --exclude '*.tmp' -- dumps/ test-host:/root/dumps/  [read]
     ⇄ dumps → /root/dumps
     → ok
-  $ rsync -az --itemize-changes --delete --exclude '*.tmp' dumps/ test-host:/root/dumps/
+  $ rsync -az --itemize-changes --delete --exclude '*.tmp' -- dumps/ test-host:/root/dumps/
     ⇄ dumps → /root/dumps
     → changed
   = changed

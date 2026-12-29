@@ -1,5 +1,5 @@
 ---
-command: docker inspect --format '{"Name":{{json .Name}},"State":{{json .State}}}' $(docker ps -aq)
+command: docker inspect --format '{"Name":{{json .Name}},"State":{{json .State}}}' -- $(docker ps -aq)
 date: 2026-10-31
 os: Ubuntu 26.04 (resolute), amd64
 description: Only `.Name` and `.State`: the full `{{json .}}` holds `Env` with secrets. Docker 29.9.2.

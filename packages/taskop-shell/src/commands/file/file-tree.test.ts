@@ -27,7 +27,7 @@ describe('fileWrite and fileReplace', () => {
 
 	it('backs up the original before the atomic mv', () => {
 		expect(fileReplace.build({ source: '/etc/.app.taskop-1', target: '/etc/app', backup: '/etc/app.bak' }).text)
-			.toBe('if [ -e /etc/app ]; then cp -a -- /etc/app /etc/app.bak; fi && mv -f -- /etc/.app.taskop-1 /etc/app');
+			.toBe('if [ -e /etc/app ]; then cp -a -- /etc/app /etc/app.bak; fi &&\nmv -f -- /etc/.app.taskop-1 /etc/app');
 		expect(fileReplace.build({ source: '/etc/.app.taskop-1', target: '/etc/app' }).text).toBe('mv -f -- /etc/.app.taskop-1 /etc/app');
 	});
 });

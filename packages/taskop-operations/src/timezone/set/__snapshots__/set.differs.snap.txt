@@ -3,7 +3,7 @@
 ▸ timezone Etc/GMT-3
   $ timedatectl show: timedatectl show  [read]
     → ok
-  $ timedatectl set-timezone: timedatectl set-timezone Etc/GMT-3
+  $ timedatectl set-timezone: timedatectl set-timezone -- Etc/GMT-3
     → changed
   = changed
 
