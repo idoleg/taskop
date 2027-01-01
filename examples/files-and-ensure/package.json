@@ -17,7 +17,7 @@
 		"test:run": "vitest run --typecheck"
 	},
 	"dependencies": {
-		"diff": "^9.0.0",
+		"diff": "^10.0.1",
 		"taskop": "workspace:*",
 		"taskop-core": "workspace:*",
 		"taskop-operations": "workspace:*",

@@ -70,7 +70,7 @@
 		"vitest": "catalog:"
 	},
 	"dependencies": {
-		"diff": "^9.0.0",
+		"diff": "^10.0.1",
 		"taskop-shell": "workspace:^",
 		"tsx": "^4.23.15",
 		"typebox": "^1.1.23",
